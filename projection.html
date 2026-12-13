@@ -32,7 +32,7 @@
   #aide p { max-width: 62ch; opacity: .7; margin: 14px 0 0; }
   #aide button { font: inherit; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; border: 0; border-radius: 3px; padding: 14px 18px; color: #15161a; width: 100%; }
   #brancher { background: #ff3a2a; font-weight: bold; box-shadow: 0 4px 0 #8f1a12; }
-  #commencer { background: #efe9d9; margin-top: 26px; box-shadow: 0 4px 0 #8e8a7f; }
+  #commencer { background: #efe9d9; margin-top: 18px; box-shadow: 0 4px 0 #8e8a7f; }
   #aide button:active { transform: translateY(3px); box-shadow: none; }
   #midi-etat { display: flex; gap: 10px; align-items: flex-start; min-height: 3em; margin-top: 16px; }
   #midi-etat i { flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: #4a4842; }
@@ -41,48 +41,125 @@
   #midi-etat[data-niveau="ok"] i.battement { background: #ffe1dc; }
   #midi-etat[data-niveau="erreur"] i { background: #6d6b66; box-shadow: 0 0 0 2px #ff3a2a; }
   @media (max-width: 860px) { #aide .carte { grid-template-columns: 1fr; } }
+  #aide h2.espace { margin-top: 34px; }
+  #aide .deroule td:first-child, #aide .essentiel td:first-child { text-transform: uppercase; }
+  #aide .essentiel td { padding-top: 5px; padding-bottom: 5px; }
+  #aide details { margin-top: 24px; }
+  #aide summary { cursor: pointer; list-style: none; font-size: 12px; text-transform: uppercase; letter-spacing: .16em; color: #c68bc9; }
+  #aide summary::-webkit-details-marker { display: none; }
+  #aide summary::before { content: '+ '; }
+  #aide details[open] summary::before { content: '− '; }
+  #aide details table { margin-top: 12px; }
+  #aide details p:first-of-type { margin-top: 12px; }
+
+  /* la barre de commande (touche I) : une façade de boîte à rythmes, avec ses pas */
+  #barre {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: minmax(220px, 23%) minmax(0, 1fr); gap: 12px 2.4vw; align-items: end;
+    padding: 14px 2.4vw 16px; box-sizing: border-box;
+    background: #19191c; border-top: 1px solid #34343a; box-shadow: 0 -12px 40px rgba(0, 0, 0, .65);
+    font: 500 12px/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #efe9d9;
+    transform: translateY(calc(100% + 60px)); visibility: hidden;
+    transition: transform .25s ease, visibility 0s linear .25s;
+  }
+  #barre.vu { transform: none; visibility: visible; transition: transform .25s ease, visibility 0s; }
+  #barre .ecran { align-self: stretch; display: flex; gap: 14px; align-items: center; min-width: 0; padding: 10px 14px; border-radius: 4px; background: #0b0b0d; box-shadow: inset 0 0 0 1px #2c2c31; }
+  #barre .infos { min-width: 0; }
+  #b-num { font: bold 30px/1 Menlo, Monaco, "Courier New", monospace; color: #ff3a2a; text-shadow: 0 0 10px rgba(255, 42, 31, .7); }
+  #b-titre { font-size: 15px; letter-spacing: .12em; text-transform: uppercase; }
+  #b-ligne, #b-message { margin-top: 3px; font: 10.5px/1.4 Menlo, Monaco, "Courier New", monospace; letter-spacing: .03em; text-transform: uppercase; }
+  #b-ligne { opacity: .75; }
+  #b-message { color: #c68bc9; min-height: 1.4em; }
+  #b-titre, #b-ligne, #b-message { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #b-temps { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: #3a1512; vertical-align: 1px; }
+  #b-temps.on { background: #ff3a2a; box-shadow: 0 0 8px #ff3a2a; }
+  #b-pas { display: grid; column-gap: .7vw; row-gap: 8px; }
+  #b-pas .groupe { grid-row: 1; padding-top: 4px; border-top: 1px solid rgba(239, 233, 217, .45); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; opacity: .65; white-space: nowrap; }
+  #b-pas .pas { grid-row: 2; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  #b-pas .led { width: 7px; height: 7px; margin-bottom: 7px; border-radius: 50%; background: #3a1512; }
+  #b-pas .pas.courant .led { background: #82261c; }
+  #b-pas .pas.actif .led { background: #ff3a2a; box-shadow: 0 0 8px 2px rgba(255, 58, 42, .75); }
+  #b-pas .etiquette { margin-bottom: 6px; font-size: clamp(8px, .68vw, 12px); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+  #b-pas button { width: 100%; height: clamp(26px, 4.4vh, 46px); padding: 0; border: 0; border-radius: 3px; cursor: pointer; filter: brightness(.72) saturate(.85); box-shadow: 0 3px 0 rgba(0, 0, 0, .55), inset 0 -3px 0 rgba(0, 0, 0, .16); }
+  #b-pas .actif button { filter: none; }
+  #b-pas button:active { transform: translateY(2px); box-shadow: none; }
+  #b-pas .raccourci { box-sizing: border-box; min-height: 15px; margin-top: 7px; padding: 0 4px; border: 1px solid transparent; border-radius: 2px; font: 10px/13px Menlo, Monaco, "Courier New", monospace; opacity: .45; }
+  #b-pas .raccourci:not(:empty) { border-color: rgba(239, 233, 217, .55); }
+  @media (max-width: 1100px) { #barre { grid-template-columns: minmax(0, 1fr); } #barre .ecran { padding: 6px 12px; } }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="etat"></div>
+<nav id="barre" aria-label="Barre de commande">
+  <div class="ecran">
+    <div id="b-num">--</div>
+    <div class="infos">
+      <div id="b-titre">Dr. John</div>
+      <div id="b-ligne"><i id="b-temps"></i><span id="b-details"></span></div>
+      <div id="b-message"></div>
+    </div>
+  </div>
+  <div id="b-pas"></div>
+</nav>
 <div id="aide">
   <div class="carte">
     <div>
       <h1>Dr. John — projection</h1>
-      <h2>L'horloge MIDI</h2>
       <button id="brancher" type="button">Brancher le MIDI</button>
       <div id="midi-etat" data-niveau="eteint"><i></i><span>Pas de MIDI : la page tourne seule, au tempo du morceau.</span></div>
-      <p>N'importe quelle machine ou interface qui envoie une horloge MIDI convient : la TR-6S en USB, ou une interface USB-MIDI branchée sur une sortie du Kenton (la Roland UM-ONE mk2, sélecteur sur TAB sous Ubuntu). Dans Chrome. La permission ne se donne qu'une fois : ensuite, la page se rebranche toute seule.</p>
-      <p>Sans internet : installée dans Chrome (bouton « Installer » de la barre d'adresse), la page garde une copie d'elle-même et s'ouvre ensuite hors ligne, comme une application.</p>
       <button id="commencer" type="button">Commencer en plein écran</button>
-      <p>En concert, rien à toucher. Avant le premier morceau, la façade dit bonsoir (ou bonjour), hello, salut, ses diodes s'allument une à une et le chat dort. Au START, il se réveille ; la page reconnaît le morceau à son tempo, affiche son titre, change de couleurs, et les scènes tournent toutes seules. Au STOP, la façade revient en attendant le morceau suivant : « ENCORE ? » après « Stop ! », « MERCI » après « Diable ». L'écran ne se met pas en veille.</p>
+      <h2 class="espace">En concert, rien à toucher</h2>
+      <table class="deroule">
+        <tr><td>Avant</td><td>la façade dit bonsoir, le chat dort</td></tr>
+        <tr><td>START</td><td>le chat se réveille, le morceau est reconnu à son tempo, les scènes tournent seules</td></tr>
+        <tr><td>STOP</td><td>la façade, en attendant le morceau suivant</td></tr>
+        <tr><td>Fin</td><td>au STOP de « Stop ! », puis de chaque rappel : merci, au revoir, et des cœurs</td></tr>
+      </table>
     </div>
     <div>
-    <h2>Les touches</h2>
-    <table>
-      <tr><td>← →</td><td>morceau précédent / suivant</td></tr>
-      <tr><td>1 2 3 4 5 6</td><td>scène : titre · pas · trame (la pochette) · soleil · ondes · mot</td></tr>
-      <tr><td>0</td><td>façade (entre deux morceaux, avant et après le set)</td></tr>
-      <tr><td>A</td><td>rotation automatique des scènes, toutes les 16 mesures</td></tr>
-      <tr><td>G</td><td>glitchs et dégradations</td></tr>
-      <tr><td>E</td><td>soleils, étoiles, planètes qui surgissent, et le ciel étoilé</td></tr>
-      <tr><td>K</td><td>le chat noir</td></tr>
-      <tr><td>L</td><td>le titre du morceau en cours, en haut à gauche</td></tr>
-      <tr><td>S</td><td>les phrases qui surgissent de temps en temps (« En 2027 on fait la fête »…)</td></tr>
-      <tr><td>Entrée</td><td>lancer une phrase tout de suite</td></tr>
-      <tr><td>Espace</td><td>marche / arrêt ; avec le MIDI : repasser sur l'horloge interne</td></tr>
-      <tr><td>T</td><td>tap tempo (quatre frappes), recale le premier temps</td></tr>
-      <tr><td>+ −</td><td>tempo ± 1 BPM</td></tr>
-      <tr><td>M</td><td>brancher le MIDI (comme le bouton)</td></tr>
-      <tr><td>P</td><td>MIDI : le Program Change choisit le morceau (éteint par défaut)</td></tr>
-      <tr><td>C</td><td>couleurs : affiche (lilas) · pochette (crème) · 808</td></tr>
-      <tr><td>N</td><td>noir complet</td></tr>
-      <tr><td>F</td><td>plein écran</td></tr>
-      <tr><td>I</td><td>masquer / afficher la ligne d'état</td></tr>
-      <tr><td>H</td><td>cette aide</td></tr>
-    </table>
-    <p>Sans MIDI, la page tourne seule au tempo du morceau. Les notes et les grosses caisses dessinées sont tes vrais patterns ; comme tu bascules à la main, la page fait tourner les patterns du morceau toutes les quatre mesures, sans prétendre savoir lequel joue.</p>
+      <h2>Si besoin, à la main</h2>
+      <table class="essentiel">
+        <tr><td>I</td><td>la barre de commande : le morceau, la scène, la façade, la fin, et les infos</td></tr>
+        <tr><td>9</td><td>l'écran de fin, quand tu veux (9 encore pour en sortir)</td></tr>
+        <tr><td>0</td><td>la façade</td></tr>
+        <tr><td>F</td><td>plein écran</td></tr>
+        <tr><td>H</td><td>cette aide</td></tr>
+      </table>
+      <details>
+        <summary>Toutes les touches</summary>
+        <table>
+          <tr><td>← →</td><td>morceau précédent / suivant</td></tr>
+          <tr><td>1 2 3 4 5 6</td><td>scène : titre · pas · trame (la pochette) · soleil · ondes · mot</td></tr>
+          <tr><td>0</td><td>la façade (avant le premier morceau : l'accueil)</td></tr>
+          <tr><td>9</td><td>l'écran de fin</td></tr>
+          <tr><td>A</td><td>rotation automatique des scènes, toutes les 16 mesures</td></tr>
+          <tr><td>I</td><td>la barre de commande (elle se replie seule au bout de 15 secondes)</td></tr>
+          <tr><td>G</td><td>glitchs et dégradations</td></tr>
+          <tr><td>E</td><td>soleils, étoiles, planètes qui surgissent, et le ciel étoilé</td></tr>
+          <tr><td>K</td><td>le chat noir</td></tr>
+          <tr><td>L</td><td>le titre du morceau en cours, en haut à gauche</td></tr>
+          <tr><td>S</td><td>les phrases qui surgissent de temps en temps (« En 2027 on fait la fête »…)</td></tr>
+          <tr><td>Entrée</td><td>lancer une phrase tout de suite</td></tr>
+          <tr><td>Espace</td><td>marche / arrêt ; avec le MIDI : repasser sur l'horloge interne</td></tr>
+          <tr><td>T</td><td>tap tempo (quatre frappes), recale le premier temps</td></tr>
+          <tr><td>+ −</td><td>tempo ± 1 BPM</td></tr>
+          <tr><td>M</td><td>brancher le MIDI (comme le bouton)</td></tr>
+          <tr><td>P</td><td>MIDI : le Program Change choisit le morceau (éteint par défaut)</td></tr>
+          <tr><td>C</td><td>couleurs : affiche (lilas) · pochette (crème) · 808</td></tr>
+          <tr><td>N</td><td>noir complet</td></tr>
+          <tr><td>F</td><td>plein écran</td></tr>
+          <tr><td>H</td><td>cette aide</td></tr>
+          <tr><td>Échap</td><td>fermer l'aide et la barre</td></tr>
+        </table>
+      </details>
+      <details>
+        <summary>Bon à savoir</summary>
+        <p>Le MIDI : n'importe quelle machine ou interface qui envoie une horloge MIDI convient, la TR-6S en USB, ou une interface USB-MIDI branchée sur une sortie du Kenton (la Roland UM-ONE mk2, sélecteur sur TAB sous Ubuntu). Dans Chrome. La permission ne se donne qu'une fois : ensuite, la page se rebranche toute seule.</p>
+        <p>Chaque morceau est reconnu au tempo de sa banque ; si un titre se trompe, la barre le corrige. Une machine branchée, la façade attend son START ; sans MIDI, la page tourne seule, au tempo du morceau.</p>
+        <p>Les notes et les grosses caisses dessinées sont tes vrais patterns ; comme tu bascules à la main, la page fait tourner les patterns du morceau toutes les quatre mesures, sans prétendre savoir lequel joue.</p>
+        <p>Sans internet : installée dans Chrome (bouton « Installer » de la barre d'adresse), la page garde une copie d'elle-même et s'ouvre ensuite hors ligne, comme une application. L'écran ne se met pas en veille.</p>
+      </details>
     </div>
   </div>
 </div>
@@ -113,6 +190,10 @@
     'LILLE ✺ 2027',
     'MERCI ♡',
   ];
+
+  /* ---------- les mots de la fin, sur le panneau à volets, l'un après l'autre ---------- */
+  // À modifier librement, comme les phrases. (Pour appeler le rappel, on peut ajouter 'ENCORE ?'.)
+  const MOTS_DE_FIN = ['MERCI', 'AU REVOIR', 'À BIENTÔT'];
 
   /* ---------- couleurs ---------- */
   const PALETTES = [
@@ -172,14 +253,21 @@
     salutIdx: -1, salutDepuis: 0,
     pasDemarrage: 0,       // sans MIDI : les pas de la séquence de démarrage, comptés une fois l'écran d'accueil fermé
     dt: 0,
+    forcage: null,         // l'écran choisi à la main (touches, barre) : une scène, 'facade' ou 'fin' ; jusqu'au prochain START ou STOP
+    avantFin: null,        // ce qui était choisi avant la fin, pour y revenir
+    finVue: false, finDepuis: 0, finT0: 0,   // l'écran de fin : depuis quand (en pas, et en millisecondes)
+    stopJoue: false,       // « Stop ! » a été joué : la fin viendra toute seule
+    coeurs: [], coeursAcc: [0, 0],           // les cœurs de la fin
   };
   let W = 0, H = 0;
 
   function remiseAZero() { S.elements = []; S.rafale = -1; S.mosaique = -1; S.vhs = null; S.anneaux = []; S.phrase = null; S.dernierePhrase = -3; }
-  // Le set : « Stop ! » est le dernier morceau de l'album, « Diable » le dernier du rappel.
+  // Le set : « Stop ! », le dernier morceau de l'album, termine le concert ; les suivants sont les rappels.
   const dernierAlbum = M.map(m => m.partie).lastIndexOf('album');
-  const appelRappel = () => S.entracte && S.morceauConnu && S.morceau === dernierAlbum;
-  const finDuSet = () => S.entracte && S.morceauConnu && S.morceau === M.length - 1;
+  // L'écran de fin vient tout seul au STOP de « Stop ! » et de chaque rappel, une fois « Stop ! » reconnu à son tempo.
+  const finAuto = () => S.entracte && S.morceauConnu && S.stopJoue && S.morceau >= dernierAlbum;
+  // Où en est le set : « Stop ! » joué, la fin viendra ; un morceau d'avant, et le set (re)commence (après la balance, par exemple).
+  function noterPlace(i) { if (i < dernierAlbum) S.stopJoue = false; else if (i === dernierAlbum) S.stopJoue = true; }
   const bande = () => (S.morceauConnu && S.morceau === M.length - 1 ? 5 : 1);   // pour « Diable », toute une bande de chats
   const SALUTS = () => [new Date().getHours() >= 18 ? 'BONSOIR' : 'BONJOUR', 'HELLO', 'SALUT'];
 
@@ -187,7 +275,7 @@
     S.morceau = (i + M.length) % M.length;
     const m = M[S.morceau];
     if (S.source === 'interne') S.bpm = m.bpm;
-    if (!garderPos) { S.pos = 0; S.dernierPas = -1; S.sceneDepuis = 0; pulses = 0; remiseAZero(); }
+    if (!garderPos) { S.pos = 0; S.dernierPas = -1; S.sceneDepuis = 0; pulses = 0; S.reveil = -1; remiseAZero(); }
     S.changement = performance.now();
     if (S.glitch) S.rafale = S.pos + 2;
     const tous = [...m.tb1, ...m.tb2].flat().filter(p => p && p.n).map(p => p.n);
@@ -530,8 +618,9 @@
     }
   }
 
+  // La façade : avant le set, l'accueil ; entre deux morceaux, la façade toute simple ; à la fin, merci et au revoir.
   function sceneFacade(P, pasF) {
-    const t = P.trait, lw = Math.max(2, H * 0.004);
+    const v = ecranVisible(), t = P.trait, lw = Math.max(2, H * 0.004);
     const y = H * 0.44, sw = W * 0.15, sh = H * 0.105, sx = W / 2 - sw / 2;
     g.strokeStyle = rgba(t, 0.75); g.lineWidth = lw; g.lineCap = 'butt'; g.lineJoin = 'miter';
     // les filets de la façade
@@ -540,18 +629,14 @@
     g.moveTo(sx + sw * 1.1, y); g.lineTo(W, y);
     g.moveTo(W * 0.9, 0); g.lineTo(W * 0.9, y - H * 0.03);
     g.stroke();
-    // le nom, sérigraphié ; ou, aux temps forts du set, ENCORE ? et MERCI en grand
-    const message = appelRappel() ? 'ENCORE ?' : finDuSet() ? 'MERCI ♡' : null;
-    if (message) messageGeant(message, P, pasF, message === 'ENCORE ?');
-    else {
-      const taille = H * 0.085;
-      g.fillStyle = t; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
-      g.font = `500 ${taille}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
-      if ('letterSpacing' in g) g.letterSpacing = (taille * 0.05) + 'px';
-      g.fillText('DR. JOHN', W / 2, y - H * 0.035);
-      if ('letterSpacing' in g) g.letterSpacing = '0px';
-      g.textAlign = 'start';
-    }
+    // le nom, sérigraphié
+    const taille = H * 0.085;
+    g.fillStyle = t; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+    g.font = `500 ${taille}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+    if ('letterSpacing' in g) g.letterSpacing = (taille * 0.05) + 'px';
+    g.fillText('DR. JOHN', W / 2, y - H * 0.035);
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
+    g.textAlign = 'start';
     // l'interrupteur, qui bascule à chaque mesure
     const cote = mesure() % 2, gliss = Math.min(1, (S.pos % 16) / 0.6);
     const pos = cote ? gliss : 1 - gliss;
@@ -576,16 +661,16 @@
       g.lineTo(x0 + iw * (i + 0.5), iy + ih); g.lineTo(x0 + iw * (i + 1), iy + ih);
     }
     g.stroke();
-    // avant le set : le mot d'accueil sur un panneau à volets, à la place de la devise, et le test des diodes
-    if (S.avantSet && !message) {
-      const saluts = SALUTS(), idx = ((Math.floor(pasF / 32) % saluts.length) + saluts.length) % saluts.length;
-      if (idx !== S.salutIdx) { S.salutIdx = idx; S.salutDepuis = performance.now(); }
-      const mot = saluts[idx], large = Math.max(...saluts.map(m => m.length)), pad = large - mot.length;
-      const texte = ' '.repeat(Math.floor(pad / 2)) + mot + ' '.repeat(Math.ceil(pad / 2));
-      const cw = H * 0.07, ch = H * 0.1, esp = H * 0.012;
-      tableau(texte, W / 2 - (large * (cw + esp) - esp) / 2, H * 0.12, cw, ch, esp, S.salutDepuis, idx + 7, P);
+    if (v === 'accueil') {
+      // avant le set : le mot d'accueil sur un panneau à volets, à la place de la devise, et le test des diodes
+      panneau(SALUTS(), pasF, 7, P);
       testDiodes(pasF);
-    } else if (!message) {
+    } else if (v === 'fin') {
+      // la fin : les mots de la fin sur le panneau, et la machine qui s'éteint, diode après diode
+      const p = Math.max(0, pasF - S.finDepuis);
+      panneau(MOTS_DE_FIN, p, 13, P);
+      diodesFin(p);
+    } else {
       // la devise
       const tt = H * 0.026;
       g.fillStyle = rgba(t, 0.7); g.textAlign = 'center';
@@ -595,14 +680,15 @@
       if ('letterSpacing' in g) g.letterSpacing = '0px';
       g.textAlign = 'start';
     }
-    // le chat : il dort sur le filet ; au START, il se réveille et file
+    // le chat : il dort sur le filet ; au START, il se réveille et file ; à la fin, il regarde la salle, puis se rendort
     if (S.chat) {
       const cxc = W * 0.73, sc = H * 0.13;
       if (S.pos < S.reveil) {
         const u = S.pos - (S.reveil - 4);   // de 0 à 4 : il s'assoit, puis il bondit hors de l'écran
         if (u < 2) chat(cxc, y, sc, 'assis', -1, pasF, P);
         else { const v = (u - 2) / 2; chat(cxc + v * W * 0.32, y - Math.sin(v * Math.PI) * H * 0.16, sc, 'saut', 1, pasF, P, 1 - 2 * v); }
-      } else if (S.avantSet || S.entracte) {
+      } else if (v === 'fin' && S.pos - S.finDepuis < 8) chat(cxc, y, sc, 'assis', -1, pasF, P);
+      else {
         chat(cxc, y, sc, 'dort', -1, pasF, P);
         // les z qui s'envolent
         const tz = performance.now() / 1000;
@@ -617,46 +703,51 @@
     }
   }
 
-  // ENCORE ? qui clignote pour appeler le rappel, MERCI ♡ à la fin du set
-  function messageGeant(texte, P, pasF, clignote) {
-    if (clignote && Math.floor(pasF / 2) % 2) return;
-    const taille = Math.min(H * 0.17, W * 0.13), y = H * 0.36, d = H * 0.006 + S.kick * H * 0.012;
-    g.font = POLICE(taille * (clignote ? 1 : 1 + 0.03 * Math.sin(performance.now() / 300)));
-    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    if (S.glitch) {
-      g.globalCompositeOperation = 'screen';
-      g.fillStyle = rgba(GLITCH[0], 0.85); g.fillText(texte, W / 2 + d, y);
-      g.fillStyle = rgba(GLITCH[1], 0.85); g.fillText(texte, W / 2 - d, y);
-      g.globalCompositeOperation = 'source-over';
-    }
-    g.fillStyle = clignote ? P.c[0] : P.trait; g.fillText(texte, W / 2, y);
-    g.textAlign = 'start';
+  // Le mot d'accueil, ou les mots de la fin : un mot toutes les deux mesures, sur un panneau à volets, à la place de la devise.
+  function panneau(mots, p, graine, P) {
+    if (!mots.length) return;
+    const n = mots.length, idx = ((Math.floor(p / 32) % n) + n) % n;
+    if (idx !== S.salutIdx) { S.salutIdx = idx; S.salutDepuis = performance.now(); }
+    const longueur = m => [...m].length, large = Math.max(...mots.map(longueur)), pad = large - longueur(mots[idx]);
+    const texte = ' '.repeat(Math.floor(pad / 2)) + mots[idx] + ' '.repeat(Math.ceil(pad / 2));
+    const k = Math.min(1, W * 0.9 / (large * H * 0.082));   // un mot très long : le panneau rétrécit pour tenir
+    const cw = H * 0.07 * k, ch = H * 0.1 * k, esp = H * 0.012 * k;
+    tableau(texte, W / 2 - (large * (cw + esp) - esp) / 2, H * 0.12, cw, ch, esp, S.salutDepuis, idx + graine, P);
   }
 
-  // Le test des diodes, comme une machine qu'on allume : elles s'allument une à une, clignotent, s'éteignent.
-  function testDiodes(pasF) {
-    const p = pasF % 32, n = 16, lw = W * 0.032, gap = W * 0.008, tot = n * lw + (n - 1) * gap, x0 = W / 2 - tot / 2, yd = H * 0.6, hd = H * 0.03;
+  // Une rangée de diodes, comme sur la façade d'une machine. eclat(k) : de 0 (éteinte) à 1 (allumée).
+  function diodes(eclat) {
+    const n = 16, lw = W * 0.032, gap = W * 0.008, tot = n * lw + (n - 1) * gap, x0 = W / 2 - tot / 2, yd = H * 0.6, hd = H * 0.03;
     for (let k = 0; k < n; k++) {
-      const coul = ['#df4a30', '#ee8c2b', '#f1c83e', '#ebe5d4'][Math.floor(k / 4)];
-      const on = p < 16 ? k <= p : (p < 24 ? Math.floor(p) % 2 === 0 : false);
-      g.fillStyle = rgba(coul, on ? 1 : 0.12);
-      g.shadowColor = coul; g.shadowBlur = on ? hd * 0.6 : 0;
+      const coul = ['#df4a30', '#ee8c2b', '#f1c83e', '#ebe5d4'][Math.floor(k / 4)], e = eclat(k);
+      g.fillStyle = rgba(coul, 0.12 + 0.88 * e);
+      g.shadowColor = coul; g.shadowBlur = e > 0.5 ? hd * 0.6 * e : 0;
       rond(x0 + k * (lw + gap), yd, lw, hd, hd * 0.2); g.fill();
     }
     g.shadowBlur = 0;
+  }
+  // Le test des diodes, comme une machine qu'on allume : elles s'allument une à une, clignotent, s'éteignent.
+  function testDiodes(pasF) {
+    const p = pasF % 32;
+    diodes(k => ((p < 16 ? k <= p : p < 24 ? Math.floor(p) % 2 === 0 : false) ? 1 : 0));
+  }
+  // Et comme une machine qu'on éteint : toutes allumées, puis une à une de droite à gauche ; reste la diode de veille, qui respire.
+  function diodesFin(p) {
+    const allumees = p < 8 ? 16 : Math.max(0, 16 - Math.floor((p - 8) / 2)), t = performance.now() / 1000;
+    diodes(k => (k < allumees ? 1 : allumees === 0 && k === 0 ? 0.2 + 0.4 * (0.5 + 0.5 * Math.sin(t * 2.2)) : 0));
   }
 
   /* ---------- les panneaux à volets, comme dans les gares ---------- */
   const ALPHABET_VOLETS = [...' ABCDEFGHIJKLMNOPQRSTUVWXYZ!?'];
   // Une case : la lettre d'avant, la lettre d'après, et u, l'avancée du volet qui tombe (0 → 1).
-  function volet(x, y, w, h, ancien, nouveau, u, P) {
+  function volet(x, y, w, h, ancien, nouveau, u, P, decal) {
     const mid = y + h / 2;
     g.fillStyle = '#161618'; rond(x, y, w, h, w * 0.12); g.fill();
     const moitie = (c, haut, e) => {
       g.save();
       g.beginPath(); g.rect(x, haut ? y : mid, w, h / 2); g.clip();
       g.translate(x + w / 2, mid); g.scale(1, Math.max(0.001, e));
-      g.fillStyle = P.trait; g.fillText(c, 0, h * 0.035);
+      g.fillStyle = P.trait; g.fillText(c, 0, decal);
       g.restore();
     };
     moitie(nouveau, true, 1);
@@ -672,12 +763,13 @@
   // Un panneau : chaque case tourne quelques fois avant de s'arrêter sur sa lettre, de gauche à droite.
   function tableau(texte, x, y, cw, ch, esp, depuis, graine, P) {
     const age = performance.now() - depuis, duree = 70;
-    g.font = POLICE(ch * 0.6); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = POLICE(ch * 0.6); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    const decal = g.measureText('H').actualBoundingBoxAscent / 2;   // les capitales centrées sur la fente
     [...texte].forEach((c, k) => {
       const tours = 4 + k * 2, n = Math.floor(age / duree), u = (age % duree) / duree;
       const lettre = i => (i >= tours ? c : ALPHABET_VOLETS[(k * 131 + i * 7919 + graine * 31) % ALPHABET_VOLETS.length]);
-      if (n >= tours) volet(x, y, cw, ch, c, c, 1, P);
-      else volet(x, y, cw, ch, lettre(n), lettre(n + 1), u, P);
+      if (n >= tours) volet(x, y, cw, ch, c, c, 1, P, decal);
+      else volet(x, y, cw, ch, lettre(n), lettre(n + 1), u, P, decal);
       x += cw + esp;
     });
     g.textAlign = 'start'; g.textBaseline = 'alphabetic';
@@ -729,7 +821,7 @@
     g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
   }
-  const DESSIN = { titre: sceneTitre, pas: scenePas, trame: sceneTrame, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, facade: sceneFacade };
+  const DESSIN = { titre: sceneTitre, pas: scenePas, trame: sceneTrame, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, facade: sceneFacade, accueil: sceneFacade, fin: sceneFacade };
 
   /* ---------- le morceau en cours, en haut à gauche ---------- */
   // Le numéro en sept segments rouges, comme sur les machines, puis le titre en capitales.
@@ -752,7 +844,7 @@
     g.restore();
   }
   function dessinerPiste(P) {
-    if (!S.morceauConnu || sceneVisible() === 'facade' || sceneVisible() === 'mot') return;   // la façade reste nue ; « mot » affiche déjà le titre en grand
+    if (!S.morceauConnu || estFacade(ecranVisible()) || ecranVisible() === 'mot') return;   // la façade reste nue ; « mot » affiche déjà le titre en grand
     const m = M[S.morceau], h = H * 0.045, x0 = W * 0.035, y0 = H * 0.03;
     for (let k = 0; k < m.num.length; k++) chiffre7(m.num[k], x0 + k * h * 0.75, y0, h);
     // le titre, sur un panneau à volets qui tournent quand le morceau change
@@ -904,7 +996,7 @@
   }
   function degrader(P) {
     if (!S.glitch) return;
-    const rafale = S.pos < S.rafale, fort = sceneVisible() === 'titre';
+    const rafale = S.pos < S.rafale, fort = ecranVisible() === 'titre';
     // la bande de la cassette VHS qui déraille, du haut vers le bas
     if (S.vhs) {
       const a = (S.pos - S.vhs.debut) / S.vhs.duree;
@@ -952,20 +1044,20 @@
   // Sur chaque temps : peut-être une rafale de glitchs, peut-être des soleils et des étoiles qui surgissent.
   function surTemps(i) {
     if (i % 4) return;
-    const P = PALETTES[S.pal], titre = sceneVisible() === 'titre', facade = sceneVisible() === 'facade';
+    const P = PALETTES[S.pal], v = ecranVisible(), titre = v === 'titre', facade = estFacade(v);
     if (S.glitch) {
       if (Math.random() < (titre ? 0.3 : facade ? 0.03 : 0.07)) S.rafale = S.pos + 1 + Math.random() * 3;
       if (i % 64 === 0 && Math.random() < 0.5) S.vhs = { debut: S.pos, duree: 4 };
       if (i % 16 === 0 && Math.random() < 0.12) S.mosaique = S.pos + 2;
     }
+    if (v === 'fin') return;   // à la fin, les cœurs prennent toute la place
     if (S.phrases && i % 16 === 0 && !S.phrase && mesure() - S.dernierePhrase >= 6 && Math.random() < 0.15) lancerPhrase();
     if (S.pops) {
       const debutMesure = i % 16 === 0;
       let n = Math.random() < (debutMesure ? 0.7 : 0.35) * (facade ? 0.4 : 1) ? 1 : 0;
       if (n && Math.random() < 0.3) n++;
       if (debutMesure && Math.random() < 0.35) n++;
-      if (finDuSet()) n = Math.max(n, 2);   // MERCI : une pluie de cœurs
-      while (n-- > 0 && S.elements.length < 14) S.elements.push(nouvelElement(P, finDuSet() ? 'coeur' : null));
+      while (n-- > 0 && S.elements.length < 14) S.elements.push(nouvelElement(P));
     }
   }
 
@@ -1002,7 +1094,45 @@
     if (!b) return '';
     return [...Array(16)].map((_, k) => ((b.voix.CY && b.voix.CY[k] === 'x') || (b.voix.OH && b.voix.OH[k] === 'x') ? 'x' : '.')).join('');
   }
-  const sceneVisible = () => (S.avantSet || S.entracte || S.pos < S.reveil ? 'facade' : S.scene);
+  /* ---------- l'écran de fin : des cœurs qui s'envolent, et une pluie de cœurs ---------- */
+  function coeurs(P, fin) {
+    const dt = S.dt, t = performance.now() / 1000;
+    if (fin) {
+      const couleurs = [...new Set([...P.c, ...GLITCH, '#ff4f8b'])], age = (performance.now() - S.finT0) / 1000;
+      S.coeursAcc[0] += dt * (age < 5 ? 16 : 5);   // une averse au début, puis une pluie fine
+      S.coeursAcc[1] += dt * 1.1;                  // et de temps en temps, un grand cœur qui s'envole
+      for (; S.coeursAcc[0] >= 1; S.coeursAcc[0]--) if (S.coeurs.length < 180) S.coeurs.push({ monte: false, x: Math.random() * W, y: -H * 0.04, v: H * hasard(0.1, 0.22), r: H * hasard(0.012, 0.03), ph: hasard(0, 6.28), coul: parmi(couleurs) });
+      for (; S.coeursAcc[1] >= 1; S.coeursAcc[1]--) if (S.coeurs.length < 180) S.coeurs.push({ monte: true, x: hasard(0.06, 0.94) * W, y: H * 1.08, v: -H * hasard(0.07, 0.13), r: H * hasard(0.03, 0.06), ph: hasard(0, 6.28), coul: parmi(couleurs), split: Math.random() < 0.4 });
+    } else S.coeursAcc = [0, 0];
+    if (!S.coeurs.length) return;
+    S.coeurs = S.coeurs.filter(c => c.y > -H * 0.12 && c.y < H * 1.12);   // après la fin, ceux qui restent finissent leur chemin
+    for (const c of S.coeurs) {
+      c.y += c.v * dt;
+      const x = c.x + Math.sin(t * (c.monte ? 1.1 : 2.4) + c.ph) * c.r * 1.4;
+      const rot = Math.sin(t * (c.monte ? 1.3 : 3.1) + c.ph) * (c.monte ? 0.22 : 0.5);
+      const r = c.monte ? c.r * (1 + 0.07 * Math.sin(t * 7 + c.ph)) : c.r;              // les grands cœurs battent
+      const a = c.monte ? Math.max(0, Math.min(1, (c.y + H * 0.08) / (H * 0.4))) : 0.9;   // et s'effacent en montant
+      if (c.split && S.glitch) {
+        g.globalCompositeOperation = 'screen';
+        forme('coeur', x + r * 0.12, c.y, r, rot, GLITCH[0], GLITCH[0], 0.6 * a);
+        forme('coeur', x - r * 0.12, c.y, r, rot, GLITCH[1], GLITCH[1], 0.6 * a);
+        g.globalCompositeOperation = 'source-over';
+      }
+      forme('coeur', x, c.y, r, rot, c.coul, c.coul, a);
+    }
+  }
+
+  // Ce qui est à l'écran : une scène, ou la façade sous l'une de ses formes (l'accueil, entre deux morceaux, la fin).
+  // Ce qu'on choisit à la main (touches, barre) passe avant, jusqu'au prochain START ou STOP de la machine.
+  const estFacade = v => v === 'facade' || v === 'accueil' || v === 'fin';
+  function ecranVisible() {
+    if (S.pos < S.reveil) return 'facade';                      // le chat se réveille : un temps
+    if (S.forcage === 'facade') return S.dejaStart ? 'facade' : 'accueil';
+    if (S.forcage) return S.forcage;                            // une scène, ou la fin
+    if (S.avantSet) return 'accueil';
+    if (S.entracte) return finAuto() ? 'fin' : 'facade';
+    return S.scene;
+  }
   function sceneSuivante() {
     let i = SCENES.indexOf(S.scene);
     do { i = (i + 1) % SCENES.length; } while (SCENES[i] === 'trame' && !pochetteOK);
@@ -1010,8 +1140,39 @@
   }
   function changerScene(nom) {
     S.scene = nom; S.sceneDepuis = mesure();
+    if (SCENES.includes(S.forcage)) S.forcage = nom;   // une scène choisie à la main reste à l'écran, même machine arrêtée
     if (S.glitch) S.rafale = S.pos + 2;     // un changement de scène passe par un glitch
     dire();
+  }
+
+  // Ce qu'on choisit à la main, au clavier ou dans la barre.
+  function montrerScene(s) { S.auto = false; S.avantSet = false; S.reveil = -1; S.forcage = s; changerScene(s); }
+  function montrerFacade() { S.forcage = 'facade'; S.reveil = -1; dire('façade'); }
+  function basculerFin() {   // l'écran de fin quand on veut ; une deuxième fois, on revient à ce qu'il y avait avant
+    S.reveil = -1;
+    if (ecranVisible() === 'fin') {
+      S.forcage = S.forcage === 'fin' ? S.avantFin : null;
+      if (ecranVisible() === 'fin') S.forcage = 'facade';
+    } else { S.avantFin = S.forcage; S.forcage = 'fin'; }
+    dire(ecranVisible() === 'fin' ? 'écran de fin' : 'retour');
+  }
+  function basculerAuto() {
+    S.auto = !S.auto; S.sceneDepuis = mesure();
+    if (S.scene === 'facade') S.scene = 'titre';
+    dire(S.auto ? 'rotation des scènes' : 'rotation arrêtée');
+  }
+  // Un morceau choisi à la main (barre, flèches) : c'est lui qui joue maintenant, comme au START de sa banque.
+  function jouerMorceau(i) {
+    i = (i + M.length) % M.length;
+    const facadeAvant = estFacade(ecranVisible()), premier = !S.dejaStart;
+    const machineJoue = S.source === 'midi' && !S.entracte && !S.avantSet;   // la TR-6S joue : on garde sa mesure
+    if (S.source === 'midi' && !machineJoue) { S.source = 'interne'; sourceHorloge = null; }   // machine arrêtée : la page part seule, au tempo du morceau
+    if (!premier && (i !== S.morceau || facadeAvant)) S.pal = (S.pal + 1) % PALETTES.length;
+    if (!premier && facadeAvant && S.auto) S.scene = sceneSuivante();
+    S.morceauConnu = true; S.autoMorceau = false; noterPlace(i);
+    S.avantSet = false; S.entracte = false; S.forcage = null; S.dejaStart = true; S.marche = true;
+    choisirMorceau(i, machineJoue);
+    S.reveil = facadeAvant && S.chat ? S.pos + 4 : -1;      // depuis la façade, le chat se réveille et file
   }
 
   /* ---------- horloge ---------- */
@@ -1047,14 +1208,15 @@
     if (pasEntier !== S.dernierPas) {
       S.dernierPas = pasEntier;
       if (kicks()[pasEntier % 16] === 'x') { S.kick = 1; S.anneaux.push({ t: 0 }); }
-      if (S.auto && !S.entracte && !S.avantSet && S.scene !== 'facade' && pasEntier % 16 === 0 && mesure() - S.sceneDepuis >= 16) {
+      if (S.auto && SCENES.includes(ecranVisible()) && pasEntier % 16 === 0 && mesure() - S.sceneDepuis >= 16) {
         changerScene(sceneSuivante());
       }
-      // sans horloge MIDI, la séquence de démarrage s'arrête d'elle-même au bout de 16 mesures, et le chat se réveille
-      if (S.avantSet && S.source === 'interne' && !elAide.classList.contains('vu') && ++S.pasDemarrage >= 256) {
+      // sans horloge ni machine MIDI branchée, la séquence de démarrage s'arrête d'elle-même au bout de 16 mesures,
+      // et le chat se réveille ; une machine branchée, la façade attend son START
+      if (S.avantSet && S.source === 'interne' && !S.forcage && !machineBranchee() && !elAide.classList.contains('vu') && ++S.pasDemarrage >= 256) {
         S.avantSet = false; S.reveil = S.chat ? pasEntier + 4 : -1; S.sceneDepuis = mesure();
       }
-      if (S.pops && sceneVisible() !== 'mot') {
+      if (S.pops && ecranVisible() !== 'mot') {
         const cy = cymbales();
         if ((cy[pasEntier % 16] === 'x' && Math.random() < 0.3) || (pasEntier % 4 === 0 && Math.random() < 0.05)) lancerFilante();
       }
@@ -1064,18 +1226,25 @@
     for (const an of S.anneaux) an.t += dt * 0.7;
     S.anneaux = S.anneaux.filter(an => an.t < 1);
 
+    // l'écran de fin commence : on note quand, pour le panneau, les diodes et le chat
+    const v = ecranVisible();
+    if (v === 'fin' && !S.finVue) { S.finDepuis = S.pos; S.finT0 = performance.now(); S.salutIdx = -1; S.elements = []; }
+    S.finVue = v === 'fin';
+
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.shadowBlur = 0; g.filter = 'none';
     g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
     if (!S.noir) {
       const P = PALETTES[S.pal];
       if (S.pops) ciel(P);
-      (DESSIN[sceneVisible()] || sceneTitre)(P, S.pos);
+      (DESSIN[v] || sceneTitre)(P, S.pos);
       if (S.pops) dessinerElements();
+      coeurs(P, v === 'fin');
       if (S.piste) dessinerPiste(P);
       if (S.phrases) dessinerPhrase();
       degrader(P);
     }
+    majBarre(pasEntier);
   }
   function taille() {
     const r = window.devicePixelRatio || 1;
@@ -1097,9 +1266,76 @@
   function dire(extra) {
     const m = M[S.morceau];
     elEtat.textContent = `${m.num} ${m.titre} · ${Math.round(S.bpm)} bpm · ${S.scene}${S.auto ? ' (auto)' : ''} · horloge ${S.source}${S.marche ? '' : ' à l\'arrêt'}${extra ? ' · ' + extra : ''}`;
-    if (!S.etatVisible) return;
+    if (extra) {                            // dans la barre, quelques secondes
+      elMessage.textContent = extra; clearTimeout(minuterieMessage);
+      minuterieMessage = setTimeout(() => { elMessage.textContent = AIDE_BARRE; }, 4000);
+    }
+    if (!S.etatVisible || elBarre.classList.contains('vu')) return;
     elEtat.classList.add('vu'); clearTimeout(minuterie);
     minuterie = setTimeout(() => elEtat.classList.remove('vu'), 2200);
+  }
+
+  /* ---------- la barre de commande (touche I) : des pas, comme sur une boîte à rythmes ---------- */
+  // Un pas par morceau, un par scène, puis la façade, la rotation automatique et la fin ; la diode s'allume sur ce qui est choisi.
+  const elBarre = document.getElementById('barre'), elPas = document.getElementById('b-pas');
+  const elNum = document.getElementById('b-num'), elTitre = document.getElementById('b-titre');
+  const elDetails = document.getElementById('b-details'), elTemps = document.getElementById('b-temps'), elMessage = document.getElementById('b-message');
+  const NOMS = { facade: 'façade', accueil: 'accueil', fin: 'fin' };
+  const AIDE_BARRE = 'I replier · H aide';
+  const COULEURS_PAS = ['#df4a30', '#ee8c2b', '#f1c83e', '#ebe5d4'];
+  const PAS = [
+    ...M.map((m, i) => ({ groupe: 'Morceau  ← →', nom: m.titre, faire: () => jouerMorceau(i), actif: () => S.morceauConnu && S.morceau === i })),
+    ...SCENES.map((s, i) => ({ groupe: 'Scène', nom: s, touche: String(i + 1), faire: () => montrerScene(s), actif: v => v === s })),
+    { groupe: 'Concert', nom: 'façade', touche: '0', faire: montrerFacade, actif: v => v === 'facade' || v === 'accueil' },
+    { groupe: 'Concert', nom: 'auto', touche: 'A', faire: basculerAuto, actif: () => S.auto },
+    { groupe: 'Concert', nom: 'fin', touche: '9', faire: basculerFin, actif: v => v === 'fin' },
+  ];
+  let signature = '', replier = 0, minuterieMessage = 0;
+  {
+    const n = PAS.length, parCouleur = Math.ceil(n / 4);
+    elPas.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+    let col = 1;
+    for (const groupe of new Set(PAS.map(p => p.groupe))) {
+      const nb = PAS.filter(p => p.groupe === groupe).length, d = document.createElement('div');
+      d.className = 'groupe'; d.textContent = groupe; d.style.gridColumn = `${col} / span ${nb}`;
+      elPas.append(d); col += nb;
+    }
+    PAS.forEach((p, k) => {
+      const d = document.createElement('div'), led = document.createElement('span'), nom = document.createElement('span');
+      const b = document.createElement('button'), r = document.createElement('span');
+      d.className = 'pas'; led.className = 'led'; nom.className = 'etiquette'; r.className = 'raccourci';
+      nom.textContent = p.nom; r.textContent = p.touche || '';
+      b.type = 'button'; b.style.background = COULEURS_PAS[Math.floor(k / parCouleur)]; b.setAttribute('aria-label', p.nom);
+      b.addEventListener('mousedown', e => e.preventDefault());   // le clic ne prend pas le clavier : les touches marchent toujours
+      b.addEventListener('click', () => { p.faire(); signature = ''; barreActivite(); });
+      d.append(led, nom, b, r); elPas.append(d); p.el = d;
+    });
+    elMessage.textContent = AIDE_BARRE;
+  }
+  function majBarre(pasEntier) {
+    if (!elBarre.classList.contains('vu')) return;
+    const v = ecranVisible(), m = M[S.morceau], pas16 = ((pasEntier % 16) + 16) % 16;
+    const horloge = S.source === 'midi' ? (S.entracte ? 'midi · stop' : 'midi') : 'interne';
+    const details = `${Math.round(S.bpm)} bpm · ${horloge}${S.marche ? '' : ' · arrêt'} · ${NOMS[v] || v}${S.auto && SCENES.includes(v) ? ' (auto)' : ''}`;
+    const actifs = PAS.map(p => (p.actif(v) ? 1 : 0)).join('');
+    const sig = [S.morceauConnu ? S.morceau : -1, details, pasEntier % 4 === 0, actifs, pas16].join('|');
+    if (sig === signature) return;
+    signature = sig;
+    elNum.textContent = S.morceauConnu ? m.num : '--';
+    elTitre.textContent = S.morceauConnu ? m.titre : 'Dr. John';
+    elDetails.textContent = details;
+    elTemps.classList.toggle('on', pasEntier % 4 === 0);
+    PAS.forEach((p, k) => { p.el.classList.toggle('actif', actifs[k] === '1'); p.el.classList.toggle('courant', k === pas16); });
+  }
+  function basculerBarre(vu = !elBarre.classList.contains('vu')) {
+    elBarre.classList.toggle('vu', vu); signature = '';
+    if (vu) { elEtat.classList.remove('vu'); barreActivite(); } else clearTimeout(replier);
+  }
+  // Elle se replie seule au bout de 15 secondes sans y toucher, pour ne pas rester sur la projection.
+  function barreActivite() {
+    if (!elBarre.classList.contains('vu')) return;
+    clearTimeout(replier);
+    replier = setTimeout(() => (elBarre.matches(':hover') ? barreActivite() : basculerBarre(false)), 15000);
   }
 
   /* ---------- MIDI : l'horloge de la TR-6S ---------- */
@@ -1114,8 +1350,10 @@
     if (!S.autoMorceau) return;
     let meilleur = -1, ecart = Infinity;
     M.forEach((m, i) => { const e = Math.abs(m.bpm - S.bpm); if (e < ecart) { ecart = e; meilleur = i; } });
-    const choix = ecart <= 1.5 ? meilleur : (S.morceauConnu ? (S.morceau + 1) % M.length : -1);
+    const sur = ecart <= 1.5;
+    const choix = sur ? meilleur : (S.morceauConnu ? (S.morceau + 1) % M.length : -1);
     if (choix < 0) return;
+    if (sur) noterPlace(choix);   // seul un tempo reconnu dit où en est le set : l'écran de fin s'y fie
     S.morceauConnu = true;
     if (choix !== S.morceau) choisirMorceau(choix, true);
     else { S.changement = performance.now(); if (S.glitch) S.rafale = S.pos + 2; }   // même morceau : le titre se brouille quand même
@@ -1151,26 +1389,31 @@
         elDiode.classList.add('battement'); setTimeout(() => elDiode.classList.remove('battement'), 90);
       }
     } else if (st === 0xFA) {               // START : un morceau commence, mesure 1
-      const apresEntracte = S.entracte, premier = !S.dejaStart;
+      const facadeAvant = estFacade(ecranVisible()), apresEntracte = S.entracte, premier = !S.dejaStart;
       S.source = 'midi'; pulses = 0; S.dernierPas = -1; S.sceneDepuis = 0; S.marche = true; S.entracte = false; remiseAZero();
-      impulsions.length = 0; S.detecter = true; S.autoMorceau = true;
-      S.reveil = (apresEntracte || S.avantSet) && S.chat ? 4 : -1;  // le chat se réveille pendant le premier temps
+      impulsions.length = 0; S.detecter = true; S.autoMorceau = true; S.forcage = null;
+      S.reveil = facadeAvant && S.chat ? 4 : -1;  // le chat se réveille pendant le premier temps
       S.avantSet = false; S.dejaStart = true;
       if (!premier) S.pal = (S.pal + 1) % PALETTES.length;        // une palette par morceau
       if (apresEntracte && S.auto) S.scene = sceneSuivante();      // une autre scène pour le nouveau morceau
       elAide.classList.remove('vu');        // le concert commence : l'écran d'accueil s'efface s'il était resté ouvert
       dire('start');
     } else if (st === 0xFB) { S.entracte = false; S.marche = true; dire('continue'); }
-    else if (st === 0xFC) { S.entracte = true; S.detecter = false; dire('stop : la façade en attendant le morceau suivant'); }
+    else if (st === 0xFC) {                 // STOP : la façade en attendant le morceau suivant, ou la fin du concert
+      S.entracte = true; S.detecter = false;
+      if (S.forcage !== 'fin') S.forcage = null;   // la fin demandée à la main reste à l'écran
+      dire(finAuto() ? 'stop : la fin du concert' : 'stop : la façade en attendant le morceau suivant');
+    }
     else if ((st & 0xF0) === 0xC0 && S.pcActif) {
       const i = d1 % M.length;
-      S.morceauConnu = true; S.autoMorceau = false;
+      S.morceauConnu = true; S.autoMorceau = false; noterPlace(i);
       if (i !== S.morceau) choisirMorceau(i);
     }
   }
   // L'état du MIDI sur l'écran d'accueil : une diode et une phrase.
   function etatMidi(texte, niveau) { elMidi.dataset.niveau = niveau; elMidiTexte.textContent = texte; }
   let accesMidi = null;
+  const machineBranchee = () => !!(accesMidi && accesMidi.inputs.size);   // une machine ou une interface MIDI est branchée
   function ecouterEntrees() {
     const noms = [];
     accesMidi.inputs.forEach(e => { e.onmidimessage = surMidi; noms.push(e.name); });
@@ -1203,15 +1446,17 @@
   addEventListener('keydown', ev => {
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
     const k = ev.key.toLowerCase();
-    if (ev.target.closest && ev.target.closest('button') && (k === 'enter' || k === ' ')) return;
+    if (ev.target.closest && ev.target.closest('button, summary') && (k === 'enter' || k === ' ')) return;
+    barreActivite();
     if (elAide.classList.contains('vu') && k !== 'h' && k !== '?') elAide.classList.remove('vu');
     if (k === 'arrowright' || k === 'arrowleft') {
-      S.morceauConnu = true; S.autoMorceau = false;
-      choisirMorceau(S.morceau + (k === 'arrowright' ? 1 : -1));
+      const d = k === 'arrowright' ? 1 : -1;
+      jouerMorceau(S.morceauConnu ? S.morceau + d : (d > 0 ? 0 : M.length - 1));
     }
-    else if ('123456'.includes(k) && k.length === 1) { S.auto = false; S.avantSet = false; changerScene(SCENES[+k - 1]); }
-    else if (k === '0') changerScene('facade');
-    else if (k === 'a') { S.auto = !S.auto; S.avantSet = false; if (S.scene === 'facade') S.scene = 'titre'; S.sceneDepuis = mesure(); dire(); }
+    else if ('123456'.includes(k) && k.length === 1) montrerScene(SCENES[+k - 1]);
+    else if (k === '0') montrerFacade();
+    else if (k === '9') basculerFin();
+    else if (k === 'a') basculerAuto();
     else if (k === 'g') { S.glitch = !S.glitch; S.rafale = -1; S.vhs = null; S.mosaique = -1; dire('glitchs ' + (S.glitch ? 'oui' : 'non')); }
     else if (k === 'e') { S.pops = !S.pops; S.elements = []; dire('soleils et étoiles ' + (S.pops ? 'oui' : 'non')); }
     else if (k === 'k') { S.chat = !S.chat; dire('chat ' + (S.chat ? 'oui' : 'non')); }
@@ -1240,12 +1485,14 @@
     else if (k === 'c') { S.pal = (S.pal + 1) % PALETTES.length; dire('couleurs ' + PALETTES[S.pal].nom); }
     else if (k === 'n' || k === 'b') { S.noir = !S.noir; dire(S.noir ? 'noir' : ''); }
     else if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
-    else if (k === 'i') { S.etatVisible = !S.etatVisible; elEtat.classList.toggle('vu', S.etatVisible); if (S.etatVisible) dire(); }
-    else if (k === 'h' || k === '?' || k === 'escape') elAide.classList.toggle('vu', k === 'escape' ? false : undefined);
+    else if (k === 'i') basculerBarre();
+    else if (k === 'escape') { elAide.classList.remove('vu'); basculerBarre(false); }
+    else if (k === 'h' || k === '?') elAide.classList.toggle('vu');
   });
 
   let repos;
   addEventListener('mousemove', () => {
+    barreActivite();
     document.body.classList.remove('repos'); clearTimeout(repos);
     repos = setTimeout(() => document.body.classList.add('repos'), 1800);
   });

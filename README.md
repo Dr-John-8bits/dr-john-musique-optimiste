@@ -60,7 +60,7 @@ Le site ne contient rien qui dépende des morceaux : le schéma des machines tou
 
 ## La projection
 
-`projection.html` (aucun lien depuis le site : ouvrir directement l'adresse `…/projection.html`), en plein écran sur l'ordinateur relié au vidéoprojecteur : bouton « Commencer en plein écran » de l'écran d'accueil, ou touche `F`. `H` affiche toutes les touches.
+`projection.html` (aucun lien depuis le site : ouvrir directement l'adresse `…/projection.html`), en plein écran sur l'ordinateur relié au vidéoprojecteur : bouton « Commencer en plein écran » de l'écran d'accueil, ou touche `F`. `H` rouvre l'écran d'accueil : en haut, ce qui sert en concert ; « Toutes les touches » et « Bon à savoir » se déplient en dessous.
 
 **Les scènes** : le titre qui défile (avec ses glitchs et le chat noir qui lui court après), les pas (le chat bondit de note en note), la pochette en points de trame, le soleil levant (le chat assis devant, des planètes en orbite), les ondes (le chat court après un point laser), le titre du morceau en grand, et la façade entre les morceaux. Derrière, un ciel étoilé qui défile lentement, avec des étoiles filantes sur les cymbales. Soleils, étoiles et planètes surgissent sur les temps. Le numéro et le titre du morceau en cours s'affichent en haut à gauche, sur un panneau à volets comme dans les gares. De temps en temps, au hasard, une phrase surgit comme un autocollant (« EN 2027 ON FAIT LA FÊTE »…) : la liste `PHRASES`, en tête du script de `projection.html`, se modifie librement.
 
@@ -68,17 +68,20 @@ Le site ne contient rien qui dépende des morceaux : le schéma des machines tou
 
 - avant le premier morceau, la séquence de démarrage : sur la façade, un panneau à volets dit « BONSOIR » (« BONJOUR » avant 18 h, à l'heure de l'ordinateur), « HELLO », « SALUT » ; les diodes s'allument une à une ; le chat dort roulé en boule ;
 - au START de la TR-6S, le chat se réveille et file ; la page reconnaît le morceau à son tempo (chaque banque de la TR-6S porte le sien) et affiche son titre, ou prend le suivant dans l'ordre du set ; chaque morceau change de couleurs ; les scènes tournent toutes seules, toutes les 16 mesures ;
-- au STOP, la façade revient, le chat s'y rendort ; après « Stop ! », dernier morceau de l'album, « ENCORE ? » clignote pour appeler le rappel ; après « Diable », « MERCI ♡ » et une pluie de cœurs ;
+- au STOP, la façade revient, le chat s'y rendort ;
+- au STOP de « Stop ! », la fin du concert, l'écran de fin : le panneau à volets dit « MERCI », « AU REVOIR », « À BIENTÔT » ; les diodes s'éteignent une à une, sauf la diode de veille, qui respire ; le chat regarde la salle, puis se rendort ; une pluie de cœurs tombe et de grands cœurs s'envolent. Il revient au STOP de chaque rappel ;
 - pour « Diable », toute une bande de chats ;
 - si l'horloge disparaît, la page continue seule au dernier tempo ; l'écran ne se met pas en veille.
 
-Les temps forts suivent l'ordre du set de `data/morceaux.js` : « ENCORE ? » vient après le dernier morceau marqué `album`, « MERCI ♡ » après le dernier morceau de la liste.
+L'écran de fin suit l'ordre du set de `data/morceaux.js` : il vient après le dernier morceau marqué `album` et après les rappels. Garde-fou : il ne vient tout seul qu'une fois « Stop ! » reconnu à son tempo, et un morceau d'avant reconnu ensuite (la balance, un nouveau set) l'annule ; une banque mal reconnue en plein set ne peut donc pas le déclencher. Les mots du panneau sont dans la liste `MOTS_DE_FIN`, en tête du script, à modifier librement (on peut y remettre « ENCORE ? » pour appeler le rappel).
 
-**Les touches utiles en concert** : `G` coupe les glitchs, `E` les apparitions et le ciel étoilé, `K` le chat, `L` le titre du morceau, `S` les phrases ; `Entrée` lance une phrase tout de suite ; `1` à `6` choisissent une scène, `0` la façade.
+**La barre de commande** (touche `I`), pour reprendre la main si le MIDI fait des siennes : une façade de boîte à rythmes, avec un pas par morceau, un par scène, puis la façade, la rotation automatique et la fin ; la diode s'allume sur ce qui est choisi, et une diode court au rythme, comme sur un séquenceur. À gauche, les infos : le morceau, le tempo, l'horloge (MIDI, à l'arrêt ou interne), la scène. Un morceau choisi dans la barre joue tout de suite, comme au START de sa banque ; une scène, la façade ou la fin s'affichent aussitôt, jusqu'au prochain START ou STOP de la machine (la fin demandée à la main reste au STOP). La barre se voit aussi au vidéoprojecteur : elle se replie seule au bout de 15 secondes sans y toucher.
+
+**Les touches utiles en concert** : `I` la barre, `9` l'écran de fin (une deuxième fois pour revenir à ce qu'il y avait avant), `0` la façade (avant le premier morceau : l'accueil), `1` à `6` une scène, `←` `→` le morceau ; `G` coupe les glitchs, `E` les apparitions et le ciel étoilé, `K` le chat, `L` le titre du morceau, `S` les phrases ; `Entrée` lance une phrase tout de suite.
 
 **La pochette en trame** est dessinée sans lire un seul pixel de l'image (la photo, passée en gris, multipliée par une grille de points, mise au seuil, puis colorée), ce qui permet aussi de la charger depuis Bandcamp. Elle prend `assets/pochette-album.jpg` : la scène marche donc sans connexion. Si le fichier manquait, elle prendrait la pochette sur Bandcamp, et sans l'une ni l'autre, la scène serait simplement sautée.
 
-**Le MIDI** : sans rien brancher, la page tourne seule au tempo du morceau (la séquence de démarrage dure alors 16 mesures après la fermeture de l'écran d'accueil). Avec une horloge MIDI (la TR-6S en USB, ou une interface USB-MIDI sur une sortie du Kenton, comme la Roland UM-ONE mk2, sélecteur sur TAB sous Ubuntu), le bouton « Brancher le MIDI » de l'écran d'accueil la synchronise ; Chrome ne demande la permission qu'une fois. Le MIDI dans le navigateur demande une page servie en `https` ou en local : GitHub Pages convient.
+**Le MIDI** : sans rien brancher, la page tourne seule au tempo du morceau (la séquence de démarrage dure alors 16 mesures après la fermeture de l'écran d'accueil ; une machine ou une interface MIDI branchée, elle attend le START). Avec une horloge MIDI (la TR-6S en USB, ou une interface USB-MIDI sur une sortie du Kenton, comme la Roland UM-ONE mk2, sélecteur sur TAB sous Ubuntu), le bouton « Brancher le MIDI » de l'écran d'accueil la synchronise ; Chrome ne demande la permission qu'une fois. Le MIDI dans le navigateur demande une page servie en `https` ou en local : GitHub Pages convient.
 
 ### La projection sans internet
 
