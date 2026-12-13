@@ -15,6 +15,7 @@ Aucun son sur le site : la musique, c'est sur [Bandcamp](https://drjohnmusique.b
 | `outils/fiche-pdf.sh` | régénère `fiche-technique.pdf` à partir de la fiche de `index.html` |
 | `projection.html` | la page à envoyer au vidéoprojecteur pendant les concerts |
 | `data/morceaux.js` | les patterns des morceaux, utilisés par la projection seulement |
+| `assets/pochette-album.jpg` | la pochette de l'album (1200 × 1200) : sur le site, en image de partage et dans la projection |
 | `outils/extraire-patterns.py` | régénère `data/morceaux.js` depuis l'Atelier |
 | `favicon.svg`, `404.html` | l'icône d'onglet et la page « pattern vide » |
 | `propositions/` | les trois pistes de direction artistique de départ (archive locale, non publiée : ignorée par git) |
@@ -40,7 +41,7 @@ Le fichier `.nojekyll` évite que GitHub transforme les fichiers. Pour un nom de
 ## Les choses à mettre à jour
 
 - **Le jour de la sortie de l'album** : dans `index.html`, section `#disque`, supprimer la balise `<img>` de la pochette et retirer les marques de commentaire autour de l'`<iframe>` Bandcamp, déjà prête (album 1279858892). Changer aussi la ligne « Album prochainement disponible ». Tant que l'album n'a pas de piste en ligne, Bandcamp affiche « Sorry, this track or album is not available », d'où le commentaire.
-- **La pochette** : en attendant, elle est chargée depuis Bandcamp. Pour ne plus en dépendre, déposer le fichier sous `assets/pochette-album.jpg`.
+- **La pochette** : `assets/pochette-album.jpg`. Pour la changer, remplacer ce fichier en gardant son nom. S'il venait à manquer, le site et la projection prendraient celle de Bandcamp.
 - **Les concerts** : une ligne `<tr data-date="AAAA-MM-JJ">` par date dans `index.html`. Les dates passées s'estompent toutes seules.
 - **La fiche technique** : on la modifie dans `index.html` (section `#fiche`), puis on régénère le PDF :
 
@@ -50,7 +51,7 @@ Le fichier `.nojekyll` évite que GitHub transforme les fichiers. Pour un nom de
 
   Le script imprime `index.html?impression=fiche` avec Google Chrome en mode sans fenêtre : la page n'affiche alors que la fiche, en une page A4. Une seule source pour le site et le PDF.
 - **Le booking** : l'adresse est assemblée dans `js/site.js` (constante `COURRIEL`), pour ne pas la laisser en clair aux robots. Le PDF, lui, la porte en clair.
-- **L'image de partage** (`og:image`) pointe vers la pochette sur Bandcamp ; la remplacer par une adresse absolue du site une fois en ligne si besoin.
+- **L'image de partage** (`og:image`) pointe vers la pochette du site, à son adresse GitHub Pages : la changer si le site passe un jour sur un nom de domaine à soi.
 
 Le site ne contient rien qui dépende des morceaux : le schéma des machines tourne seul, sur des motifs fixes. Un nouveau morceau ne demande aucune mise à jour du site. Les textes visibles s'adressent au public : pas de commentaire sur le site lui-même.
 
@@ -72,7 +73,7 @@ Les temps forts suivent l'ordre du set de `data/morceaux.js` : « ENCORE ? » vi
 
 **Les touches utiles en concert** : `G` coupe les glitchs, `E` les apparitions et le ciel étoilé, `K` le chat, `L` le titre du morceau, `S` les phrases ; `Entrée` lance une phrase tout de suite ; `1` à `6` choisissent une scène, `0` la façade.
 
-**La pochette en trame** est dessinée sans lire un seul pixel de l'image (la photo, passée en gris, multipliée par une grille de points, mise au seuil, puis colorée), ce qui permet de la charger depuis Bandcamp. Elle prend `assets/pochette-album.jpg` si le fichier existe, sinon la pochette sur Bandcamp ; sans connexion ni fichier, la scène est simplement sautée.
+**La pochette en trame** est dessinée sans lire un seul pixel de l'image (la photo, passée en gris, multipliée par une grille de points, mise au seuil, puis colorée), ce qui permet aussi de la charger depuis Bandcamp. Elle prend `assets/pochette-album.jpg` : la scène marche donc sans connexion. Si le fichier manquait, elle prendrait la pochette sur Bandcamp, et sans l'une ni l'autre, la scène serait simplement sautée.
 
 **Le MIDI** : sans rien brancher, la page tourne seule au tempo du morceau (la séquence de démarrage dure alors 16 mesures après la fermeture de l'écran d'accueil). Avec une horloge MIDI (la TR-6S en USB, ou une interface USB-MIDI sur une sortie du Kenton), le bouton « Brancher le MIDI » de l'écran d'accueil la synchronise ; Chrome ne demande la permission qu'une fois. Le MIDI dans le navigateur demande une page servie en `https` ou en local : GitHub Pages convient.
 
