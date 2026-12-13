@@ -578,7 +578,7 @@
     g.stroke();
     // avant le set : le mot d'accueil sur un panneau à volets, à la place de la devise, et le test des diodes
     if (S.avantSet && !message) {
-      const saluts = SALUTS(), idx = Math.floor(pasF / 32) % saluts.length;
+      const saluts = SALUTS(), idx = ((Math.floor(pasF / 32) % saluts.length) + saluts.length) % saluts.length;
       if (idx !== S.salutIdx) { S.salutIdx = idx; S.salutDepuis = performance.now(); }
       const mot = saluts[idx], large = Math.max(...saluts.map(m => m.length)), pad = large - mot.length;
       const texte = ' '.repeat(Math.floor(pad / 2)) + mot + ' '.repeat(Math.ceil(pad / 2));
@@ -1017,8 +1017,18 @@
   /* ---------- horloge ---------- */
   let avant = performance.now();
   let pulses = 0, dernierPulse = 0, intervalle = 0;
+  const erreursVues = new Set();
   function image(maintenant) {
-    const dt = Math.min(0.1, (maintenant - avant) / 1000); avant = maintenant;
+    requestAnimationFrame(image);           // d'abord l'image suivante : quoi qu'il arrive dans celle-ci, la projection continue
+    try { dessinerImage(maintenant); }
+    catch (e) {
+      if (!erreursVues.has(String(e))) { erreursVues.add(String(e)); console.error(e); }
+      for (let i = 0; i < 50; i++) g.restore();   // défait les save() restés en plan : ni découpe ni transformation fantôme
+    }
+  }
+  function dessinerImage(maintenant) {
+    // jamais négatif : l'horodatage d'une image peut précéder l'instant où le script a démarré
+    const dt = Math.max(0, Math.min(0.1, (maintenant - avant) / 1000)); avant = maintenant;
     S.dt = dt;
     if (S.source === 'midi' && S.marche && !S.entracte && dernierPulse && maintenant - dernierPulse > 1500) {
       // plus d'impulsions depuis 1,5 s (câble débranché, machine éteinte) : la page continue seule, au dernier tempo
@@ -1027,7 +1037,7 @@
       if (accesMidi) ecouterEntrees();
     }
     if (S.source === 'midi' && !S.entracte) {
-      const frac = intervalle ? Math.min(1, (maintenant - dernierPulse) / intervalle) : 0;
+      const frac = intervalle ? Math.max(0, Math.min(1, (maintenant - dernierPulse) / intervalle)) : 0;
       S.pos = (pulses + (S.marche ? frac : 0)) / 6;
     } else if (S.marche) {
       S.pos += dt * S.bpm / 60 * 4;
@@ -1055,7 +1065,7 @@
     S.anneaux = S.anneaux.filter(an => an.t < 1);
 
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.shadowBlur = 0; g.filter = 'none';
     g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
     if (!S.noir) {
       const P = PALETTES[S.pal];
@@ -1066,7 +1076,6 @@
       if (S.phrases) dessinerPhrase();
       degrader(P);
     }
-    requestAnimationFrame(image);
   }
   function taille() {
     const r = window.devicePixelRatio || 1;
