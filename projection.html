@@ -15,23 +15,45 @@
   #etat { left: 18px; bottom: 14px; opacity: 0; transition: opacity .25s; text-transform: uppercase; }
   #etat.vu { opacity: .55; }
   #aide {
-    inset: 0; display: none; align-items: center; justify-content: center;
-    background: rgba(0,0,0,.86);
+    inset: 0; display: none; align-items: center; justify-content: center; overflow: auto;
+    background: rgba(0,0,0,.88);
   }
   #aide.vu { display: flex; }
+  #aide .carte { display: grid; grid-template-columns: minmax(280px, 400px) minmax(320px, 540px); gap: 26px 56px; align-items: start; box-sizing: border-box; max-height: 100vh; padding: 40px 32px; }
   #aide table { border-collapse: collapse; }
   #aide td { padding: 3px 18px 3px 0; vertical-align: top; }
   #aide td:first-child { color: #c68bc9; white-space: nowrap; }
-  #aide h1 { font: inherit; text-transform: uppercase; letter-spacing: .2em; color: #c68bc9; margin: 0 0 14px; }
+  #aide h1 { font: inherit; text-transform: uppercase; letter-spacing: .2em; color: #c68bc9; margin: 0 0 24px; }
+  #aide h2 { font: inherit; font-size: 12px; text-transform: uppercase; letter-spacing: .16em; color: #c68bc9; margin: 0 0 12px; }
   #aide p { max-width: 62ch; opacity: .7; margin: 14px 0 0; }
+  #aide button { font: inherit; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; border: 0; border-radius: 3px; padding: 14px 18px; color: #15161a; width: 100%; }
+  #brancher { background: #ff3a2a; font-weight: bold; box-shadow: 0 4px 0 #8f1a12; }
+  #commencer { background: #efe9d9; margin-top: 26px; box-shadow: 0 4px 0 #8e8a7f; }
+  #aide button:active { transform: translateY(3px); box-shadow: none; }
+  #midi-etat { display: flex; gap: 10px; align-items: flex-start; min-height: 3em; margin-top: 16px; }
+  #midi-etat i { flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: #4a4842; }
+  #midi-etat[data-niveau="attente"] i { background: #ee8c2b; }
+  #midi-etat[data-niveau="ok"] i { background: #ff3a2a; box-shadow: 0 0 10px #ff3a2a; }
+  #midi-etat[data-niveau="ok"] i.battement { background: #ffe1dc; }
+  #midi-etat[data-niveau="erreur"] i { background: #6d6b66; box-shadow: 0 0 0 2px #ff3a2a; }
+  @media (max-width: 860px) { #aide .carte { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="etat"></div>
 <div id="aide">
-  <div>
-    <h1>Dr. John — projection</h1>
+  <div class="carte">
+    <div>
+      <h1>Dr. John — projection</h1>
+      <h2>L'horloge MIDI</h2>
+      <button id="brancher" type="button">Brancher le MIDI</button>
+      <div id="midi-etat" data-niveau="eteint"><i></i><span>Pas de MIDI : la page tourne seule, au tempo du morceau.</span></div>
+      <p>N'importe quelle machine ou interface qui envoie une horloge MIDI convient : la TR-6S en USB, ou une interface USB-MIDI branchée sur une sortie du Kenton. Dans Chrome. La permission ne se donne qu'une fois : ensuite, la page se rebranche toute seule.</p>
+      <button id="commencer" type="button">Commencer en plein écran</button>
+    </div>
+    <div>
+    <h2>Les touches</h2>
     <table>
       <tr><td>← →</td><td>morceau précédent / suivant</td></tr>
       <tr><td>1 2 3 4 5</td><td>scène : titre · pas · soleil · ondes · mot</td></tr>
@@ -43,10 +65,10 @@
       <tr><td>L</td><td>le titre du morceau en cours, en haut à gauche</td></tr>
       <tr><td>S</td><td>les phrases qui surgissent de temps en temps (« En 2027 on fait la fête »…)</td></tr>
       <tr><td>Entrée</td><td>lancer une phrase tout de suite</td></tr>
-      <tr><td>Espace</td><td>marche / arrêt de l'horloge interne</td></tr>
+      <tr><td>Espace</td><td>marche / arrêt ; avec le MIDI : repasser sur l'horloge interne</td></tr>
       <tr><td>T</td><td>tap tempo (quatre frappes), recale le premier temps</td></tr>
       <tr><td>+ −</td><td>tempo ± 1 BPM</td></tr>
-      <tr><td>M</td><td>MIDI : suivre l'horloge de la TR-6S (USB)</td></tr>
+      <tr><td>M</td><td>brancher le MIDI (comme le bouton)</td></tr>
       <tr><td>P</td><td>MIDI : le Program Change choisit le morceau (éteint par défaut)</td></tr>
       <tr><td>C</td><td>couleurs : affiche (lilas) · pochette (crème) · 808</td></tr>
       <tr><td>N</td><td>noir complet</td></tr>
@@ -55,6 +77,7 @@
       <tr><td>H</td><td>cette aide</td></tr>
     </table>
     <p>Sans MIDI, la page tourne seule au tempo du morceau. Les notes et les grosses caisses dessinées sont tes vrais patterns ; comme tu bascules à la main, la page fait tourner les patterns du morceau toutes les quatre mesures, sans prétendre savoir lequel joue.</p>
+    </div>
   </div>
 </div>
 
@@ -67,6 +90,7 @@
   const g = cv.getContext('2d');
   const elEtat = document.getElementById('etat');
   const elAide = document.getElementById('aide');
+  const elMidi = document.getElementById('midi-etat'), elMidiTexte = elMidi.querySelector('span'), elDiode = elMidi.querySelector('i');
 
   /* ---------- les phrases qui surgissent de temps en temps ---------- */
   // À modifier librement : une phrase par ligne, entre apostrophes droites, suivie d'une virgule.
@@ -129,6 +153,7 @@
     mosaique: -1,
     vhs: null,
     elements: [],        // ce qui surgit : soleils, étoiles, planètes…
+    ignorerHorloge: false, // vrai quand on a repassé à la main sur l'horloge interne
   };
   let W = 0, H = 0;
 
@@ -747,6 +772,12 @@
   let pulses = 0, dernierPulse = 0, intervalle = 0;
   function image(maintenant) {
     const dt = Math.min(0.1, (maintenant - avant) / 1000); avant = maintenant;
+    if (S.source === 'midi' && S.marche && dernierPulse && maintenant - dernierPulse > 1500) {
+      // plus d'impulsions depuis 1,5 s (câble débranché, machine éteinte) : la page continue seule, au dernier tempo
+      S.source = 'interne'; sourceHorloge = null; dernierPulse = 0;
+      dire("plus d'horloge MIDI : la page continue seule");
+      if (accesMidi) ecouterEntrees();
+    }
     if (S.source === 'midi') {
       const frac = intervalle ? Math.min(1, (maintenant - dernierPulse) / intervalle) : 0;
       S.pos = (pulses + (S.marche ? frac : 0)) / 6;
@@ -806,16 +837,32 @@
   }
 
   /* ---------- MIDI : l'horloge de la TR-6S ---------- */
+  // Une seule source d'horloge : la première qui envoie des impulsions. Les autres entrées sont ignorées pour
+  // l'horloge, sinon deux sources (l'USB de la TR-6S et une interface MIDI, par exemple) feraient tout aller deux fois trop vite.
+  let sourceHorloge = null;
   function surMidi(ev) {
     const [st, d1] = ev.data, t = performance.now();
+    if (st === 0xF8 || st === 0xFA || st === 0xFB || st === 0xFC) {
+      if (S.ignorerHorloge) return;
+      if (!sourceHorloge) sourceHorloge = ev.target.id;
+      else if (ev.target.id !== sourceHorloge) return;
+    }
     if (st === 0xF8) {                      // 24 impulsions par noire
-      if (S.source !== 'midi') { S.source = 'midi'; pulses = 0; S.marche = true; remiseAZero(); dire(); }
+      if (S.source !== 'midi') {
+        S.source = 'midi'; pulses = 0; S.marche = true; remiseAZero();
+        dire('horloge : ' + (ev.target.name || 'MIDI'));
+        etatMidi(`Horloge reçue de ${ev.target.name || 'MIDI'}`, 'ok');
+      }
       if (!S.marche) return;
       if (dernierPulse) {
         const d = t - dernierPulse;
         if (d < 200) { intervalle = intervalle ? intervalle * 0.85 + d * 0.15 : d; S.bpm = 60000 / (intervalle * 24); }
       }
       dernierPulse = t; pulses++;
+      if (pulses % 24 === 0) {              // à chaque temps : le tempo s'affiche, la diode bat
+        etatMidi(`Horloge reçue de ${ev.target.name || 'MIDI'} · ${Math.round(S.bpm)} bpm`, 'ok');
+        elDiode.classList.add('battement'); setTimeout(() => elDiode.classList.remove('battement'), 90);
+      }
     } else if (st === 0xFA) {               // START
       S.source = 'midi'; pulses = 0; S.dernierPas = -1; S.sceneDepuis = 0; S.marche = true; remiseAZero(); dire('start');
     } else if (st === 0xFB) { S.marche = true; dire('continue'); }
@@ -825,23 +872,42 @@
       if (i !== S.morceau) choisirMorceau(i);
     }
   }
-  async function brancherMidi() {
-    if (!navigator.requestMIDIAccess) return dire('pas de Web MIDI dans ce navigateur (essayer Chrome)');
-    try {
-      const acces = await navigator.requestMIDIAccess();
-      const brancher = () => { let n = 0; acces.inputs.forEach(e => { e.onmidimessage = surMidi; n++; }); return n; };
-      const n = brancher();
-      acces.onstatechange = brancher;
-      dire(n ? `midi : ${n} entrée${n > 1 ? 's' : ''} écoutée${n > 1 ? 's' : ''}` : 'midi : aucune entrée branchée');
-    } catch (e) { dire('midi refusé'); }
+  // L'état du MIDI sur l'écran d'accueil : une diode et une phrase.
+  function etatMidi(texte, niveau) { elMidi.dataset.niveau = niveau; elMidiTexte.textContent = texte; }
+  let accesMidi = null;
+  function ecouterEntrees() {
+    const noms = [];
+    accesMidi.inputs.forEach(e => { e.onmidimessage = surMidi; noms.push(e.name); });
+    if (S.source !== 'midi') {
+      if (noms.length) etatMidi(`En attente de l'horloge · ${noms.length > 1 ? 'entrées' : 'entrée'} : ${noms.join(', ')}`, 'attente');
+      else etatMidi('Aucune entrée MIDI : branche la machine en USB, la page la verra toute seule.', 'attente');
+    }
+    return noms.length;
   }
-  function horlogeInterne() { S.source = 'interne'; S.bpm = M[S.morceau].bpm; S.marche = true; }
+  async function brancherMidi(silencieux) {
+    S.ignorerHorloge = false;
+    if (!navigator.requestMIDIAccess) {
+      etatMidi('Ce navigateur ne gère pas le MIDI : ouvre la page dans Chrome.', 'erreur');
+      return dire('pas de MIDI dans ce navigateur (essayer Chrome)');
+    }
+    try {
+      accesMidi = accesMidi || await navigator.requestMIDIAccess();
+      const n = ecouterEntrees();
+      accesMidi.onstatechange = ecouterEntrees;
+      if (!silencieux) dire(n ? `midi : ${n} entrée${n > 1 ? 's' : ''} écoutée${n > 1 ? 's' : ''}` : 'midi : aucune entrée branchée');
+    } catch (e) {
+      etatMidi("Permission refusée : dans Chrome, clic sur l'icône à gauche de l'adresse, puis autoriser le MIDI.", 'erreur');
+      dire('midi refusé');
+    }
+  }
+  function horlogeInterne() { S.source = 'interne'; S.bpm = M[S.morceau].bpm; S.marche = true; sourceHorloge = null; }
 
   /* ---------- clavier ---------- */
   let frappes = [];
   addEventListener('keydown', ev => {
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
     const k = ev.key.toLowerCase();
+    if (ev.target.closest && ev.target.closest('button') && (k === 'enter' || k === ' ')) return;
     if (elAide.classList.contains('vu') && k !== 'h' && k !== '?') elAide.classList.remove('vu');
     if (k === 'arrowright') choisirMorceau(S.morceau + 1);
     else if (k === 'arrowleft') choisirMorceau(S.morceau - 1);
@@ -856,7 +922,7 @@
     else if (k === 'enter') { S.phrases = true; lancerPhrase(); }
     else if (k === ' ') {
       ev.preventDefault();
-      if (S.source === 'midi') { horlogeInterne(); dire('retour à l\'horloge interne'); }
+      if (S.source === 'midi') { horlogeInterne(); S.ignorerHorloge = true; dire('horloge interne (M pour reprendre le MIDI)'); etatMidi('Horloge interne choisie : le bouton reprend le MIDI.', 'attente'); }
       else { S.marche = !S.marche; dire(); }
     }
     else if (k === 't') {
@@ -885,6 +951,15 @@
     document.body.classList.remove('repos'); clearTimeout(repos);
     repos = setTimeout(() => document.body.classList.add('repos'), 1800);
   });
+
+  document.getElementById('brancher').addEventListener('click', () => brancherMidi(false));
+  document.getElementById('commencer').addEventListener('click', () => {
+    elAide.classList.remove('vu');
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  });
+  if (navigator.permissions && navigator.requestMIDIAccess) {
+    navigator.permissions.query({ name: 'midi' }).then(p => { if (p.state === 'granted') brancherMidi(true); }).catch(() => {});
+  }
 
   taille();
   choisirMorceau(S.morceau);
