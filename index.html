@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr" data-onde="scie">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dr. John — Musique optimiste</title>
+<meta name="description" content="Dr. John, musique optimiste. Acide, groovy, joué à la main : tout est programmé à l'ancienne, directement dans les machines. Lille.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dr. John — Musique optimiste">
+<meta property="og:description" content="Acide · groovy · joué à la main. Lille.">
+<meta property="og:image" content="https://f4.bcbits.com/img/a0762391613_10.jpg">
+<meta name="theme-color" content="#cfccc4">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+<script>
+  try { if (localStorage.getItem('drjohn-onde') === 'carre') document.documentElement.dataset.onde = 'carre'; } catch (e) {}
+  // index.html?impression=fiche : la fiche technique seule, en A4, pour fabriquer le PDF (outils/fiche-pdf.sh).
+  if (/[?&]impression=fiche\b/.test(location.search)) {
+    document.documentElement.classList.add('impression-fiche');
+    document.documentElement.dataset.onde = 'scie';
+  }
+</script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <filter id="lueur" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation=".7" result="flou"/>
+    <feMerge><feMergeNode in="flou"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</svg>
+<a class="evitement" href="#disque">Aller au contenu</a>
+
+<header class="panneau tete">
+  <i class="vis hg"></i><i class="vis hd"></i><i class="vis bg"></i><i class="vis bd"></i>
+  <div class="devise caps"><span>Lille</span></div>
+  <div class="centre">
+    <h1 class="nom-bloc" aria-label="Musique optimiste by Dr. John">
+      <span class="surtitre" aria-hidden="true"><span>M</span><span>U</span><span>S</span><span>I</span><span>Q</span><span>U</span><span>E</span><i></i><span>O</span><span>P</span><span>T</span><span>I</span><span>M</span><span>I</span><span>S</span><span>T</span><span>E</span><i></i><span>B</span><span>Y</span></span>
+      <span class="nom" aria-hidden="true">D<small>R.</small>JOHN</span>
+      <span class="invisible">Musique optimiste by Dr. John</span>
+    </h1>
+    <div class="ligne">
+      <svg class="onde scie" viewBox="0 0 92 46" aria-hidden="true"><path d="M3 43 L30 5 L30 43 L57 5 L57 43 L89 43"/></svg>
+      <button class="inter" type="button" aria-pressed="false" aria-label="Forme d'onde, dent de scie ou carrée : passe le site du jour à la nuit"></button>
+      <svg class="onde carre" viewBox="0 0 92 46" aria-hidden="true"><path d="M3 43 L3 5 L24 5 L24 43 L45 43 L45 5 L66 5 L66 43 L89 43"/></svg>
+    </div>
+    <p class="mode caps"><span class="mode-onde">Waveform : dent de scie</span></p>
+  </div>
+  <p class="accroche caps">Acide · groovy · joué à la main</p>
+</header>
+
+<nav class="clavier-nav caps" aria-label="Sections">
+  <a href="#disque" style="--c: var(--pas-1)">Disque</a>
+  <a href="#concerts" style="--c: var(--pas-2)">Concerts</a>
+  <a href="#machines" style="--c: var(--pas-3)">Machines</a>
+  <a href="#fiche" style="--c: var(--pas-4)">Fiche tech.</a>
+  <a href="#booking" style="--c: var(--pas-1)">Booking</a>
+</nav>
+
+<main class="panneau">
+
+  <section id="disque">
+    <div class="etiquette caps">Play</div>
+    <div class="disque">
+      <figure class="pochette">
+        <!-- LE JOUR DE LA SORTIE : supprimer la balise <img> ci-dessous, puis retirer les deux marques de commentaire autour de l'iframe.
+             (Tant que l'album n'a pas de piste en ligne, Bandcamp affiche « Sorry, this track or album is not available ».)
+        <iframe class="bandcamp" title="Musique optimiste by Dr. John, sur Bandcamp" src="https://bandcamp.com/EmbeddedPlayer/album=1279858892/size=large/bgcol=ffffff/linkcol=e8281c/tracklist=false/transparent=true/" seamless loading="lazy"><a href="https://drjohnmusique.bandcamp.com/album/musique-optimiste-by-dr-john">Musique optimiste by Dr. John</a></iframe>
+        -->
+        <img src="assets/pochette-album.jpg" width="1200" height="1200"
+             onerror="this.onerror=null;this.src='https://f4.bcbits.com/img/a0762391613_10.jpg'"
+             alt="La pochette : Dr. John, casquette et lunettes rondes, tout sourire, une boîte à rythmes sur l'épaule et une TB-03 sous le bras">
+      </figure>
+      <div class="disque-texte">
+        <p class="statut caps"><span class="temoin allume clignote" aria-hidden="true"></span>Album prochainement disponible</p>
+        <h2>Musique optimiste</h2>
+        <p class="description">Tout est programmé à l'ancienne, directement dans les machines. On en aura besoin pour 2027 ☀</p>
+        <div class="sorties caps">
+          <a href="https://drjohnmusique.bandcamp.com/album/musique-optimiste-by-dr-john">Bandcamp</a>
+          <a href="https://linktr.ee/drjohnmusiqueoptimiste">Linktree<small>Instagram · YouTube · SoundCloud</small></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="concerts">
+    <div class="etiquette caps">Track play</div>
+    <h2>Concerts</h2>
+    <table class="dates">
+      <caption class="invisible">Les concerts de Dr. John</caption>
+      <tr data-date="2027-01-24">
+        <td class="quand">24 . 01 . 27</td>
+        <td class="ou">Le Bel Ouvrage</td>
+        <td class="avec caps">Dimanche, 18 h · 4 parvis St. Michel, Lille<br>Entrée libre</td>
+      </tr>
+      <tr data-date="2027-02-20">
+        <td class="quand">20 . 02 . 27</td>
+        <td class="ou">Le Circus</td>
+        <td class="avec caps">Samedi · Lille</td>
+      </tr>
+      <tr data-date="2027-03-20">
+        <td class="quand">20 . 03 . 27</td>
+        <td class="ou">Le Caf&amp;diskaire</td>
+        <td class="avec caps">Samedi · Lille</td>
+      </tr>
+    </table>
+    <p class="notice apres">Pour faire jouer Dr. John chez vous : <a href="#booking">booking</a> et <a href="#fiche">fiche technique</a>.</p>
+  </section>
+
+  <section id="machines">
+    <div class="etiquette caps">Sync</div>
+    <h2>Les machines</h2>
+    <p class="notice">Deux TB-03, un S-1, une TR-06 et une TR-6S. Tout est programmé pas à pas, à l'ancienne, directement dans les machines, puis joué à la main.</p>
+
+    <div class="schema-cadre">
+    <svg class="schema" viewBox="0 0 1100 400" role="img" aria-label="Le câblage : la TR-6S donne l'horloge aux deux TB-03, au S-1 et à la TR-06, qui déroulent leurs seize pas ; leur son arrive dans la console, puis dans la salle">
+      <path d="M210 200 H270 M270 57 V342 M270 57 H330 M270 152 H330 M270 247 H330 M270 342 H330"/>
+      <path d="M630 57 H690 M630 152 H690 M630 247 H690 M630 342 H690 M690 57 V342 M690 200 H750"/>
+      <path d="M910 200 H985 M985 200 L967 189 M985 200 L967 211"/>
+      <!-- l'horloge : une impulsion par temps, de la TR-6S vers chaque machine -->
+      <g class="horloge" aria-hidden="true">
+        <path d="M210 200 H270 V57 H330"/>
+        <path d="M210 200 H270 V152 H330"/>
+        <path d="M210 200 H270 V247 H330"/>
+        <path d="M210 200 H270 V342 H330"/>
+      </g>
+      <!-- le son : un flux continu, des machines vers la console, puis vers la salle -->
+      <g class="son" aria-hidden="true">
+        <path d="M630 57 H690 V152"/>
+        <path d="M630 152 H690 V200"/>
+        <path d="M630 342 H690 V247"/>
+        <path d="M630 247 H690 V200"/>
+        <path d="M690 200 H750"/>
+        <path d="M910 200 H980"/>
+      </g>
+      <!-- la TR-6S -->
+      <rect x="20" y="118" width="190" height="164" rx="4"/>
+      <text class="nom-machine" x="36" y="144">TR-6S</text><text class="petit fin" x="187" y="144">L'HORLOGE</text><circle class="led" cx="199" cy="140" r="3.5"/>
+      <rect class="sept-fond" x="36" y="158" width="76" height="36" rx="3"/>
+      <g class="sept" data-texte="120" transform="translate(43 164) scale(1.2)"></g>
+      <text class="petit debut" x="119" y="181">BPM</text>
+      <g class="faders" aria-hidden="true">
+        <path class="rail" d="M155 158 V198 M164 158 V198 M173 158 V198 M182 158 V198 M191 158 V198 M200 158 V198"/>
+        <rect class="capuchon" x="151" y="176" width="8" height="5" rx="1"/>
+        <rect class="capuchon" x="160" y="166" width="8" height="5" rx="1"/>
+        <rect class="capuchon" x="169" y="184" width="8" height="5" rx="1"/>
+        <rect class="capuchon" x="178" y="170" width="8" height="5" rx="1"/>
+        <rect class="capuchon" x="187" y="162" width="8" height="5" rx="1"/>
+        <rect class="capuchon" x="196" y="180" width="8" height="5" rx="1"/>
+      </g>
+      <g class="sequenceur" data-x="28" data-y="244" data-l="9" data-e="2" data-h="13" data-motif="x...x...x...x.x." data-couleurs="808"></g>
+      <!-- les quatre machines -->
+      <rect x="330" y="20" width="300" height="74" rx="4"/>
+      <text class="nom-machine" x="346" y="45">TB-03</text><text class="petit fin" x="602" y="45">BASS</text><circle class="led loin" cx="616" cy="41" r="3.5"/>
+      <g class="sequenceur" data-x="346" data-y="58" data-l="14" data-e="3" data-h="13" data-motif="xxx.xx.xx.xx.xxx" data-couleurs="creme"></g>
+      <rect x="330" y="115" width="300" height="74" rx="4"/>
+      <text class="nom-machine" x="346" y="140">TB-03</text><text class="petit fin" x="602" y="140">LEAD</text><circle class="led pres" cx="616" cy="136" r="3.5"/>
+      <g class="sequenceur" data-x="346" data-y="153" data-l="14" data-e="3" data-h="13" data-motif="x.....x.x...x.x." data-couleurs="creme"></g>
+      <rect x="330" y="210" width="300" height="74" rx="4"/>
+      <text class="nom-machine" x="346" y="235">S-1</text><text class="petit fin" x="602" y="235">LE CHANT</text><circle class="led pres" cx="616" cy="231" r="3.5"/>
+      <g class="sequenceur" data-x="346" data-y="248" data-l="14" data-e="3" data-h="13" data-motif="x.......x......." data-couleurs="gris"></g>
+      <rect x="330" y="305" width="300" height="74" rx="4"/>
+      <text class="nom-machine" x="346" y="330">TR-06</text><text class="petit fin" x="602" y="330">LE GROOVE</text><circle class="led loin" cx="616" cy="326" r="3.5"/>
+      <g class="sequenceur" data-x="346" data-y="343" data-l="14" data-e="3" data-h="13" data-motif="..x...x...x...x." data-couleurs="creme"></g>
+      <!-- la console -->
+      <rect x="750" y="146" width="160" height="108" rx="4"/>
+      <text class="nom-machine" x="766" y="172">CONSOLE</text><text class="petit debut" x="766" y="189">HUIT VOIES</text>
+      <g class="faders" aria-hidden="true">
+        <path class="rail" d="M772 202 V242 M784 202 V242 M796 202 V242 M808 202 V242 M820 202 V242 M832 202 V242 M844 202 V242 M856 202 V242"/>
+        <rect class="capuchon" x="768" y="222" width="8" height="5" rx="1"/>
+        <rect class="capuchon" x="780" y="212" width="8" height="5" rx="1"/>
+        <rect class="capuchon" x="792" y="230" width="8" height="5" rx="1"/>
+        <rect class="capuchon" x="804" y="216" width="8" height="5" rx="1"/>
+        <rect class="capuchon" x="816" y="206" width="8" height="5" rx="1"/>
+        <rect class="capuchon" x="828" y="226" width="8" height="5" rx="1"/>
+        <rect class="capuchon" x="840" y="218" width="8" height="5" rx="1"/>
+        <rect class="capuchon" x="852" y="210" width="8" height="5" rx="1"/>
+      </g>
+      <g class="vu" aria-hidden="true">
+        <rect class="s1" x="878" y="237" width="6" height="5"/>
+        <rect class="s2" x="878" y="230" width="6" height="5"/>
+        <rect class="s3" x="878" y="223" width="6" height="5"/>
+        <rect class="s4" x="878" y="216" width="6" height="5"/>
+        <rect class="s5" x="878" y="209" width="6" height="5"/>
+        <rect class="s6" x="878" y="202" width="6" height="5"/>
+        <rect class="s1 r" x="887" y="237" width="6" height="5"/>
+        <rect class="s2 r" x="887" y="230" width="6" height="5"/>
+        <rect class="s3 r" x="887" y="223" width="6" height="5"/>
+        <rect class="s4 r" x="887" y="216" width="6" height="5"/>
+        <rect class="s5 r" x="887" y="209" width="6" height="5"/>
+        <rect class="s6 r" x="887" y="202" width="6" height="5"/>
+      </g>
+      <!-- la salle -->
+      <rect x="1000" y="168" width="44" height="64" rx="3"/>
+      <circle class="hp-tweeter" cx="1022" cy="184" r="5"/>
+      <g class="hp-cone" aria-hidden="true"><circle cx="1022" cy="212" r="14"/><circle class="cache" cx="1022" cy="212" r="4"/></g>
+      <text x="1022" y="256">LA SALLE</text>
+    </svg>
+    </div>
+  </section>
+
+  <section id="fiche" class="fiche">
+    <div class="etiquette caps">Setup</div>
+    <div class="fiche-tete">
+      <div>
+        <p class="fiche-sur caps imprime-seulement">Fiche technique · Plan de scène et besoins</p>
+        <h2 class="ecran-seulement">Fiche technique</h2>
+        <p class="fiche-nom imprime-seulement" aria-hidden="true">D<small>R.</small>JOHN</p>
+        <p class="fiche-chapo">Live électronique sur machines, en solo · mixé par l'artiste sur sa propre console</p>
+      </div>
+      <div class="chiffres">
+        <div class="chiffre"><span class="afficheur" data-chiffres="1" data-texte="2" data-nom="Lignes"></span><span>lignes</span></div>
+        <div class="chiffre"><span class="afficheur" data-chiffres="1" data-texte="2" data-nom="DI"></span><span>DI</span></div>
+        <div class="chiffre"><span class="afficheur" data-chiffres="1" data-texte="1" data-nom="Retour"></span><span>retour</span></div>
+        <div class="chiffre"><span class="afficheur" data-chiffres="1" data-texte="1" data-nom="Prise 230 V"></span><span>prise 230 V</span></div>
+        <div class="chiffre"><span class="afficheur" data-chiffres="1" data-texte="1" data-nom="Câble HDMI"></span><span>HDMI</span></div>
+      </div>
+    </div>
+
+    <div class="plan">
+      <h3>Plan de scène</h3>
+      <div class="plan-cadre">
+      <svg class="plan-svg" viewBox="0 0 700 286" role="img" aria-label="Plan de scène vu du dessus : au fond, un mur ou un écran pour la projection ; au centre, la table de 120 × 70 cm avec les machines et la console, l'artiste derrière ; à jardin, 2 XLR L/R vers la façade, et le câble HDMI de l'ordinateur de projection vers le vidéoprojecteur ; à cour, 230 V, 2 prises à la table ; devant la table, le retour R1 face à l'artiste ; le public en bas.">
+        <rect class="scene" x="1" y="1" width="698" height="234" rx="7"/>
+        <text class="lbl debut" x="18" y="26">JARDIN</text>
+        <text class="lbl" x="350" y="26">FOND DE SCÈNE · MUR OU ÉCRAN</text>
+        <text class="lbl fin" x="682" y="26">COUR</text>
+        <text class="petit" x="350" y="54">artiste</text>
+        <rect class="table" x="220" y="64" width="260" height="94" rx="9"/>
+        <text x="350" y="94"><tspan class="fort">TABLE</tspan> · 120 × 70 cm</text>
+        <text x="350" y="115">machines + console Zoom L6max</text>
+        <text x="350" y="136">hauteur 85 à 95 cm, debout</text>
+        <rect class="boite" x="20" y="86" width="186" height="50" rx="6"/>
+        <text x="113" y="107"><tspan class="fort">2 XLR L/R</tspan> vers la façade</text>
+        <text x="113" y="125">ou le multipaire</text>
+        <rect class="boite" x="20" y="150" width="186" height="50" rx="6"/>
+        <text x="113" y="171"><tspan class="fort">HDMI</tspan> vers le vidéoprojecteur</text>
+        <text x="113" y="189">ordinateur de projection</text>
+        <rect class="boite" x="494" y="86" width="186" height="50" rx="6"/>
+        <text x="587" y="107"><tspan class="fort">230 V</tspan> · 2 prises à la table</text>
+        <text x="587" y="125">multiprise fournie</text>
+        <polygon class="retour" points="327,168 373,168 383,198 317,198"/>
+        <text class="retour-txt" x="350" y="188">R1</text>
+        <text class="petit" x="350" y="222">retour face à l'artiste</text>
+        <rect class="public" x="0" y="246" width="700" height="38" rx="6"/>
+        <text class="public-txt" x="350" y="270">PUBLIC · jardin à gauche, cour à droite, vus de la salle</text>
+      </svg>
+      </div>
+      <p class="plan-note">Un seul poste, au centre de préférence. Aucun backline demandé.</p>
+    </div>
+
+    <div class="fiche-grille">
+      <div>
+        <div class="fiche-bloc">
+          <h3>Sortie vers la salle</h3>
+          <table class="sorties-table">
+            <thead><tr><th>N°</th><th>Source</th><th>Sortie</th><th>Arrivée</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Zoom L6max, MASTER L</td><td>Jack TRS symétrique</td><td>DI 1</td></tr>
+              <tr><td>2</td><td>Zoom L6max, MASTER R</td><td>Jack TRS symétrique</td><td>DI 2</td></tr>
+            </tbody>
+          </table>
+          <p class="note-sortie">Niveau ligne (+15 dBu max), en stéréo. <b>Préféré : 2 DI posées à la table</b> (pad sur −20 dB) et 2 câbles XLR jusqu'au boitier de scène. <b>Sinon</b> : 2 câbles XLR jusqu'à la table, l'artiste fournit ses jacks TRS vers XLR mâle. Caisson de basses souhaité ; prévenir si la façade est en mono.</p>
+        </div>
+        <div class="fiche-bloc">
+          <h3>Retour · 1 retour amplifié</h3>
+          <p><span class="r1">R1</span>Devant la table, face à l'artiste. Alimenté par défaut depuis la console de l'artiste (sortie AUX symétrique, câble XLR fourni). Un mix retour envoyé par la régie convient aussi.</p>
+        </div>
+        <div class="fiche-bloc">
+          <h3>Temps</h3>
+          <ul>
+            <li>Installation 15 min (table câblée d'avance)</li>
+            <li>Balance 15 min · set 30 à 40 min</li>
+            <li>Démontage 10 min</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="fiche-bloc">
+          <h3>À prévoir par le lieu</h3>
+          <ul>
+            <li>Une table stable, 120 × 70 cm min., 85 à 95 cm de haut</li>
+            <li>2 DI et 2 câbles XLR jusqu'à la table</li>
+            <li>1 retour amplifié</li>
+            <li>1 arrivée 230 V à la table, sur le circuit de la sono</li>
+            <li>1 vidéoprojecteur, et un câble HDMI jusqu'à la scène pour l'ordinateur de projection</li>
+            <li>Une connexion wifi pour l'ordinateur de projection</li>
+            <li>Lumière basse et chaude, assez pour voir les machines</li>
+          </ul>
+        </div>
+        <div class="fiche-bloc">
+          <h3>Si le lieu le permet</h3>
+          <ul>
+            <li>Un mur clair (ou un écran) et le noir, pour la projection</li>
+          </ul>
+        </div>
+        <div class="fiche-bloc">
+          <h3>Apporté par l'artiste</h3>
+          <ul>
+            <li>Console Zoom L6max et machines Roland</li>
+            <li>Ordinateur de projection</li>
+            <li>Micro de prise de parole</li>
+            <li>Câbles, multiprise</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="fiche-contact imprime-seulement">
+      <b class="caps">Contact</b>
+      <a data-courriel="texte" href="#booking">john.berckaede [at] gmail.com</a>
+      <a href="https://drjohnmusique.bandcamp.com/">drjohnmusique.bandcamp.com</a>
+      <a href="https://linktr.ee/drjohnmusiqueoptimiste">linktr.ee/drjohnmusiqueoptimiste</a>
+    </p>
+
+    <div class="fiche-actions ecran-seulement">
+      <a class="touche large" href="fiche-technique.pdf" download="Dr-John-fiche-technique.pdf" style="--c: var(--pas-1)"><b>PDF</b><span>Télécharger la fiche</span></a>
+    </div>
+  </section>
+
+  <section id="booking">
+    <div class="etiquette caps"></div>
+    <h2>Booking</h2>
+    <div class="booking">
+      <div class="prise caps" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <circle class="ecrou" cx="50" cy="50" r="46"/>
+          <circle class="trou" cx="50" cy="50" r="34"/>
+          <rect class="encoche" x="45" y="14" width="10" height="9"/>
+          <circle class="broche" cx="70" cy="50" r="3.4"/>
+          <circle class="broche" cx="64.1" cy="64.1" r="3.4"/>
+          <circle class="broche" cx="50" cy="70" r="3.4"/>
+          <circle class="broche" cx="35.9" cy="64.1" r="3.4"/>
+          <circle class="broche" cx="30" cy="50" r="3.4"/>
+        </svg>
+      </div>
+      <div class="booking-texte">
+        <a class="courriel" data-courriel="texte" data-sujet="Booking Dr. John" href="#booking">john.berckaede [at] gmail.com</a>
+      </div>
+      <button class="touche" id="copier" type="button"><b></b><span>Copier</span></button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="panneau pied caps">
+  <span>Dr. John · Musique optimiste</span>
+  <span>Made in Lille</span>
+</footer>
+
+<script src="js/site.js"></script>
+</body>
+</html>

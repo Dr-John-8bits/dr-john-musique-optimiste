@@ -1,0 +1,407 @@
+/* Dr. John, musique optimiste — la façade d'une machine.
+   Le jour, c'est la dent de scie ; la nuit, c'est la carrée. */
+
+:root {
+  --alu: #cfccc4;
+  --alu-2: #c6c3ba;
+  --encre: #15161a;
+  --encre-2: rgba(21, 22, 26, .7);
+  --led: #e8281c;
+  --led-eteinte: #8d8a83;
+  --led-off: #5a221d;
+  --puits: #0e0e10;
+  --creme: #ebe7dc;
+  --filet: 1.5px;
+  /* les quatre couleurs des seize pas */
+  --pas-1: #df4a30;
+  --pas-2: #ee8c2b;
+  --pas-3: #f1c83e;
+  --pas-4: #ebe5d4;
+  --police: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+[data-onde="carre"] {
+  --alu: #1a1a1c;
+  --alu-2: #222225;
+  --encre: #e6e3da;
+  --encre-2: rgba(230, 227, 218, .68);
+  --led-eteinte: #47221f;
+  --puits: #000;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 104px; }
+body {
+  margin: 0;
+  background: var(--alu);
+  color: var(--encre);
+  font: 500 15px/1.5 var(--police);
+  -webkit-font-smoothing: antialiased;
+  transition: background .35s, color .35s;
+}
+/* le grain de l'aluminium anodisé */
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: .5;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.08'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+[data-onde="carre"] body::before { mix-blend-mode: screen; opacity: .18; filter: invert(1); }
+
+a { color: inherit; }
+img { max-width: 100%; }
+.caps { text-transform: uppercase; letter-spacing: .14em; }
+.invisible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.evitement { position: absolute; left: 12px; top: -80px; z-index: 60; padding: 8px 12px; background: var(--encre); color: var(--alu); }
+.evitement:focus { top: 12px; }
+:focus-visible { outline: 2px solid var(--led); outline-offset: 3px; }
+.imprime-seulement { display: none; }
+
+.panneau { position: relative; max-width: 1180px; margin: 0 auto; padding: 0 28px; border-right: var(--filet) solid var(--encre); }
+
+/* ---------- les vis de façade ---------- */
+.vis {
+  --r: 28deg;
+  position: absolute; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f6f4ee, #a3a097 58%, #6c6962);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3), 0 1px 1px rgba(255, 255, 255, .35);
+}
+.vis::before, .vis::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 1.8px; border-radius: 1px;
+  background: #4d4b45; transform: translate(-50%, -50%) rotate(var(--r));
+}
+.vis::after { transform: translate(-50%, -50%) rotate(calc(var(--r) + 90deg)); }
+.vis.hg { top: 14px; left: 14px; }
+.vis.hd { top: 14px; right: 14px; --r: 71deg; }
+.vis.bg { bottom: 14px; left: 14px; --r: -12deg; }
+.vis.bd { bottom: 14px; right: 14px; --r: 49deg; }
+[data-onde="carre"] .vis { background: radial-gradient(circle at 35% 30%, #7a7872, #3b3a37 58%, #222); }
+
+/* ---------- l'en-tête : la façade de la pochette ---------- */
+.tete { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: 1fr auto 1fr; }
+.devise { align-self: start; display: flex; justify-content: flex-end; padding: 38px 22px 0; font-size: 12px; }
+/* « Musique optimiste by » prend exactement la largeur de DR.JOHN : le bloc se cale sur le nom */
+.nom-bloc { display: table; margin: 0 auto; font-weight: 500; font-size: clamp(54px, 11vw, 150px); line-height: .9; }
+.surtitre { display: flex; justify-content: space-between; margin: 0 .01em .5em .03em; font-size: max(9px, .155em); line-height: 1; }
+.surtitre i { width: .6em; }
+.nom { display: block; margin-right: -.035em; padding-bottom: .12em; letter-spacing: .035em; white-space: nowrap; }
+.nom small { font-size: .76em; }
+.ligne { display: flex; align-items: flex-start; gap: 26px; }
+.ligne::before, .ligne::after { content: ""; flex: 1; border-top: var(--filet) solid var(--encre); }
+.ligne::after { margin-right: -28px; }
+.onde { width: clamp(46px, 7vw, 92px); margin-top: 14px; fill: none; stroke: var(--encre); stroke-width: 3.2; opacity: .35; transition: opacity .2s; }
+[data-onde="scie"] .onde.scie, [data-onde="carre"] .onde.carre { opacity: 1; }
+.inter {
+  position: relative; width: clamp(120px, 19vw, 250px); aspect-ratio: 2.35; margin-top: 4px; padding: 5px;
+  border: 0; border-radius: 3px; cursor: pointer; background: var(--puits);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .35);
+}
+.inter::after {
+  content: ""; position: absolute; top: 5px; bottom: 5px; left: 5px; width: 54%; border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #4a4b50 0 9%, #2c2d31 9% 18%), #3a3b40;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 2px 0 4px rgba(0, 0, 0, .6);
+  transition: left .16s cubic-bezier(.3, 1.4, .6, 1);
+}
+[data-onde="carre"] .inter::after { left: calc(46% - 5px); }
+.mode { margin: 12px 0 0; text-align: center; font-size: 11px; opacity: .7; }
+.accroche { align-self: end; margin: 0; padding-bottom: 42px; text-align: center; font-size: 12px; }
+
+/* ---------- le menu : des touches de séquenceur ---------- */
+.clavier-nav {
+  position: sticky; top: 0; z-index: 20; display: flex; justify-content: center; gap: clamp(8px, 2.6vw, 34px);
+  padding: 12px 16px 15px; background: #0c0c0e; color: #e6e3da;
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .7);
+}
+.clavier-nav a { display: flex; flex-direction: column; align-items: center; text-decoration: none; font-size: 10.5px; white-space: nowrap; }
+.clavier-nav a::before {
+  content: ""; width: 7px; height: 7px; margin-bottom: 7px; border-radius: 50%;
+  background: var(--led-off); transition: background .12s, box-shadow .12s;
+}
+.clavier-nav a::after {
+  content: ""; width: clamp(54px, 10vw, 112px); height: 28px; margin-top: 7px; border-radius: 2px;
+  background: var(--c); background-image: linear-gradient(rgba(255, 255, 255, .2), rgba(0, 0, 0, .06));
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .55), 0 4px 6px rgba(0, 0, 0, .6);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 55%, #000), 0 4px 6px rgba(0, 0, 0, .6);
+  transition: transform .08s, box-shadow .08s;
+}
+.clavier-nav a:hover::before, .clavier-nav a:focus-visible::before, .clavier-nav a.ici::before {
+  background: var(--led); box-shadow: 0 0 9px var(--led);
+}
+.clavier-nav a:active::after { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
+
+/* ---------- les sections : un filet, une étiquette ---------- */
+section { padding: 0 0 84px; }
+.etiquette { display: flex; align-items: center; gap: 22px; margin: 0 -28px 44px 0; padding-top: 84px; font-size: 13px; }
+.etiquette::before { content: ""; width: 60px; border-top: var(--filet) solid var(--encre); }
+.etiquette::after { content: ""; flex: 1; border-top: var(--filet) solid var(--encre); }
+.etiquette:empty { gap: 0; }
+h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); letter-spacing: .02em; line-height: 1.1; }
+.notice { max-width: 60ch; margin: 0 0 30px; font-weight: 400; font-size: 16px; }
+.notice.apres { margin: 30px 0 0; }
+.notice a { text-underline-offset: 3px; }
+
+/* ---------- les diodes ---------- */
+.temoin { display: inline-block; flex: none; width: 9px; height: 9px; margin-right: 14px; border-radius: 50%; vertical-align: middle; background: var(--led-eteinte); }
+.temoin.allume { background: var(--led); box-shadow: 0 0 10px var(--led); }
+.temoin.clignote { animation: clignote 1.2s steps(2, jump-none) infinite; }
+@keyframes clignote { 50% { opacity: .25; } }
+
+/* ---------- le disque ---------- */
+.disque { display: grid; grid-template-columns: minmax(220px, 350px) 1fr; gap: 56px; align-items: center; }
+.pochette { margin: 0; }
+.pochette img { display: block; width: 100%; height: auto; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.pochette .bandcamp { display: block; width: 100%; max-width: 350px; height: auto; aspect-ratio: 350 / 470; border: 0; background: #f2efe6; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.statut { display: flex; align-items: center; margin: 0 0 18px; font-size: 11px; }
+.statut .temoin { margin-right: 12px; }
+.disque h2 { margin-bottom: 18px; }
+.description { max-width: 44ch; margin: 0 0 44px; font-weight: 400; font-size: 17px; }
+
+/* ---------- des prises jack pour les liens ---------- */
+.sorties { display: flex; flex-wrap: wrap; gap: 26px clamp(26px, 6vw, 80px); }
+.sorties a { text-align: center; text-decoration: none; font-size: 11px; }
+.sorties a::before {
+  content: ""; display: block; width: 74px; height: 74px; margin: 0 auto 14px; border-radius: 50%;
+  background: radial-gradient(circle, #000 0 22%, #2b2b2e 23% 30%, #9a978f 31% 44%, #6f6c66 45% 52%, #1c1c1e 53%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .5); transition: transform .15s;
+}
+.sorties a:hover::before { transform: scale(1.08); }
+.sorties small { display: block; margin-top: 6px; font-size: 9px; letter-spacing: .08em; opacity: .7; }
+
+/* ---------- les concerts ---------- */
+.dates { width: 100%; border-collapse: collapse; }
+.dates td { padding: 20px 14px 18px 0; border-top: var(--filet) solid var(--encre); vertical-align: baseline; }
+.dates tr:last-child td { border-bottom: var(--filet) solid var(--encre); }
+.quand { font-size: clamp(24px, 3.4vw, 42px); letter-spacing: .04em; white-space: nowrap; }
+.ou { font-size: clamp(16px, 2vw, 22px); letter-spacing: .1em; text-transform: uppercase; }
+.ou small { display: block; margin-top: 4px; font-size: 11px; opacity: .75; }
+.avec { font-size: 11px; line-height: 1.6; text-align: right; opacity: .85; }
+.passe { opacity: .45; }
+
+/* ---------- les touches ---------- */
+.touche {
+  --c: var(--creme);
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px;
+  padding: 0; border: 0; background: none; cursor: pointer; color: var(--encre); text-decoration: none;
+  font: 500 10px/1.2 var(--police); letter-spacing: .1em; text-transform: uppercase;
+}
+.touche::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--led-off); transition: background .08s, box-shadow .08s; }
+.touche b {
+  display: grid; place-items: center; width: 100%; min-width: 46px; height: 30px; border-radius: 2px;
+  color: #15161a; font-size: 11px; font-weight: 600; letter-spacing: .12em;
+  background: var(--c); background-image: linear-gradient(rgba(255, 255, 255, .22), rgba(0, 0, 0, .08));
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .45), 0 4px 6px rgba(0, 0, 0, .4);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 55%, #000), 0 4px 6px rgba(0, 0, 0, .4);
+  transition: transform .06s, box-shadow .06s;
+}
+.touche:active b { transform: translateY(3px); box-shadow: 0 0 0 transparent, 0 1px 2px rgba(0, 0, 0, .4); }
+.touche.allumee::before, .touche:hover::before, .touche:focus-visible::before { background: var(--led); box-shadow: 0 0 9px var(--led); }
+.touche.large b { width: 120px; height: 40px; }
+
+/* ---------- les afficheurs à sept segments ---------- */
+.afficheur { display: inline-block; padding: 9px 12px; border-radius: 3px; background: #140605; box-shadow: inset 0 2px 8px #000, 0 1px 0 rgba(255, 255, 255, .4); }
+.afficheur svg { display: block; width: auto; height: 36px; }
+.afficheur rect, .afficheur circle { fill: #3a110d; }
+.afficheur .on { fill: #ff3a2a; filter: url(#lueur); }
+
+/* ---------- le schéma : le câblage, qui tourne au tempo (120 bpm) ---------- */
+.schema-cadre { margin-top: 56px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.schema { display: block; width: 100%; height: auto; }
+.schema * { vector-effect: non-scaling-stroke; }
+.schema rect, .schema path { fill: none; stroke: var(--encre); stroke-width: 1.5; }
+.schema text { fill: var(--encre); font: 500 13px var(--police); letter-spacing: .12em; text-anchor: middle; }
+.schema text.petit { font-size: 9.5px; opacity: .75; }
+.schema .debut { text-anchor: start; }
+.schema .fin { text-anchor: end; }
+.schema .nom-machine { text-anchor: start; font-size: 14px; font-weight: 600; letter-spacing: .08em; }
+
+/* l'horloge : une impulsion rouge par temps, qui part de la TR-6S à vitesse constante */
+.schema .horloge path {
+  fill: none; stroke: var(--led); stroke-width: 5; stroke-linecap: butt; vector-effect: none;
+  stroke-dasharray: 20 400; animation: impulsion .5s linear infinite; filter: url(#lueur);
+}
+@keyframes impulsion { from { stroke-dashoffset: 20; } to { stroke-dashoffset: -263; } }
+/* le son : un flux continu vers la console, puis la salle */
+.schema .son path {
+  fill: none; stroke: var(--encre); stroke-width: 2.6; vector-effect: none;
+  stroke-dasharray: 3 9; animation: flux .4s linear infinite;
+}
+@keyframes flux { from { stroke-dashoffset: 12; } to { stroke-dashoffset: 0; } }
+/* la diode d'horloge de chaque machine s'allume quand l'impulsion arrive */
+.schema .led { fill: var(--led-off); stroke: none; filter: url(#lueur); animation: battement .5s linear infinite; }
+@keyframes battement { 0%, 22% { fill: var(--led); } 23%, 100% { fill: var(--led-off); } }
+.schema .led.loin { animation-delay: -.035s; }
+.schema .led.pres { animation-delay: -.2s; }
+
+/* les mini séquenceurs : seize pas, les pas programmés en rouge sombre, la lumière qui défile */
+.schema .touche-pas { fill: var(--c, #e9e6dd); stroke: none; }
+.schema .diode { fill: var(--led-off); stroke: none; }
+.schema .diode.prog { fill: #c22c21; }
+.schema .curseur { fill: #ffd8d2; stroke: none; opacity: 0; filter: url(#lueur); animation: curseur 2s linear infinite; }
+@keyframes curseur { 0%, 6.2% { opacity: 1; } 6.3%, 100% { opacity: 0; } }
+
+/* l'afficheur de la TR-6S */
+.schema .sept-fond { fill: #140605; stroke: none; }
+.schema .sept rect { fill: #3a110d; stroke: none; }
+.schema .sept rect.on { fill: #ff3a2a; filter: url(#lueur); }
+
+/* les faders */
+.schema .faders .rail { stroke: var(--encre); stroke-width: 2.5; opacity: .5; }
+.schema .faders .capuchon { fill: var(--encre); stroke: none; }
+
+/* les vu-mètres de la console, gauche et droite, qui battent la mesure */
+.schema .vu rect { stroke: none; fill: var(--pas-3); }
+.schema .vu .s4, .schema .vu .s5 { fill: var(--pas-2); }
+.schema .vu .s6 { fill: var(--led); }
+.schema .vu .s3 { animation: vu3 .5s linear infinite; }
+.schema .vu .s4 { animation: vu4 .5s linear infinite; }
+.schema .vu .s5 { animation: vu5 .5s linear infinite; }
+.schema .vu .s6 { animation: vu6 .5s linear infinite; }
+.schema .vu .r { animation-delay: .05s; }
+@keyframes vu3 { 0%, 72% { opacity: 1; } 73%, 100% { opacity: .2; } }
+@keyframes vu4 { 0%, 46% { opacity: 1; } 47%, 100% { opacity: .2; } }
+@keyframes vu5 { 0%, 26% { opacity: 1; } 27%, 100% { opacity: .2; } }
+@keyframes vu6 { 0%, 10% { opacity: 1; } 11%, 100% { opacity: .2; } }
+
+/* l'enceinte de la salle : le haut-parleur pousse sur chaque temps */
+.schema .hp-tweeter, .schema .hp-cone circle { fill: none; stroke: var(--encre); stroke-width: 1.5; }
+.schema .hp-cone .cache { fill: var(--encre); }
+.schema .hp-cone { transform-box: fill-box; transform-origin: center; animation: cone .5s ease-out infinite; }
+@keyframes cone { 0% { transform: scale(1.2); } 35%, 100% { transform: scale(1); } }
+
+/* ---------- la fiche technique ---------- */
+.fiche-tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px 40px; padding-bottom: 24px; border-bottom: var(--filet) solid var(--encre); }
+.fiche-tete h2 { margin: 0 0 12px; }
+.fiche-chapo { max-width: 52ch; margin: 0; font-weight: 400; font-size: 16px; }
+.chiffres { display: flex; gap: 22px; }
+.chiffre { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.chiffre .afficheur svg { height: 40px; }
+.fiche h3 { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.plan { margin-top: 36px; }
+.plan-cadre { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.plan-svg { display: block; width: 100%; max-width: 860px; height: auto; color: var(--encre); }
+.plan-svg text { fill: currentColor; font: 500 12.5px var(--police); text-anchor: middle; }
+.plan-svg .lbl { font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+.plan-svg .debut { text-anchor: start; }
+.plan-svg .fin { text-anchor: end; }
+.plan-svg .fort { font-weight: 700; }
+.plan-svg .petit { font-size: 12px; opacity: .8; }
+.plan-svg .scene { fill: var(--alu-2); stroke: var(--encre); stroke-width: 1.5; }
+.plan-svg .table { fill: var(--alu); stroke: var(--encre); stroke-width: 2.5; }
+.plan-svg .boite { fill: var(--alu); stroke: var(--led-eteinte); stroke-width: 1.2; }
+.plan-svg .retour { fill: var(--led); }
+.plan-svg .retour-txt { fill: #fff; font-size: 12px; font-weight: 700; }
+.plan-svg .public { fill: var(--encre); }
+.plan-svg .public-txt { fill: var(--alu); font-size: 12px; font-weight: 600; letter-spacing: .1em; }
+.plan-note { margin: 12px 0 0; font-weight: 400; font-size: 13.5px; color: var(--encre-2); }
+.fiche-grille { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 44px; margin-top: 44px; }
+.fiche-bloc + .fiche-bloc { margin-top: 30px; }
+.fiche-bloc p, .fiche-bloc li { margin: 0; font-weight: 400; font-size: 14.5px; }
+.fiche-bloc ul { margin: 0; padding-left: 18px; }
+.fiche-bloc li + li { margin-top: 4px; }
+.sorties-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sorties-table th { padding: 6px 10px 6px 0; border-bottom: var(--filet) solid var(--encre); text-align: left; font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.sorties-table td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--led-eteinte); font-weight: 400; }
+.sorties-table td:first-child { color: var(--led); font-weight: 700; }
+.fiche-bloc .note-sortie { margin-top: 12px; font-size: 13.5px; color: var(--encre-2); }
+.fiche-bloc .note-sortie b { color: var(--encre); }
+.r1 { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 20px; margin-right: 10px; border-radius: 3px; vertical-align: 1px; background: var(--led); color: #fff; font-size: 11px; font-weight: 700; }
+.fiche-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 24px; margin-top: 44px; }
+
+/* ---------- booking : la prise MIDI ---------- */
+.booking { display: flex; flex-wrap: wrap; align-items: center; gap: 28px 34px; }
+.prise { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 10px; }
+.prise svg { width: 92px; height: 92px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .4)); }
+.prise .ecrou, .prise .encoche { fill: #b6b3ab; }
+.prise .ecrou { stroke: #77746d; stroke-width: 2; }
+.prise .trou { fill: #0b0b0c; }
+.prise .broche { fill: #c8b27a; }
+.booking-texte { flex: 1; min-width: 240px; }
+.courriel { font-size: clamp(20px, 3.4vw, 40px); letter-spacing: .02em; text-decoration: none; border-bottom: var(--filet) solid var(--encre); overflow-wrap: anywhere; }
+.courriel:hover { color: var(--led); border-color: var(--led); }
+
+/* ---------- le pied ---------- */
+.pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding-top: 26px; padding-bottom: 40px; border-top: var(--filet) solid var(--encre); font-size: 10.5px; }
+.pied a { text-decoration: none; }
+.pied a:hover { color: var(--led); }
+
+/* ---------- petits écrans ---------- */
+@media (max-width: 860px) {
+  .fiche-grille { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .disque { grid-template-columns: 1fr; gap: 36px; }
+  .pochette { max-width: 360px; }
+  .dates, .dates tbody, .dates tr, .dates td { display: block; }
+  .dates tr { padding: 16px 0; border-top: var(--filet) solid var(--encre); }
+  .dates tr:last-child { border-bottom: var(--filet) solid var(--encre); }
+  .dates td, .dates tr:last-child td { padding: 3px 0; border: 0; }
+  .avec { text-align: left; }
+  .chiffres { gap: 14px; }
+}
+@media (max-width: 560px) {
+  .panneau { padding: 0 18px; }
+  .ligne::after, .etiquette { margin-right: -18px; }
+  .devise { padding: 30px 14px 0; font-size: 10px; }
+  .clavier-nav { gap: 6px; padding: 10px 8px 12px; }
+  .clavier-nav a { font-size: 8.5px; letter-spacing: .05em; }
+  .clavier-nav a::after { width: 16vw; height: 22px; }
+  .booking-texte { flex-basis: 100%; }
+  .courriel { overflow-wrap: normal; }
+  .chiffre .afficheur svg { height: 30px; }
+  .sorties-table { font-size: 12.5px; }
+  .plan-svg { min-width: 560px; }
+  .schema { min-width: 900px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .temoin.clignote { animation: none; }
+  .schema .horloge, .schema .son, .schema .curseur { display: none; }
+  .schema .led, .schema .vu rect, .schema .hp-cone { animation: none; }
+  *, *::before, *::after { transition: none !important; }
+}
+
+/* ---------- impression ---------- */
+@page { size: A4; margin: 11mm 12mm; }
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body::before, .clavier-nav, .evitement { display: none !important; }
+}
+
+/* La fiche seule, en une page A4 : index.html?impression=fiche, que outils/fiche-pdf.sh imprime en PDF. */
+.impression-fiche body { background: #fff; font-size: 12.5px; transition: none; }
+.impression-fiche body::before,
+.impression-fiche .tete,
+.impression-fiche .clavier-nav,
+.impression-fiche .evitement,
+.impression-fiche main > section:not(#fiche),
+.impression-fiche .pied,
+.impression-fiche .ecran-seulement,
+.impression-fiche #fiche > .etiquette { display: none !important; }
+.impression-fiche .imprime-seulement { display: block; }
+.impression-fiche main.panneau { max-width: none; padding: 0; border: 0; }
+.impression-fiche #fiche { padding: 0; }
+.impression-fiche .fiche-tete { gap: 16px; padding-bottom: 14px; border-bottom-width: 2px; }
+.impression-fiche .fiche-sur { margin: 0 0 6px; font-size: 11px; font-weight: 600; color: #52525b; }
+.impression-fiche .fiche-nom { margin: 0; font-size: 58px; font-weight: 500; line-height: .95; letter-spacing: .035em; }
+.impression-fiche .fiche-nom small { font-size: .76em; }
+.impression-fiche .fiche-chapo { margin-top: 10px; font-size: 13px; color: #3f3f46; }
+.impression-fiche .chiffres { gap: 16px; }
+.impression-fiche .chiffre .afficheur { padding: 7px 10px; }
+.impression-fiche .chiffre .afficheur svg { height: 30px; }
+.impression-fiche .plan { margin-top: 18px; }
+.impression-fiche .plan-svg { max-width: none; }
+.impression-fiche .plan-svg .scene { fill: #f1efea; }
+.impression-fiche .plan-svg .table, .impression-fiche .plan-svg .boite { fill: #fff; }
+.impression-fiche .plan-note { margin-top: 6px; font-size: 12px; }
+.impression-fiche .fiche h3 { margin-bottom: 8px; font-size: 11.5px; }
+.impression-fiche .fiche-grille { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; margin-top: 20px; }
+.impression-fiche .fiche-bloc + .fiche-bloc { margin-top: 16px; }
+.impression-fiche .fiche-bloc p,
+.impression-fiche .fiche-bloc li,
+.impression-fiche .sorties-table { font-size: 12.5px; line-height: 1.4; }
+.impression-fiche .fiche-bloc .note-sortie { font-size: 12px; }
+.impression-fiche .sorties-table td { padding: 5px 8px 5px 0; border-bottom-color: #dddad3; }
+.impression-fiche .fiche-contact { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 22px 0 0; padding-top: 12px; border-top: 2px solid var(--encre); font-size: 13px; }
+.impression-fiche .fiche-contact b { font-size: 11.5px; }
+.impression-fiche .fiche-contact a { text-decoration: none; }

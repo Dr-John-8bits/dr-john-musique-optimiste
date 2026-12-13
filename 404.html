@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern vide — Dr. John</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #cfccc4; color: #15161a; font: 500 15px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; text-align: center; }
+  .ecran { display: inline-block; padding: 14px 20px; border-radius: 4px; background: #140605; color: #ff3a2a; font: 700 64px/1 "Courier New", monospace; letter-spacing: .12em; text-shadow: 0 0 8px rgba(255, 58, 42, .7); box-shadow: inset 0 3px 10px #000; }
+  p { margin: 22px 0 0; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; }
+  .pas { display: flex; gap: 6px; justify-content: center; margin-top: 26px; }
+  .pas i { width: 22px; height: 30px; border-radius: 2px; background: #ebe5d4; box-shadow: 0 3px 0 #8e8a7f; }
+  .pas i:nth-child(-n+4) { background: #df4a30; } .pas i:nth-child(n+5):nth-child(-n+8) { background: #ee8c2b; } .pas i:nth-child(n+9):nth-child(-n+12) { background: #f1c83e; }
+  a { display: inline-block; margin-top: 30px; color: inherit; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; text-underline-offset: 4px; }
+</style>
+</head>
+<body>
+  <main>
+    <div class="ecran">404</div>
+    <p>Pattern vide : il n'y a rien à cette adresse.</p>
+    <div class="pas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <a href="/" id="retour">Retour à Dr. John</a>
+  </main>
+  <script>
+    // Sur GitHub Pages, le site vit sous /nom-du-depot/ : le lien de retour y renvoie.
+    if (location.hostname.endsWith('github.io')) {
+      const depot = location.pathname.split('/')[1];
+      if (depot) document.getElementById('retour').href = '/' + depot + '/';
+    }
+  </script>
+</body>
+</html>

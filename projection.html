@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Dr. John — projection</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  body.repos { cursor: none; }
+  #etat, #aide {
+    position: fixed; font: 13px/1.5 Menlo, Monaco, "Courier New", monospace;
+    color: #efe9d9; letter-spacing: .04em;
+  }
+  #etat { left: 18px; bottom: 14px; opacity: 0; transition: opacity .25s; text-transform: uppercase; }
+  #etat.vu { opacity: .55; }
+  #aide {
+    inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.86);
+  }
+  #aide.vu { display: flex; }
+  #aide table { border-collapse: collapse; }
+  #aide td { padding: 3px 18px 3px 0; vertical-align: top; }
+  #aide td:first-child { color: #c68bc9; white-space: nowrap; }
+  #aide h1 { font: inherit; text-transform: uppercase; letter-spacing: .2em; color: #c68bc9; margin: 0 0 14px; }
+  #aide p { max-width: 62ch; opacity: .7; margin: 14px 0 0; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="etat"></div>
+<div id="aide">
+  <div>
+    <h1>Dr. John — projection</h1>
+    <table>
+      <tr><td>← →</td><td>morceau précédent / suivant</td></tr>
+      <tr><td>1 2 3 4 5</td><td>scène : titre · pas · soleil · ondes · mot</td></tr>
+      <tr><td>0</td><td>façade (entre deux morceaux, avant et après le set)</td></tr>
+      <tr><td>A</td><td>rotation automatique des scènes, toutes les 16 mesures</td></tr>
+      <tr><td>G</td><td>glitchs et dégradations</td></tr>
+      <tr><td>E</td><td>soleils, étoiles, planètes qui surgissent</td></tr>
+      <tr><td>K</td><td>le chat noir</td></tr>
+      <tr><td>L</td><td>le titre du morceau en cours, en haut à gauche</td></tr>
+      <tr><td>S</td><td>les phrases qui surgissent de temps en temps (« En 2027 on fait la fête »…)</td></tr>
+      <tr><td>Entrée</td><td>lancer une phrase tout de suite</td></tr>
+      <tr><td>Espace</td><td>marche / arrêt de l'horloge interne</td></tr>
+      <tr><td>T</td><td>tap tempo (quatre frappes), recale le premier temps</td></tr>
+      <tr><td>+ −</td><td>tempo ± 1 BPM</td></tr>
+      <tr><td>M</td><td>MIDI : suivre l'horloge de la TR-6S (USB)</td></tr>
+      <tr><td>P</td><td>MIDI : le Program Change choisit le morceau (éteint par défaut)</td></tr>
+      <tr><td>C</td><td>couleurs : affiche (lilas) · pochette (crème) · 808</td></tr>
+      <tr><td>N</td><td>noir complet</td></tr>
+      <tr><td>F</td><td>plein écran</td></tr>
+      <tr><td>I</td><td>masquer / afficher la ligne d'état</td></tr>
+      <tr><td>H</td><td>cette aide</td></tr>
+    </table>
+    <p>Sans MIDI, la page tourne seule au tempo du morceau. Les notes et les grosses caisses dessinées sont tes vrais patterns ; comme tu bascules à la main, la page fait tourner les patterns du morceau toutes les quatre mesures, sans prétendre savoir lequel joue.</p>
+  </div>
+</div>
+
+<script src="data/morceaux.js"></script>
+<script>
+(() => {
+  'use strict';
+  const M = window.DRJOHN_MORCEAUX;
+  const cv = document.getElementById('c');
+  const g = cv.getContext('2d');
+  const elEtat = document.getElementById('etat');
+  const elAide = document.getElementById('aide');
+
+  /* ---------- les phrases qui surgissent de temps en temps ---------- */
+  // À modifier librement : une phrase par ligne, entre apostrophes droites, suivie d'une virgule.
+  const PHRASES = [
+    'EN 2027 ON FAIT LA FÊTE',
+    'ON EN AURA BESOIN POUR 2027 ☀',
+    'ACIDE · GROOVY · JOUÉ À LA MAIN',
+    'LE SOLEIL REVIENT',
+    'ÇA VA BIEN SE PASSER',
+    'MUSIQUE OPTIMISTE',
+    'DANSEZ !',
+    '303 ♡ 808',
+    'MIAOU ✺',
+    'LILLE ✺ 2027',
+    'MERCI ♡',
+  ];
+
+  /* ---------- couleurs ---------- */
+  const PALETTES = [
+    { nom: 'affiche', c: ['#c68bc9', '#efe9d9', '#c68bc9', '#efe9d9'], trait: '#efe9d9' },
+    { nom: 'pochette', c: ['#f4efdc', '#f4efdc', '#f4efdc', '#f4efdc'], trait: '#f4efdc' },
+    { nom: '808',     c: ['#ff3b2f', '#ff8a1f', '#ffd21f', '#fff1d0'], trait: '#fff1d0' },
+  ];
+  const GLITCH = ['#ff2bd6', '#00e5ff', '#ffe600'];   // magenta, cyan, jaune
+  const JAUNE = '#ffd21f';                             // les yeux du chat
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const rgba = (h, a) => { const [r, v, b] = rgb(h); return `rgba(${r},${v},${b},${a})`; };
+  const hasard = (a, b) => a + Math.random() * (b - a);
+  const parmi = liste => liste[Math.floor(Math.random() * liste.length)];
+
+  /* ---------- état ---------- */
+  const SCENES = ['titre', 'pas', 'soleil', 'ondes', 'mot'];
+  const q = new URLSearchParams(location.search);
+  const S = {
+    morceau: Math.max(0, Math.min(M.length - 1, (parseInt(q.get('morceau'), 10) || 1) - 1)),
+    scene: q.get('scene') || 'titre',
+    auto: !q.get('scene'),
+    pal: 0,
+    marche: true,
+    noir: false,
+    bpm: 120,
+    pos: 0,              // position en doubles croches depuis le départ
+    source: 'interne',   // interne | midi
+    pcActif: false,
+    etatVisible: true,
+    dernierPas: -1,
+    kick: 0,             // enveloppe de la grosse caisse, 1 → 0
+    anneaux: [],
+    sceneDepuis: 0,      // mesure où la scène a commencé
+    glitch: q.get('glitch') !== '0',
+    pops: q.get('pops') !== '0',
+    chat: q.get('chat') !== '0',
+    piste: q.get('piste') !== '0',
+    phrases: q.get('phrases') !== '0',
+    phrase: null,        // la phrase affichée en ce moment
+    dernierePhrase: -3,  // mesure de la dernière phrase (au moins six mesures entre deux)
+    derniereTexte: '',
+    changement: 0,       // instant du dernier changement de morceau (pour le brouillage du titre)
+    rafale: -1,          // position jusqu'à laquelle la rafale de glitchs dure
+    mosaique: -1,
+    vhs: null,
+    elements: [],        // ce qui surgit : soleils, étoiles, planètes…
+  };
+  let W = 0, H = 0;
+
+  function remiseAZero() { S.elements = []; S.rafale = -1; S.mosaique = -1; S.vhs = null; S.anneaux = []; S.phrase = null; S.dernierePhrase = -3; }
+
+  function choisirMorceau(i, garderPos) {
+    S.morceau = (i + M.length) % M.length;
+    const m = M[S.morceau];
+    if (S.source === 'interne') S.bpm = m.bpm;
+    if (!garderPos) { S.pos = 0; S.dernierPas = -1; S.sceneDepuis = 0; pulses = 0; remiseAZero(); }
+    S.changement = performance.now();
+    if (S.glitch) S.rafale = S.pos + 2;
+    const tous = [...m.tb1, ...m.tb2].flat().filter(p => p && p.n).map(p => p.n);
+    m._min = Math.min(...tous); m._max = Math.max(...tous);
+    if (m._max - m._min < 7) m._max = m._min + 7;
+    dire();
+  }
+
+  /* ---------- lecture des patterns ---------- */
+  const mesure = () => Math.floor(S.pos / 16);
+  const cycle = liste => liste.length ? liste[Math.floor(mesure() / 4) % liste.length] : null;
+  function notes(pattern) {           // [{i, n, long, a, s}]
+    const out = [];
+    if (!pattern) return out;
+    for (let i = 0; i < 16; i++) {
+      const p = pattern[i];
+      if (p && p.n) {
+        let long = 1;
+        while (i + long < 16 && pattern[i + long] === '~') long++;
+        out.push({ i, n: p.n, long, a: !!p.a, s: !!p.s });
+      }
+    }
+    return out;
+  }
+  function kicks() {
+    const m = M[S.morceau];
+    const avecBD = m.batterie.filter(b => b.voix.BD);
+    const b = cycle(avecBD);
+    return b ? b.voix.BD : 'x...x...x...x...';
+  }
+  // 1 = en train de sonner, entre 0 et 1 = déjà joué dans ce cycle, 0 = pas encore
+  function eclat(nt, pasCourant) {
+    if (pasCourant >= nt.i && pasCourant < nt.i + nt.long) return 1;
+    if (pasCourant >= nt.i + nt.long) return 0.38;
+    return 0.11;
+  }
+
+  /* ---------- le chat noir aux yeux jaunes ---------- */
+  // (x, y) : le sol entre ses pattes ; s : sa taille ; dir : 1 vers la droite, -1 vers la gauche ;
+  // pose : 'assis', 'course' ou 'saut' ; phase : la foulée, en doubles croches ; pente : -1 à 1 pendant un saut.
+  function chat(x, y, s, pose, dir, phase, P, pente = 0) {
+    const formes = [], membres = [];
+    const ell = (cx, cy, rx, ry, rot) => { const p = new Path2D(); p.ellipse(cx * s, cy * s, rx * s, ry * s, rot, 0, Math.PI * 2); formes.push(p); };
+    const tri = (a, b, c, d, e, f) => { const p = new Path2D(); p.moveTo(a * s, b * s); p.lineTo(c * s, d * s); p.lineTo(e * s, f * s); p.closePath(); formes.push(p); };
+    const trait = (pts, w) => { const p = new Path2D(); p.moveTo(pts[0] * s, pts[1] * s); for (let k = 2; k < pts.length; k += 2) p.lineTo(pts[k] * s, pts[k + 1] * s); membres.push([p, w * s]); };
+    const courbe = (pts, w) => { const p = new Path2D(); p.moveTo(pts[0] * s, pts[1] * s); p.bezierCurveTo(pts[2] * s, pts[3] * s, pts[4] * s, pts[5] * s, pts[6] * s, pts[7] * s); membres.push([p, w * s]); };
+    const t = performance.now() / 1000;
+    let yeux;
+
+    g.save();
+    g.translate(x, y); g.scale(dir, 1);
+    if (pose === 'assis') {
+      ell(-0.08, -0.22, 0.26, 0.22, 0);                 // les hanches
+      ell(0.08, -0.42, 0.15, 0.27, 0.15);               // le poitrail
+      ell(0.14, -0.77, 0.16, 0.155, 0);                 // la tête
+      tri(0.03, -0.84, 0.05, -1.03, 0.13, -0.91);       // les oreilles
+      tri(0.17, -0.92, 0.27, -1.03, 0.28, -0.83);
+      trait([0.07, -0.36, 0.06, 0], 0.07);              // les pattes avant
+      trait([0.17, -0.36, 0.18, 0], 0.07);
+      const b = Math.sin(t * 2.4);                       // la queue qui balaie
+      courbe([-0.3, -0.08, -0.5, 0.01, -0.05, 0.06, 0.26 + 0.05 * b, -0.04 - 0.05 * Math.abs(b)], 0.07);
+      yeux = [[0.085, -0.79], [0.205, -0.79]];
+    } else {
+      const saut = pose === 'saut', phi = phase * Math.PI;
+      const by = saut ? 0 : -0.035 * Math.abs(Math.sin(phi));
+      g.rotate(saut ? -0.35 * pente : 0.05 * Math.sin(phi));
+      ell(0, -0.42 + by, 0.4, 0.15, 0);                 // le corps
+      ell(0.43, -0.58 + by, 0.15, 0.145, 0);            // la tête
+      tri(0.33, -0.67 + by, 0.36, -0.85 + by, 0.44, -0.71 + by);
+      tri(0.46, -0.71 + by, 0.53, -0.87 + by, 0.57, -0.66 + by);
+      const L = 0.38;
+      const jambe = (hx, hy, a) => trait([hx, hy, hx + L * Math.sin(a), hy + L * Math.cos(a)], 0.075);
+      if (saut) {
+        jambe(0.26, -0.38, 1.0); jambe(0.21, -0.38, 0.75); jambe(-0.26, -0.36, -1.0); jambe(-0.21, -0.36, -0.8);
+      } else {
+        const A = 0.75;
+        jambe(0.26, -0.37 + by, A * Math.sin(phi)); jambe(0.2, -0.37 + by, A * Math.sin(phi + 0.7));
+        jambe(-0.26, -0.35 + by, A * Math.sin(phi + Math.PI)); jambe(-0.2, -0.35 + by, A * Math.sin(phi + Math.PI + 0.7));
+      }
+      const fouet = saut ? -0.22 : 0.06 * Math.sin(phi);
+      courbe([-0.38, -0.47 + by, -0.62, -0.52 + by, -0.72, -0.78 + by + fouet, -0.64, -0.92 + by + fouet], 0.07);
+      yeux = [[0.48, -0.61 + by]];
+    }
+    // le liseré crème, pour qu'on le voie sur le noir, puis le chat lui-même
+    const c = Math.max(1.5, s * 0.035);
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = P.trait;
+    g.lineWidth = c * 2;
+    for (const p of formes) g.stroke(p);
+    for (const [p, w] of membres) { g.lineWidth = w + c * 2; g.stroke(p); }
+    g.fillStyle = '#000'; g.strokeStyle = '#000';
+    for (const p of formes) g.fill(p);
+    for (const [p, w] of membres) { g.lineWidth = w; g.stroke(p); }
+    // les yeux jaunes, qui clignent de temps en temps
+    const ouvert = (t % 3.7) < 0.13 ? 0.15 : 1;
+    g.shadowColor = JAUNE; g.shadowBlur = s * 0.12; g.fillStyle = JAUNE;
+    for (const [ex, ey] of yeux) { g.beginPath(); g.ellipse(ex * s, ey * s, 0.032 * s, 0.042 * s * ouvert, 0, 0, Math.PI * 2); g.fill(); }
+    g.shadowBlur = 0; g.fillStyle = '#000';
+    if (ouvert === 1) for (const [ex, ey] of yeux) { g.beginPath(); g.ellipse(ex * s, ey * s, 0.009 * s, 0.034 * s, 0, 0, Math.PI * 2); g.fill(); }
+    g.restore();
+  }
+
+  // Le chat bondit de note en note : il attend sur une note, puis saute pour atterrir sur la suivante pile quand elle sonne.
+  function chatDeNoteEnNote(P, pasF, toutes) {
+    const s = H * 0.1, cibles = [];
+    for (const c of toutes.sort((a, b) => a.i - b.i)) if (!cibles.length || c.i - cibles[cibles.length - 1].i >= 2) cibles.push(c);
+    if (cibles.length > 1 && cibles[0].i + 16 - cibles[cibles.length - 1].i < 2) cibles.pop();
+    if (!cibles.length) { chat(W / 2, H * 0.5, s, 'assis', 1, pasF, P); return; }
+    const p = pasF % 16, n = cibles.length;
+    let ia = -1;
+    for (let k = 0; k < n; k++) if (cibles[k].i <= p) ia = k;
+    let A, B, tA, tB;
+    if (ia === -1) { A = cibles[n - 1]; tA = A.i - 16; B = cibles[0]; tB = B.i; }
+    else { A = cibles[ia]; tA = A.i; if (ia + 1 < n) { B = cibles[ia + 1]; tB = B.i; } else { B = cibles[0]; tB = B.i + 16; } }
+    const dir = B.x >= A.x ? 1 : -1;
+    const j = Math.min(tB - tA, 2) * 0.85, u = (p - (tB - j)) / j;
+    if (n === 1 || u <= 0) { chat(A.x, A.y, s, 'assis', dir, pasF, P); return; }
+    const v = Math.min(1, u), haut = H * 0.07 + Math.abs(B.x - A.x) * 0.12;
+    chat(A.x + (B.x - A.x) * v, A.y + (B.y - A.y) * v - haut * 4 * v * (1 - v), s * 0.95, 'saut', dir, pasF, P, 1 - 2 * v);
+  }
+
+  /* ---------- scènes ---------- */
+  const y01 = (m, n) => 1 - (n - m._min) / (m._max - m._min);
+  const POLICE = t => `bold ${t}px Futura, "Avenir Next", "Helvetica Neue", Arial, sans-serif`;
+  const TITRE = 'MUSIQUE OPTIMISTE BY DR. JOHN';
+
+  // Le titre qui défile, superposé à lui-même en couleurs de glitch, et le chat qui lui court après.
+  function sceneTitre(P, pasF) {
+    const rafale = S.pos < S.rafale;
+    const taille = H * 0.19, yBase = H * 0.46;
+    g.textBaseline = 'alphabetic'; g.textAlign = 'start';
+    // deux rangées fantômes, petites, qui filent dans l'autre sens
+    g.font = POLICE(taille * 0.3);
+    const rangs = [[TITRE + '   ✺   ', H * 0.16, 1, P.c[0]], [M[S.morceau].titre.toUpperCase() + '   ✺   ', H * 0.68, -1, P.c[2]]];
+    for (const [fantome, y, sens, coul] of rangs) {
+      const lf = g.measureText(fantome).width;
+      const dec = (((pasF * W / 48) * sens) % lf + lf) % lf;
+      g.fillStyle = rgba(coul, 0.35);
+      for (let x = dec - lf; x < W; x += lf) g.fillText(fantome, x, y);
+    }
+    // la grande rangée : échos décalés au-dessus et au-dessous, puis l'aberration chromatique
+    g.font = POLICE(taille);
+    const texte = rafale && Math.random() < 0.5 ? TITRE.replace(/O/g, '✺') : TITRE;
+    const larg = g.measureText(TITRE).width, ecart = taille * 1.9, periode = larg + ecart, vitesse = W / 32;
+    const depart = f => -((pasF * vitesse * f) % periode);
+    const rangee = (coul, dx, dy, alpha, mode, f) => {
+      g.globalCompositeOperation = mode; g.fillStyle = rgba(coul, alpha);
+      for (let x = depart(f); x < W + periode; x += periode) g.fillText(texte, x + dx, yBase + dy);
+    };
+    rangee(GLITCH[0], 0, -taille * 0.62, 0.45, 'screen', 1.07);
+    rangee(GLITCH[1], 0, taille * 0.62, 0.45, 'screen', 0.93);
+    const split = H * 0.005 + S.kick * H * 0.018 + (rafale ? hasard(-0.025, 0.025) * H : 0);
+    rangee(GLITCH[0], split, 0, 0.9, 'screen', 1);
+    rangee(GLITCH[1], -split, split * 0.3, 0.9, 'screen', 1);
+    rangee(P.trait, 0, 0, 1, 'source-over', 1);
+    g.globalCompositeOperation = 'source-over';
+    // le chat, dans le blanc entre deux titres, qui court après celui de devant
+    if (S.chat) {
+      const s = H * 0.16;
+      for (let x = depart(1); x < W + periode; x += periode) {
+        const cx = x + larg + ecart * (0.5 + 0.18 * Math.sin(pasF * 0.35));
+        if (cx > -s && cx < W + s) chat(cx, yBase - S.kick * H * 0.035, s, 'course', -1, pasF, P);
+      }
+    }
+  }
+
+  function scenePas(P, pasF) {
+    const m = M[S.morceau], pc = Math.floor(pasF) % 16;
+    const lw = W / 16, haut = H * 0.12, bas = H * 0.52;
+    const hN = Math.max(8, (bas - haut) / (m._max - m._min + 1) * 0.9);
+    const voix = [[notes(cycle(m.tb1)), true], [notes(cycle(m.tb2)), false]];
+    const cibles = [];
+    for (const [liste, plein] of voix) {
+      for (const nt of liste) {
+        const a = eclat(nt, pc);
+        const x = nt.i * lw + lw * 0.08, w = nt.long * lw - lw * 0.16;
+        const y = haut + y01(m, nt.n) * (bas - haut - hN);
+        const coul = plein ? P.c[Math.floor(nt.i / 4)] : P.trait;
+        const h = nt.a ? hN * 1.5 : hN, yy = y - (h - hN) / 2;
+        if (plein) { g.fillStyle = rgba(coul, a); g.fillRect(x, yy, w, h); cibles.push({ i: nt.i, x: x + w / 2, y: yy }); }
+        else {
+          g.strokeStyle = rgba(coul, a); g.lineWidth = Math.max(2, hN * 0.22);
+          g.strokeRect(x + g.lineWidth / 2, yy + g.lineWidth / 2, w - g.lineWidth, h - g.lineWidth);
+        }
+      }
+    }
+    // les seize touches
+    const ty = H * 0.58, th = H * 0.075, bd = kicks();
+    for (let i = 0; i < 16; i++) {
+      const coul = P.c[Math.floor(i / 4)];
+      let a = 0.13;
+      if (bd[i] === 'x') a = 0.3;
+      if (i === pc) a = 1;
+      g.fillStyle = rgba(coul, a);
+      rond(i * lw + lw * 0.12, ty, lw * 0.76, th, th * 0.18); g.fill();
+    }
+    if (S.chat) chatDeNoteEnNote(P, pasF, cibles);
+  }
+
+  function sceneOndes(P, pasF) {
+    const temps = pasF / 4, amp = H * 0.085 * (1 + 0.55 * S.kick), per = W / 4;
+    g.lineJoin = 'miter'; g.lineCap = 'butt';
+    // dent de scie, vers la gauche
+    g.lineWidth = H * 0.014; g.strokeStyle = P.c[1];
+    let y0 = H * 0.2, dec = -((temps % 1) * per);
+    g.beginPath();
+    for (let x = dec - per; x < W + per; x += per) {
+      g.lineTo(x, y0 + amp); g.lineTo(x + per, y0 - amp); g.lineTo(x + per, y0 + amp);
+    }
+    g.stroke();
+    // carrée, vers la droite
+    g.strokeStyle = P.c[2];
+    y0 = H * 0.5; dec = ((temps % 1) * per);
+    g.beginPath();
+    for (let x = dec - 2 * per; x < W + per; x += per) {
+      g.lineTo(x, y0 + amp); g.lineTo(x, y0 - amp); g.lineTo(x + per / 2, y0 - amp);
+      g.lineTo(x + per / 2, y0 + amp); g.lineTo(x + per, y0 + amp);
+    }
+    g.stroke();
+    // entre les deux, les seize pas
+    const pc = Math.floor(pasF) % 16, lw = W / 16, r = H * 0.012;
+    for (let i = 0; i < 16; i++) {
+      g.fillStyle = rgba(P.c[Math.floor(i / 4)], i === pc ? 1 : 0.2);
+      g.beginPath(); g.arc(i * lw + lw / 2, H * 0.35, i === pc ? r * 1.8 : r, 0, 7); g.fill();
+    }
+  }
+
+  function sceneSoleil(P, pasF) {
+    const m = M[S.morceau], pc = Math.floor(pasF) % 16;
+    const cx = W / 2, cy = H * 0.62, R = H * 0.17 * (1 + 0.07 * S.kick);
+    // anneaux lancés par la grosse caisse
+    for (const an of S.anneaux) {
+      const r = R * (1.15 + an.t * 3.4);
+      g.strokeStyle = rgba(P.c[3], (1 - an.t) * 0.5); g.lineWidth = H * 0.006;
+      g.beginPath(); g.arc(cx, cy, r, Math.PI, 2 * Math.PI); g.stroke();
+    }
+    // rayons : un par pas, long comme la note
+    const liste = notes(cycle(m.tb1)), par = {};
+    for (const nt of liste) for (let k = 0; k < nt.long; k++) par[nt.i + k] = nt;
+    g.lineCap = 'round';
+    for (let i = 0; i < 16; i++) {
+      const ang = Math.PI + (i + 0.5) / 16 * Math.PI, nt = par[i];
+      const long = nt ? R * (0.35 + 0.9 * (1 - y01(m, nt.n))) : R * 0.12;
+      let a = 0.14;
+      if (nt) a = i === pc ? 1 : (i < pc ? 0.42 : 0.16);
+      else if (i === pc) a = 0.5;
+      g.strokeStyle = rgba(P.c[Math.floor(i / 4)], a);
+      g.lineWidth = H * (nt && nt.a ? 0.03 : 0.02);
+      const r0 = R * 1.28;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+      g.lineTo(cx + Math.cos(ang) * (r0 + long), cy + Math.sin(ang) * (r0 + long));
+      g.stroke();
+    }
+    // le disque, qui se lève derrière la table
+    g.fillStyle = P.c[2];
+    g.beginPath(); g.arc(cx, cy, R, Math.PI, 2 * Math.PI); g.fill();
+    // l'horizon
+    g.fillStyle = rgba(P.c[3], 0.5);
+    g.fillRect(0, cy + H * 0.012, W, H * 0.004);
+    // le chat, assis devant le soleil ; à chaque mesure, il bondit et se retourne
+    if (S.chat) {
+      const t = pasF % 16, bond = t < 1.5 ? Math.sin(t / 1.5 * Math.PI) : 0;
+      const dir = mesure() % 2 ? 1 : -1;
+      chat(cx - dir * R * 0.15, cy - bond * H * 0.06, H * 0.095, bond > 0 ? 'saut' : 'assis', dir, pasF, P, 1 - 2 * (t / 1.5));
+    }
+  }
+
+  function sceneMot(P, pasF) {
+    const m = M[S.morceau], mot = m.titre.toUpperCase(), lettres = [...mot];
+    g.font = POLICE(100);
+    const esp = 100 * 0.04;
+    const larg100 = lettres.reduce((s, l) => s + g.measureText(l).width + esp, -esp);
+    const taille = Math.min(H * 0.46, 100 * (W * 0.9) / larg100) * (1 + 0.02 * S.kick);
+    g.font = POLICE(taille);
+    const e = taille * 0.04;
+    const larg = lettres.reduce((s, l) => s + g.measureText(l).width + e, -e);
+    const temps = Math.floor(pasF / 4) % 4, n = lettres.filter(l => l.trim()).length;
+    const allumees = Math.ceil((temps + 1) / 4 * n);
+    const coul = P.c[mesure() % 3];
+    let x = (W - larg) / 2, k = 0;
+    g.textBaseline = 'middle'; g.lineJoin = 'round';
+    for (const l of lettres) {
+      const w = g.measureText(l).width;
+      if (l.trim()) {
+        if (k < allumees) { g.fillStyle = coul; g.fillText(l, x, H * 0.36); }
+        else { g.strokeStyle = rgba(P.trait, 0.3); g.lineWidth = Math.max(2, taille * 0.012); g.strokeText(l, x, H * 0.36); }
+        k++;
+      }
+      x += w + e;
+    }
+  }
+
+  function sceneFacade(P, pasF) {
+    const t = P.trait, lw = Math.max(2, H * 0.004);
+    const y = H * 0.44, sw = W * 0.15, sh = H * 0.105, sx = W / 2 - sw / 2;
+    g.strokeStyle = rgba(t, 0.75); g.lineWidth = lw; g.lineCap = 'butt'; g.lineJoin = 'miter';
+    // les filets de la façade
+    g.beginPath();
+    g.moveTo(0, y); g.lineTo(sx - sw * 0.1, y);
+    g.moveTo(sx + sw * 1.1, y); g.lineTo(W, y);
+    g.moveTo(W * 0.9, 0); g.lineTo(W * 0.9, y - H * 0.03);
+    g.stroke();
+    // le nom, sérigraphié
+    const taille = H * 0.085;
+    g.fillStyle = t; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+    g.font = `500 ${taille}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+    if ('letterSpacing' in g) g.letterSpacing = (taille * 0.05) + 'px';
+    g.fillText('DR. JOHN', W / 2, y - H * 0.035);
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
+    g.textAlign = 'start';
+    // l'interrupteur, qui bascule à chaque mesure
+    const cote = mesure() % 2, gliss = Math.min(1, (S.pos % 16) / 0.6);
+    const pos = cote ? gliss : 1 - gliss;
+    g.strokeRect(sx, y + H * 0.008, sw, sh);
+    const cw = sw * 0.52, cx = sx + lw + pos * (sw - cw - 2 * lw);
+    g.fillStyle = rgba(t, 0.9); g.fillRect(cx, y + H * 0.008 + lw * 2, cw, sh - lw * 4);
+    g.fillStyle = '#000';
+    for (let i = 1; i < 5; i++) g.fillRect(cx + cw * i / 5 - lw / 2, y + H * 0.008 + lw * 2, lw, sh - lw * 4);
+    // les deux formes d'onde
+    const iy = y + H * 0.008 + sh / 2, ih = sh * 0.3, iw = sw * 0.34;
+    g.lineWidth = lw * 1.4;
+    g.strokeStyle = rgba(cote ? t : P.c[3], cote ? 0.3 : 1);
+    let x0 = sx - sw * 0.2 - iw * 2;
+    g.beginPath(); g.moveTo(x0, iy + ih);
+    for (let i = 0; i < 2; i++) { g.lineTo(x0 + iw * i, iy - ih); g.lineTo(x0 + iw * (i + 1), iy + ih); }
+    g.stroke();
+    g.strokeStyle = rgba(cote ? P.c[3] : t, cote ? 1 : 0.3);
+    x0 = sx + sw * 1.2;
+    g.beginPath(); g.moveTo(x0, iy + ih);
+    for (let i = 0; i < 2; i++) {
+      g.lineTo(x0 + iw * i, iy - ih); g.lineTo(x0 + iw * (i + 0.5), iy - ih);
+      g.lineTo(x0 + iw * (i + 0.5), iy + ih); g.lineTo(x0 + iw * (i + 1), iy + ih);
+    }
+    g.stroke();
+    // la devise
+    const tt = H * 0.026;
+    g.fillStyle = rgba(t, 0.7); g.textAlign = 'center';
+    g.font = `500 ${tt}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+    if ('letterSpacing' in g) g.letterSpacing = (tt * 0.5) + 'px';
+    g.fillText('MUSIQUE OPTIMISTE', W / 2, H * 0.2);
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
+    g.textAlign = 'start';
+  }
+
+  function rond(x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  const DESSIN = { titre: sceneTitre, pas: scenePas, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, facade: sceneFacade };
+
+  /* ---------- le morceau en cours, en haut à gauche ---------- */
+  // Le numéro en sept segments rouges, comme sur les machines, puis le titre en capitales.
+  const SEGMENTS = {
+    a: [2.2, 0.6, 7.6, 1.6], b: [10, 2.2, 1.6, 7.2], c: [10, 10.6, 1.6, 7.2], d: [2.2, 17.8, 7.6, 1.6],
+    e: [0.4, 10.6, 1.6, 7.2], f: [0.4, 2.2, 1.6, 7.2], g: [2.2, 9.2, 7.6, 1.6],
+  };
+  const CHIFFRES = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+  const BROUILLE = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*✺☀♡∿'];
+  function chiffre7(c, x, y, h) {
+    const k = h / 20, allumes = CHIFFRES[c] || '';
+    g.save(); g.translate(x, y); g.transform(1, 0, -0.105, 1, 0, 0);
+    g.shadowColor = '#ff2a1f';
+    for (const [nom, [sx, sy, w, hh]] of Object.entries(SEGMENTS)) {
+      const on = allumes.includes(nom);
+      g.fillStyle = on ? '#ff3a2a' : 'rgba(255, 58, 42, 0.13)';
+      g.shadowBlur = on ? h * 0.18 : 0;
+      g.fillRect(sx * k, sy * k, w * k, hh * k);
+    }
+    g.restore();
+  }
+  function dessinerPiste(P) {
+    if (S.scene === 'facade' || S.scene === 'mot') return;   // la façade reste nue ; « mot » affiche déjà le titre en grand
+    const m = M[S.morceau], h = H * 0.045, x0 = W * 0.035, y0 = H * 0.03;
+    for (let k = 0; k < m.num.length; k++) chiffre7(m.num[k], x0 + k * h * 0.75, y0, h);
+    // au changement de morceau, les lettres défilent puis se posent une à une
+    const titre = [...m.titre.toUpperCase()], age = (performance.now() - S.changement) / 700;
+    const texte = titre.map((l, k) => (l === ' ' || age >= (k + 1) / titre.length) ? l : parmi(BROUILLE)).join('');
+    const x = x0 + m.num.length * h * 0.75 + h * 0.4, y = y0 + h;
+    g.font = POLICE(h * 1.3); g.textBaseline = 'alphabetic'; g.textAlign = 'start';
+    if (S.glitch) {
+      const d = H * 0.003 + S.kick * H * 0.006;
+      g.globalCompositeOperation = 'screen';
+      g.fillStyle = rgba(GLITCH[0], 0.85); g.fillText(texte, x + d, y);
+      g.fillStyle = rgba(GLITCH[1], 0.85); g.fillText(texte, x - d, y);
+      g.globalCompositeOperation = 'source-over';
+    }
+    g.fillStyle = P.trait; g.fillText(texte, x, y);
+  }
+
+  /* ---------- les phrases : un autocollant de couleur, légèrement penché ---------- */
+  function lancerPhrase() {
+    if (!PHRASES.length) return;
+    const P = PALETTES[S.pal];
+    let texte = parmi(PHRASES);
+    if (PHRASES.length > 1) while (texte === S.derniereTexte) texte = parmi(PHRASES);
+    S.derniereTexte = texte;
+    S.phrase = {
+      texte, ne: S.pos, vie: 32, debut: performance.now(),
+      coul: parmi([...new Set([...P.c, ...GLITCH])]), angle: hasard(-0.06, 0.06), y: hasard(0.3, 0.5),
+    };
+    S.dernierePhrase = mesure();
+    if (S.glitch) S.rafale = Math.max(S.rafale, S.pos + 1.5);
+  }
+  function dessinerPhrase() {
+    const p = S.phrase;
+    if (!p) return;
+    const a = (S.pos - p.ne) / p.vie;
+    if (a >= 1 || a < 0) { S.phrase = null; return; }
+    let k;
+    if (a < 0.06) k = rebond(a / 0.06);                              // ça surgit, avec un rebond
+    else if (a > 0.9) { if (Math.random() < 0.5) return; k = 1; }    // ça grésille avant de disparaître
+    else k = 1 + 0.03 * S.kick;
+    // les lettres défilent puis se posent une à une
+    const lettres = [...p.texte], age = (performance.now() - p.debut) / 500;
+    const texte = lettres.map((l, i) => (l === ' ' || age >= (i + 1) / lettres.length) ? l : parmi(BROUILLE)).join('');
+    let taille = H * 0.11;
+    g.font = POLICE(taille);
+    let larg = g.measureText(p.texte).width;
+    if (larg > W * 0.86) { taille *= W * 0.86 / larg; g.font = POLICE(taille); larg = g.measureText(p.texte).width; }
+    const bx = larg / 2 + taille * 0.45, bh = taille * 1.15, d = H * 0.006 + S.kick * H * 0.01;
+    g.save();
+    g.translate(W / 2, H * p.y); g.rotate(p.angle); g.scale(k, k);
+    if (S.glitch) {
+      g.globalCompositeOperation = 'screen';
+      g.fillStyle = rgba(GLITCH[0], 0.7); g.fillRect(-bx + d, -bh / 2, bx * 2, bh);
+      g.fillStyle = rgba(GLITCH[1], 0.7); g.fillRect(-bx - d, -bh / 2 + d * 0.4, bx * 2, bh);
+      g.globalCompositeOperation = 'source-over';
+    }
+    g.fillStyle = p.coul; g.fillRect(-bx, -bh / 2, bx * 2, bh);
+    g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillText(texte, 0, taille * 0.36);
+    g.restore();
+  }
+
+  /* ---------- ce qui surgit puis disparaît : soleils, étoiles, planètes, cœurs ---------- */
+  const FORMES = ['soleil', 'etoile', 'scintille', 'planete', 'coeur', 'onde', 'eclat'];
+  function nouvelElement(P) {
+    const couleurs = [...P.c, ...GLITCH], type = parmi(FORMES);
+    return {
+      type, x: hasard(0.06, 0.94), y: hasard(0.06, 0.64), r: hasard(0.05, 0.14),
+      coul: parmi(couleurs), coul2: parmi(couleurs),
+      ne: S.pos, vie: 4 * (1 + Math.floor(Math.random() * 3)),   // un, deux ou trois temps
+      rot: type === 'coeur' || type === 'planete' ? hasard(-0.3, 0.3) : hasard(0, 6.28),
+      vrot: type === 'coeur' || type === 'planete' ? 0 : hasard(-0.2, 0.2),
+      split: Math.random() < 0.35,
+    };
+  }
+  const rebond = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+  function etoile(n, R, r) {
+    g.beginPath();
+    for (let i = 0; i < n * 2; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? r : R;
+      if (i) g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); else g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    g.closePath();
+  }
+  function forme(type, x, y, r, rot, c1, c2, alpha) {
+    if (r < 1) return;
+    g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = alpha;
+    g.fillStyle = c1; g.strokeStyle = c1; g.lineCap = 'round'; g.lineJoin = 'round';
+    if (type === 'soleil') {
+      g.beginPath(); g.arc(0, 0, r * 0.42, 0, Math.PI * 2); g.fill();
+      g.lineWidth = r * 0.1; g.beginPath();
+      for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.moveTo(Math.cos(a) * r * 0.58, Math.sin(a) * r * 0.58); g.lineTo(Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92); }
+      g.stroke();
+    } else if (type === 'etoile') {
+      etoile(5, r, r * 0.45); g.fill();
+    } else if (type === 'eclat') {
+      etoile(12, r, r * 0.6); g.fill();
+      g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(0, 0, r * 0.28, 0, Math.PI * 2); g.fill();
+    } else if (type === 'scintille') {
+      const k = r * 0.14;
+      g.beginPath(); g.moveTo(0, -r); g.quadraticCurveTo(k, -k, r, 0); g.quadraticCurveTo(k, k, 0, r);
+      g.quadraticCurveTo(-k, k, -r, 0); g.quadraticCurveTo(-k, -k, 0, -r); g.fill();
+    } else if (type === 'planete') {
+      g.lineWidth = r * 0.1; g.strokeStyle = c2;
+      g.beginPath(); g.ellipse(0, 0, r, r * 0.3, -0.35, Math.PI, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(0, 0, r * 0.5, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(0, 0, r, r * 0.3, -0.35, 0, Math.PI); g.stroke();
+    } else if (type === 'coeur') {
+      g.beginPath(); g.moveTo(0, r * 0.75);
+      g.bezierCurveTo(-r * 1.1, 0, -r * 0.6, -r * 0.95, 0, -r * 0.35);
+      g.bezierCurveTo(r * 0.6, -r * 0.95, r * 1.1, 0, 0, r * 0.75); g.fill();
+    } else if (type === 'onde') {
+      g.lineWidth = r * 0.16; g.beginPath();
+      for (let i = 0; i <= 24; i++) {
+        const xx = -r + i / 24 * 2 * r, yy = Math.sin(i / 24 * Math.PI * 2) * r * 0.32;
+        if (i) g.lineTo(xx, yy); else g.moveTo(xx, yy);
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
+  function dessinerElements() {
+    S.elements = S.elements.filter(e => S.pos < e.ne + e.vie && S.pos >= e.ne);
+    for (const e of S.elements) {
+      const a = (S.pos - e.ne) / e.vie;
+      let k;
+      if (a < 0.14) k = rebond(a / 0.14);                                 // ça surgit, avec un rebond
+      else if (a > 0.86) { if (Math.random() < 0.4) continue; k = 1 - (a - 0.86) / 0.14; }   // ça grésille et s'éteint
+      else k = 1 + 0.08 * S.kick;
+      const r = e.r * H * Math.max(0, k), rot = e.rot + e.vrot * S.pos, x = W * e.x, y = H * e.y;
+      if (e.split) {
+        g.globalCompositeOperation = 'screen';
+        forme(e.type, x + r * 0.12, y, r, rot, GLITCH[0], GLITCH[0], 0.7);
+        forme(e.type, x - r * 0.12, y, r, rot, GLITCH[1], GLITCH[1], 0.7);
+        g.globalCompositeOperation = 'source-over';
+      }
+      forme(e.type, x, y, r, rot, e.coul, e.coul2, 1);
+    }
+  }
+
+  /* ---------- glitchs et dégradations ---------- */
+  const grainCv = document.createElement('canvas');
+  grainCv.width = grainCv.height = 256;
+  {
+    const gc = grainCv.getContext('2d'), id = gc.createImageData(256, 256);
+    for (let i = 0; i < id.data.length; i += 4) {
+      const v = Math.random() * 255;
+      id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = Math.random() < 0.5 ? 255 : 0;
+    }
+    gc.putImageData(id, 0, 0);
+  }
+  const motifGrain = g.createPattern(grainCv, 'repeat');
+  let motifLignes = null, petit = null, pctx = null;
+
+  function grain(alpha, y, h) {
+    const dx = Math.random() * 256, dy = Math.random() * 256;
+    g.save(); g.globalAlpha = alpha; g.globalCompositeOperation = 'screen';
+    g.translate(dx, dy); g.fillStyle = motifGrain; g.fillRect(-dx, y - dy, W, h); g.restore();
+  }
+  function degrader(P) {
+    if (!S.glitch) return;
+    const rafale = S.pos < S.rafale, fort = S.scene === 'titre';
+    // la bande de la cassette VHS qui déraille, du haut vers le bas
+    if (S.vhs) {
+      const a = (S.pos - S.vhs.debut) / S.vhs.duree;
+      if (a > 1 || a < 0) S.vhs = null;
+      else {
+        const yb = a * H * 1.2 - H * 0.1, hb = H * 0.07;
+        for (let k = 0; k < 6; k++) {
+          const y = yb + k * hb / 6;
+          if (y > 0 && y < H) g.drawImage(cv, 0, y, W, Math.min(hb / 6, H - y), hasard(-0.02, 0.02) * W, y, W, Math.min(hb / 6, H - y));
+        }
+        grain(0.35, yb, hb);
+        g.fillStyle = rgba(P.trait, 0.25); g.fillRect(0, yb, W, Math.max(1, H * 0.002));
+      }
+    }
+    // la rafale : des bandes qui glissent, des blocs qui se déplacent, des couleurs qui s'inversent
+    if (rafale || (fort && Math.random() < 0.035)) {
+      const n = 3 + Math.floor(Math.random() * 5);
+      for (let k = 0; k < n; k++) {
+        const h = H * hasard(0.006, 0.06), y = Math.random() * (H - h);
+        g.drawImage(cv, 0, y, W, h, hasard(-0.06, 0.06) * W, y, W, h);
+      }
+      if (rafale) {
+        for (let k = 0; k < 3; k++) {
+          const w = H * hasard(0.05, 0.27), h = w * hasard(0.25, 0.85);
+          g.drawImage(cv, Math.random() * (W - w), Math.random() * (H - h), w, h, Math.random() * (W - w), Math.random() * (H - h), w, h);
+        }
+        g.globalCompositeOperation = 'difference';
+        g.fillStyle = parmi(GLITCH);
+        g.fillRect(0, Math.random() * H, W, H * hasard(0.01, 0.06));
+        g.globalCompositeOperation = 'source-over';
+      }
+    }
+    // la mosaïque, de temps en temps, au début d'une mesure
+    if (S.pos < S.mosaique && petit) {
+      pctx.imageSmoothingEnabled = false;
+      pctx.clearRect(0, 0, petit.width, petit.height);
+      pctx.drawImage(cv, 0, 0, petit.width, petit.height);
+      g.imageSmoothingEnabled = false; g.drawImage(petit, 0, 0, W, H); g.imageSmoothingEnabled = true;
+    }
+    // le grain et les lignes de balayage, toujours là, discrets
+    grain(fort ? 0.08 : 0.05, 0, H);
+    if (motifLignes) { g.globalAlpha = fort ? 0.35 : 0.22; g.fillStyle = motifLignes; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+  }
+
+  // Sur chaque temps : peut-être une rafale de glitchs, peut-être des soleils et des étoiles qui surgissent.
+  function surTemps(i) {
+    if (i % 4) return;
+    const P = PALETTES[S.pal], titre = S.scene === 'titre', facade = S.scene === 'facade';
+    if (S.glitch) {
+      if (Math.random() < (titre ? 0.3 : facade ? 0.03 : 0.07)) S.rafale = S.pos + 1 + Math.random() * 3;
+      if (i % 64 === 0 && Math.random() < 0.5) S.vhs = { debut: S.pos, duree: 4 };
+      if (i % 16 === 0 && Math.random() < 0.12) S.mosaique = S.pos + 2;
+    }
+    if (S.phrases && i % 16 === 0 && !S.phrase && mesure() - S.dernierePhrase >= 6 && Math.random() < 0.15) lancerPhrase();
+    if (S.pops) {
+      const debutMesure = i % 16 === 0;
+      let n = Math.random() < (debutMesure ? 0.7 : 0.35) * (facade ? 0.4 : 1) ? 1 : 0;
+      if (n && Math.random() < 0.3) n++;
+      if (debutMesure && Math.random() < 0.35) n++;
+      while (n-- > 0 && S.elements.length < 14) S.elements.push(nouvelElement(P));
+    }
+  }
+  function changerScene(nom) {
+    S.scene = nom; S.sceneDepuis = mesure();
+    if (S.glitch) S.rafale = S.pos + 2;     // un changement de scène passe par un glitch
+    dire();
+  }
+
+  /* ---------- horloge ---------- */
+  let avant = performance.now();
+  let pulses = 0, dernierPulse = 0, intervalle = 0;
+  function image(maintenant) {
+    const dt = Math.min(0.1, (maintenant - avant) / 1000); avant = maintenant;
+    if (S.source === 'midi') {
+      const frac = intervalle ? Math.min(1, (maintenant - dernierPulse) / intervalle) : 0;
+      S.pos = (pulses + (S.marche ? frac : 0)) / 6;
+    } else if (S.marche) {
+      S.pos += dt * S.bpm / 60 * 4;
+    }
+    // événements au pas
+    const pasEntier = Math.floor(S.pos);
+    if (pasEntier !== S.dernierPas) {
+      S.dernierPas = pasEntier;
+      if (kicks()[pasEntier % 16] === 'x') { S.kick = 1; S.anneaux.push({ t: 0 }); }
+      if (S.auto && S.scene !== 'facade' && pasEntier % 16 === 0 && mesure() - S.sceneDepuis >= 16) {
+        changerScene(SCENES[(SCENES.indexOf(S.scene) + 1) % SCENES.length]);
+      }
+      surTemps(pasEntier);
+    }
+    S.kick = Math.max(0, S.kick - dt * 5);
+    for (const an of S.anneaux) an.t += dt * 0.7;
+    S.anneaux = S.anneaux.filter(an => an.t < 1);
+
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
+    if (!S.noir) {
+      const P = PALETTES[S.pal];
+      (DESSIN[S.scene] || sceneTitre)(P, S.pos);
+      if (S.pops) dessinerElements();
+      if (S.piste) dessinerPiste(P);
+      if (S.phrases) dessinerPhrase();
+      degrader(P);
+    }
+    requestAnimationFrame(image);
+  }
+  function taille() {
+    const r = window.devicePixelRatio || 1;
+    W = cv.width = Math.round(innerWidth * r); H = cv.height = Math.round(innerHeight * r);
+    // les lignes de balayage, à l'échelle de l'écran
+    const lignes = document.createElement('canvas');
+    lignes.width = 1; lignes.height = Math.max(3, Math.round(3 * r));
+    const lc = lignes.getContext('2d'); lc.fillStyle = '#000'; lc.fillRect(0, 0, 1, Math.max(1, Math.round(r)));
+    motifLignes = g.createPattern(lignes, 'repeat');
+    // la petite toile de la mosaïque
+    petit = document.createElement('canvas');
+    petit.width = Math.max(32, Math.round(W / 14)); petit.height = Math.max(18, Math.round(H / 14));
+    pctx = petit.getContext('2d');
+  }
+  addEventListener('resize', taille);
+
+  /* ---------- ligne d'état ---------- */
+  let minuterie;
+  function dire(extra) {
+    const m = M[S.morceau];
+    elEtat.textContent = `${m.num} ${m.titre} · ${Math.round(S.bpm)} bpm · ${S.scene}${S.auto ? ' (auto)' : ''} · horloge ${S.source}${S.marche ? '' : ' à l\'arrêt'}${extra ? ' · ' + extra : ''}`;
+    if (!S.etatVisible) return;
+    elEtat.classList.add('vu'); clearTimeout(minuterie);
+    minuterie = setTimeout(() => elEtat.classList.remove('vu'), 2200);
+  }
+
+  /* ---------- MIDI : l'horloge de la TR-6S ---------- */
+  function surMidi(ev) {
+    const [st, d1] = ev.data, t = performance.now();
+    if (st === 0xF8) {                      // 24 impulsions par noire
+      if (S.source !== 'midi') { S.source = 'midi'; pulses = 0; S.marche = true; remiseAZero(); dire(); }
+      if (!S.marche) return;
+      if (dernierPulse) {
+        const d = t - dernierPulse;
+        if (d < 200) { intervalle = intervalle ? intervalle * 0.85 + d * 0.15 : d; S.bpm = 60000 / (intervalle * 24); }
+      }
+      dernierPulse = t; pulses++;
+    } else if (st === 0xFA) {               // START
+      S.source = 'midi'; pulses = 0; S.dernierPas = -1; S.sceneDepuis = 0; S.marche = true; remiseAZero(); dire('start');
+    } else if (st === 0xFB) { S.marche = true; dire('continue'); }
+    else if (st === 0xFC) { S.marche = false; dire('stop'); }
+    else if ((st & 0xF0) === 0xC0 && S.pcActif) {
+      const i = d1 % M.length;
+      if (i !== S.morceau) choisirMorceau(i);
+    }
+  }
+  async function brancherMidi() {
+    if (!navigator.requestMIDIAccess) return dire('pas de Web MIDI dans ce navigateur (essayer Chrome)');
+    try {
+      const acces = await navigator.requestMIDIAccess();
+      const brancher = () => { let n = 0; acces.inputs.forEach(e => { e.onmidimessage = surMidi; n++; }); return n; };
+      const n = brancher();
+      acces.onstatechange = brancher;
+      dire(n ? `midi : ${n} entrée${n > 1 ? 's' : ''} écoutée${n > 1 ? 's' : ''}` : 'midi : aucune entrée branchée');
+    } catch (e) { dire('midi refusé'); }
+  }
+  function horlogeInterne() { S.source = 'interne'; S.bpm = M[S.morceau].bpm; S.marche = true; }
+
+  /* ---------- clavier ---------- */
+  let frappes = [];
+  addEventListener('keydown', ev => {
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const k = ev.key.toLowerCase();
+    if (elAide.classList.contains('vu') && k !== 'h' && k !== '?') elAide.classList.remove('vu');
+    if (k === 'arrowright') choisirMorceau(S.morceau + 1);
+    else if (k === 'arrowleft') choisirMorceau(S.morceau - 1);
+    else if ('12345'.includes(k) && k.length === 1) { S.auto = false; changerScene(SCENES[+k - 1]); }
+    else if (k === '0') changerScene('facade');
+    else if (k === 'a') { S.auto = !S.auto; if (S.scene === 'facade') S.scene = 'titre'; S.sceneDepuis = mesure(); dire(); }
+    else if (k === 'g') { S.glitch = !S.glitch; S.rafale = -1; S.vhs = null; S.mosaique = -1; dire('glitchs ' + (S.glitch ? 'oui' : 'non')); }
+    else if (k === 'e') { S.pops = !S.pops; S.elements = []; dire('soleils et étoiles ' + (S.pops ? 'oui' : 'non')); }
+    else if (k === 'k') { S.chat = !S.chat; dire('chat ' + (S.chat ? 'oui' : 'non')); }
+    else if (k === 'l') { S.piste = !S.piste; dire('titre du morceau ' + (S.piste ? 'oui' : 'non')); }
+    else if (k === 's') { S.phrases = !S.phrases; S.phrase = null; dire('phrases ' + (S.phrases ? 'oui' : 'non')); }
+    else if (k === 'enter') { S.phrases = true; lancerPhrase(); }
+    else if (k === ' ') {
+      ev.preventDefault();
+      if (S.source === 'midi') { horlogeInterne(); dire('retour à l\'horloge interne'); }
+      else { S.marche = !S.marche; dire(); }
+    }
+    else if (k === 't') {
+      const t = performance.now();
+      frappes = frappes.filter(f => t - f < 2500); frappes.push(t);
+      if (frappes.length >= 2) {
+        const d = (frappes[frappes.length - 1] - frappes[0]) / (frappes.length - 1);
+        S.source = 'interne'; S.bpm = Math.max(40, Math.min(240, 60000 / d)); S.marche = true;
+      }
+      S.pos = Math.round(S.pos / 4) * 4; S.dernierPas = -1;
+      dire('tap');
+    }
+    else if (k === '+' || k === '=') { S.bpm = Math.min(240, Math.round(S.bpm) + 1); dire(); }
+    else if (k === '-' || k === '_') { S.bpm = Math.max(40, Math.round(S.bpm) - 1); dire(); }
+    else if (k === 'm') brancherMidi();
+    else if (k === 'p') { S.pcActif = !S.pcActif; dire('program change ' + (S.pcActif ? 'suivi' : 'ignoré')); }
+    else if (k === 'c') { S.pal = (S.pal + 1) % PALETTES.length; dire('couleurs ' + PALETTES[S.pal].nom); }
+    else if (k === 'n' || k === 'b') { S.noir = !S.noir; dire(S.noir ? 'noir' : ''); }
+    else if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    else if (k === 'i') { S.etatVisible = !S.etatVisible; elEtat.classList.toggle('vu', S.etatVisible); if (S.etatVisible) dire(); }
+    else if (k === 'h' || k === '?' || k === 'escape') elAide.classList.toggle('vu', k === 'escape' ? false : undefined);
+  });
+
+  let repos;
+  addEventListener('mousemove', () => {
+    document.body.classList.remove('repos'); clearTimeout(repos);
+    repos = setTimeout(() => document.body.classList.add('repos'), 1800);
+  });
+
+  taille();
+  choisirMorceau(S.morceau);
+  if (q.get('couleurs')) S.pal = Math.max(0, PALETTES.findIndex(p => p.nom === q.get('couleurs')));
+  if (q.get('pos')) { S.pos = parseFloat(q.get('pos')) || 0; S.marche = false; }
+  if (!q.get('scene')) elAide.classList.add('vu');
+  requestAnimationFrame(image);
+})();
+</script>
+</body>
+</html>
