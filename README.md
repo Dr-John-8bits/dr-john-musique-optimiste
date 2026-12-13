@@ -14,8 +14,11 @@ Aucun son sur le site : la musique, c'est sur [Bandcamp](https://drjohnmusique.b
 | `fiche-technique.pdf` | la fiche technique, une page A4, à télécharger depuis le site |
 | `outils/fiche-pdf.sh` | régénère `fiche-technique.pdf` à partir de la fiche de `index.html` |
 | `projection.html` | la page à envoyer au vidéoprojecteur pendant les concerts |
+| `projection.webmanifest`, `sw.js` | la projection installable comme une application, qui marche sans internet |
 | `data/morceaux.js` | les patterns des morceaux, utilisés par la projection seulement |
 | `assets/pochette-album.jpg` | la pochette de l'album (1200 × 1200) : sur le site, en image de partage et dans la projection |
+| `assets/icone-192.png`, `assets/icone-512.png` | les icônes de l'application de projection, tirées de la pochette |
+| `assets/jost-700.woff2`, `assets/jost-OFL.txt` | Jost, police libre (licence OFL) dessinée sur le modèle de Futura : elle remplace Futura dans la projection sur les ordinateurs qui ne l'ont pas (Ubuntu, Windows) |
 | `outils/extraire-patterns.py` | régénère `data/morceaux.js` depuis l'Atelier |
 | `favicon.svg`, `404.html` | l'icône d'onglet et la page « pattern vide » |
 | `propositions/` | les trois pistes de direction artistique de départ (archive locale, non publiée : ignorée par git) |
@@ -75,6 +78,18 @@ Les temps forts suivent l'ordre du set de `data/morceaux.js` : « ENCORE ? » vi
 
 **La pochette en trame** est dessinée sans lire un seul pixel de l'image (la photo, passée en gris, multipliée par une grille de points, mise au seuil, puis colorée), ce qui permet aussi de la charger depuis Bandcamp. Elle prend `assets/pochette-album.jpg` : la scène marche donc sans connexion. Si le fichier manquait, elle prendrait la pochette sur Bandcamp, et sans l'une ni l'autre, la scène serait simplement sautée.
 
-**Le MIDI** : sans rien brancher, la page tourne seule au tempo du morceau (la séquence de démarrage dure alors 16 mesures après la fermeture de l'écran d'accueil). Avec une horloge MIDI (la TR-6S en USB, ou une interface USB-MIDI sur une sortie du Kenton), le bouton « Brancher le MIDI » de l'écran d'accueil la synchronise ; Chrome ne demande la permission qu'une fois. Le MIDI dans le navigateur demande une page servie en `https` ou en local : GitHub Pages convient.
+**Le MIDI** : sans rien brancher, la page tourne seule au tempo du morceau (la séquence de démarrage dure alors 16 mesures après la fermeture de l'écran d'accueil). Avec une horloge MIDI (la TR-6S en USB, ou une interface USB-MIDI sur une sortie du Kenton, comme la Roland UM-ONE mk2, sélecteur sur TAB sous Ubuntu), le bouton « Brancher le MIDI » de l'écran d'accueil la synchronise ; Chrome ne demande la permission qu'une fois. Le MIDI dans le navigateur demande une page servie en `https` ou en local : GitHub Pages convient.
+
+### La projection sans internet
+
+La projection s'installe comme une application : elle garde une copie d'elle-même et s'ouvre ensuite sans connexion. La fiche technique ne demande donc pas de wifi. À faire une fois, avec une connexion, sur l'ordinateur de projection (le Dell sous Ubuntu, ou un Mac) :
+
+1. Installer Google Chrome : sur Ubuntu, le paquet `.deb` téléchargé sur le site de Google, plutôt que le Chromium de la logithèque, qui ne voit pas toujours le MIDI.
+2. Ouvrir https://dr-john-8bits.github.io/dr-john-musique-optimiste/projection.html, puis cliquer sur le bouton « Installer » à droite de la barre d'adresse (ou, selon la version de Chrome, menu ⋮ → « Caster, enregistrer et partager » → « Installer… »). L'application « Dr. John — projection » apparaît dans le menu des applications.
+3. Brancher l'UM-ONE mk2 (sélecteur sur TAB) sur une sortie MIDI du Kenton, ouvrir l'application, cliquer sur « Brancher le MIDI » et autoriser.
+
+Ensuite, la répétition, wifi coupé : ouvrir l'application depuis le menu, lancer la TR-6S ; la page doit s'ouvrir, recevoir l'horloge et reconnaître le morceau. L'application se met à jour toute seule quand elle a une connexion : l'ouvrir une fois chez soi avant le concert suffit pour qu'elle ait la dernière version.
+
+Comment ça marche : `sw.js` (un « service worker ») garde une copie de la projection et de ce qu'il lui faut ; à chaque ouverture, il demande d'abord la dernière version au site et, s'il n'a pas de réponse en deux secondes et demie, il sert la copie. Il ne s'occupe que de la projection, jamais du site. **Si la projection a un jour besoin d'un nouveau fichier, l'ajouter à la liste `FICHIERS` de `sw.js`.** Sur Ubuntu, Futura n'existe pas : la projection prend Jost, sa cousine libre, rangée dans `assets/`.
 
 Pour de nouveaux morceaux : `python3 outils/extraire-patterns.py "../Atelier" data/morceaux.js`.

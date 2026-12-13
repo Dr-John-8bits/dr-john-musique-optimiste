@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <title>Dr. John — projection</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="projection.webmanifest">
+<meta name="theme-color" content="#000000">
 <style>
+  /* Jost, une police libre dessinée sur le modèle de Futura : pour les ordinateurs qui n'ont pas Futura (Ubuntu, Windows) */
+  @font-face { font-family: Jost; src: url(assets/jost-700.woff2) format('woff2'); font-weight: 700; font-display: block; }
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   canvas { display: block; width: 100vw; height: 100vh; }
   body.repos { cursor: none; }
@@ -49,7 +53,8 @@
       <h2>L'horloge MIDI</h2>
       <button id="brancher" type="button">Brancher le MIDI</button>
       <div id="midi-etat" data-niveau="eteint"><i></i><span>Pas de MIDI : la page tourne seule, au tempo du morceau.</span></div>
-      <p>N'importe quelle machine ou interface qui envoie une horloge MIDI convient : la TR-6S en USB, ou une interface USB-MIDI branchée sur une sortie du Kenton. Dans Chrome. La permission ne se donne qu'une fois : ensuite, la page se rebranche toute seule.</p>
+      <p>N'importe quelle machine ou interface qui envoie une horloge MIDI convient : la TR-6S en USB, ou une interface USB-MIDI branchée sur une sortie du Kenton (la Roland UM-ONE mk2, sélecteur sur TAB sous Ubuntu). Dans Chrome. La permission ne se donne qu'une fois : ensuite, la page se rebranche toute seule.</p>
+      <p>Sans internet : installée dans Chrome (bouton « Installer » de la barre d'adresse), la page garde une copie d'elle-même et s'ouvre ensuite hors ligne, comme une application.</p>
       <button id="commencer" type="button">Commencer en plein écran</button>
       <p>En concert, rien à toucher. Avant le premier morceau, la façade dit bonsoir (ou bonjour), hello, salut, ses diodes s'allument une à une et le chat dort. Au START, il se réveille ; la page reconnaît le morceau à son tempo, affiche son titre, change de couleurs, et les scènes tournent toutes seules. Au STOP, la façade revient en attendant le morceau suivant : « ENCORE ? » après « Stop ! », « MERCI » après « Diable ». L'écran ne se met pas en veille.</p>
     </div>
@@ -318,7 +323,8 @@
 
   /* ---------- scènes ---------- */
   const y01 = (m, n) => 1 - (n - m._min) / (m._max - m._min);
-  const POLICE = t => `bold ${t}px Futura, "Avenir Next", "Helvetica Neue", Arial, sans-serif`;
+  const POLICE = t => `bold ${t}px Futura, Jost, "Avenir Next", "Helvetica Neue", Arial, sans-serif`;
+  if (document.fonts) document.fonts.load('bold 40px Jost').catch(() => {});   // le canevas ne charge pas les polices tout seul
   const TITRE = 'MUSIQUE OPTIMISTE BY DR. JOHN';
 
   // Le titre qui défile, superposé à lui-même en couleurs de glitch, et le chat qui lui court après.
@@ -1250,6 +1256,11 @@
   });
   if (navigator.permissions && navigator.requestMIDIAccess) {
     navigator.permissions.query({ name: 'midi' }).then(p => { if (p.state === 'granted') brancherMidi(true); }).catch(() => {});
+  }
+
+  // Sans internet : la copie de la page et de ce qu'il lui faut (voir sw.js). Seulement en https ou en local.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js', { scope: './projection.html' }).catch(() => {});
   }
 
   taille();
