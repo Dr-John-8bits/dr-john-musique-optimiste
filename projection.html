@@ -51,17 +51,17 @@
       <div id="midi-etat" data-niveau="eteint"><i></i><span>Pas de MIDI : la page tourne seule, au tempo du morceau.</span></div>
       <p>N'importe quelle machine ou interface qui envoie une horloge MIDI convient : la TR-6S en USB, ou une interface USB-MIDI branchée sur une sortie du Kenton. Dans Chrome. La permission ne se donne qu'une fois : ensuite, la page se rebranche toute seule.</p>
       <button id="commencer" type="button">Commencer en plein écran</button>
-      <p>En concert, rien à toucher : les scènes tournent toutes seules ; au STOP de la TR-6S, la façade s'affiche en attendant le morceau suivant ; au START, la page reconnaît le morceau à son tempo et affiche son titre. L'écran ne se met pas en veille.</p>
+      <p>En concert, rien à toucher. Avant le premier morceau, la façade dit bonsoir (ou bonjour), hello, salut, ses diodes s'allument une à une et le chat dort. Au START, il se réveille ; la page reconnaît le morceau à son tempo, affiche son titre, change de couleurs, et les scènes tournent toutes seules. Au STOP, la façade revient en attendant le morceau suivant : « ENCORE ? » après « Stop ! », « MERCI » après « Diable ». L'écran ne se met pas en veille.</p>
     </div>
     <div>
     <h2>Les touches</h2>
     <table>
       <tr><td>← →</td><td>morceau précédent / suivant</td></tr>
-      <tr><td>1 2 3 4 5</td><td>scène : titre · pas · soleil · ondes · mot</td></tr>
+      <tr><td>1 2 3 4 5 6</td><td>scène : titre · pas · trame (la pochette) · soleil · ondes · mot</td></tr>
       <tr><td>0</td><td>façade (entre deux morceaux, avant et après le set)</td></tr>
       <tr><td>A</td><td>rotation automatique des scènes, toutes les 16 mesures</td></tr>
       <tr><td>G</td><td>glitchs et dégradations</td></tr>
-      <tr><td>E</td><td>soleils, étoiles, planètes qui surgissent</td></tr>
+      <tr><td>E</td><td>soleils, étoiles, planètes qui surgissent, et le ciel étoilé</td></tr>
       <tr><td>K</td><td>le chat noir</td></tr>
       <tr><td>L</td><td>le titre du morceau en cours, en haut à gauche</td></tr>
       <tr><td>S</td><td>les phrases qui surgissent de temps en temps (« En 2027 on fait la fête »…)</td></tr>
@@ -123,7 +123,7 @@
   const parmi = liste => liste[Math.floor(Math.random() * liste.length)];
 
   /* ---------- état ---------- */
-  const SCENES = ['titre', 'pas', 'soleil', 'ondes', 'mot'];
+  const SCENES = ['titre', 'pas', 'trame', 'soleil', 'ondes', 'mot'];
   const q = new URLSearchParams(location.search);
   const S = {
     morceau: Math.max(0, Math.min(M.length - 1, (parseInt(q.get('morceau'), 10) || 1) - 1)),
@@ -159,10 +159,24 @@
     morceauConnu: !!q.get('morceau'),  // le titre ne s'affiche que si l'on sait quel morceau joue
     detecter: false,       // reconnaître le morceau à son tempo, deux temps après START
     autoMorceau: true,     // faux quand on a choisi le morceau à la main (jusqu'au START suivant)
+    avantSet: !q.get('scene'), // avant le premier START : la séquence de démarrage (mot d'accueil, test des diodes, le chat qui dort)
+    dejaStart: false,
+    reveil: -1,            // le chat se réveille pendant le premier temps après START
+    chatX: null,           // le chat qui court après le point laser
+    filantes: [],          // les étoiles filantes
+    salutIdx: -1, salutDepuis: 0,
+    pasDemarrage: 0,       // sans MIDI : les pas de la séquence de démarrage, comptés une fois l'écran d'accueil fermé
+    dt: 0,
   };
   let W = 0, H = 0;
 
   function remiseAZero() { S.elements = []; S.rafale = -1; S.mosaique = -1; S.vhs = null; S.anneaux = []; S.phrase = null; S.dernierePhrase = -3; }
+  // Le set : « Stop ! » est le dernier morceau de l'album, « Diable » le dernier du rappel.
+  const dernierAlbum = M.map(m => m.partie).lastIndexOf('album');
+  const appelRappel = () => S.entracte && S.morceauConnu && S.morceau === dernierAlbum;
+  const finDuSet = () => S.entracte && S.morceauConnu && S.morceau === M.length - 1;
+  const bande = () => (S.morceauConnu && S.morceau === M.length - 1 ? 5 : 1);   // pour « Diable », toute une bande de chats
+  const SALUTS = () => [new Date().getHours() >= 18 ? 'BONSOIR' : 'BONJOUR', 'HELLO', 'SALUT'];
 
   function choisirMorceau(i, garderPos) {
     S.morceau = (i + M.length) % M.length;
@@ -216,7 +230,7 @@
     const trait = (pts, w) => { const p = new Path2D(); p.moveTo(pts[0] * s, pts[1] * s); for (let k = 2; k < pts.length; k += 2) p.lineTo(pts[k] * s, pts[k + 1] * s); membres.push([p, w * s]); };
     const courbe = (pts, w) => { const p = new Path2D(); p.moveTo(pts[0] * s, pts[1] * s); p.bezierCurveTo(pts[2] * s, pts[3] * s, pts[4] * s, pts[5] * s, pts[6] * s, pts[7] * s); membres.push([p, w * s]); };
     const t = performance.now() / 1000;
-    let yeux;
+    let yeux, fermes = [];
 
     g.save();
     g.translate(x, y); g.scale(dir, 1);
@@ -231,6 +245,14 @@
       const b = Math.sin(t * 2.4);                       // la queue qui balaie
       courbe([-0.3, -0.08, -0.5, 0.01, -0.05, 0.06, 0.26 + 0.05 * b, -0.04 - 0.05 * Math.abs(b)], 0.07);
       yeux = [[0.085, -0.79], [0.205, -0.79]];
+    } else if (pose === 'dort') {
+      const souffle = 1 + 0.035 * Math.sin(t * 2.2);      // il respire
+      ell(0, -0.17 * souffle, 0.34, 0.17 * souffle, 0);   // le corps roulé en boule
+      ell(0.25, -0.17, 0.13, 0.115, 0);                   // la tête posée
+      tri(0.17, -0.24, 0.19, -0.37, 0.26, -0.27);         // les oreilles
+      tri(0.27, -0.28, 0.35, -0.38, 0.37, -0.24);
+      courbe([-0.3, -0.08, -0.22, 0.05, 0.12, 0.05, 0.3, -0.02], 0.07);   // la queue enroulée devant
+      yeux = []; fermes = [[0.22, -0.17], [0.3, -0.18]];
     } else {
       const saut = pose === 'saut', phi = phase * Math.PI;
       const by = saut ? 0 : -0.035 * Math.abs(Math.sin(phi));
@@ -267,12 +289,17 @@
     for (const [ex, ey] of yeux) { g.beginPath(); g.ellipse(ex * s, ey * s, 0.032 * s, 0.042 * s * ouvert, 0, 0, Math.PI * 2); g.fill(); }
     g.shadowBlur = 0; g.fillStyle = '#000';
     if (ouvert === 1) for (const [ex, ey] of yeux) { g.beginPath(); g.ellipse(ex * s, ey * s, 0.009 * s, 0.034 * s, 0, 0, Math.PI * 2); g.fill(); }
+    // les yeux fermés : deux petits arcs jaunes
+    if (fermes.length) {
+      g.strokeStyle = JAUNE; g.lineWidth = Math.max(1, s * 0.016);
+      for (const [ex, ey] of fermes) { g.beginPath(); g.arc(ex * s, ey * s - 0.012 * s, 0.03 * s, 0.25, Math.PI - 0.25); g.stroke(); }
+    }
     g.restore();
   }
 
   // Le chat bondit de note en note : il attend sur une note, puis saute pour atterrir sur la suivante pile quand elle sonne.
-  function chatDeNoteEnNote(P, pasF, toutes) {
-    const s = H * 0.1, cibles = [];
+  function chatDeNoteEnNote(P, pasF, toutes, echelle = 1) {
+    const s = H * 0.1 * echelle, cibles = [];
     for (const c of toutes.sort((a, b) => a.i - b.i)) if (!cibles.length || c.i - cibles[cibles.length - 1].i >= 2) cibles.push(c);
     if (cibles.length > 1 && cibles[0].i + 16 - cibles[cibles.length - 1].i < 2) cibles.pop();
     if (!cibles.length) { chat(W / 2, H * 0.5, s, 'assis', 1, pasF, P); return; }
@@ -326,10 +353,13 @@
     g.globalCompositeOperation = 'source-over';
     // le chat, dans le blanc entre deux titres, qui court après celui de devant
     if (S.chat) {
-      const s = H * 0.16;
+      const n = bande(), s = H * 0.16 * (n > 1 ? 0.8 : 1);   // la bande de « Diable » se serre dans le blanc entre deux titres
+      const tete = n > 1 ? 0.2 + 0.05 * Math.sin(pasF * 0.35) : 0.5 + 0.18 * Math.sin(pasF * 0.35);
       for (let x = depart(1); x < W + periode; x += periode) {
-        const cx = x + larg + ecart * (0.5 + 0.18 * Math.sin(pasF * 0.35));
-        if (cx > -s && cx < W + s) chat(cx, yBase - S.kick * H * 0.035, s, 'course', -1, pasF, P);
+        for (let j = n - 1; j >= 0; j--) {
+          const cx = x + larg + ecart * tete + j * s * 0.5 + (j ? Math.sin(pasF * 0.5 + j * 1.7) * s * 0.06 : 0);
+          if (cx > -s && cx < W + s) chat(cx, yBase - S.kick * H * 0.035 - (j % 2) * H * 0.02, s * (1 - 0.08 * (j % 3)), 'course', -1, pasF + j * 0.4, P);
+        }
       }
     }
   }
@@ -364,7 +394,7 @@
       g.fillStyle = rgba(coul, a);
       rond(i * lw + lw * 0.12, ty, lw * 0.76, th, th * 0.18); g.fill();
     }
-    if (S.chat) chatDeNoteEnNote(P, pasF, cibles);
+    if (S.chat) for (let j = bande() - 1; j >= 0; j--) chatDeNoteEnNote(P, Math.max(0, pasF - j * 0.55), cibles, 1 - j * 0.1);
   }
 
   function sceneOndes(P, pasF) {
@@ -393,6 +423,23 @@
       g.fillStyle = rgba(P.c[Math.floor(i / 4)], i === pc ? 1 : 0.2);
       g.beginPath(); g.arc(i * lw + lw / 2, H * 0.35, i === pc ? r * 1.8 : r, 0, 7); g.fill();
     }
+    // le point laser, et le chat qui lui court après
+    if (S.chat) {
+      const t = pasF * 0.13;
+      const lx = W * (0.5 + 0.42 * Math.sin(t * 0.9)), ly = H * (0.42 + 0.13 * Math.sin(t * 1.9 + 1));
+      g.fillStyle = '#ff2a1f'; g.shadowColor = '#ff2a1f'; g.shadowBlur = H * 0.025;
+      g.beginPath(); g.arc(lx, ly, H * 0.008, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0;
+      const sol = H * 0.68, sc = H * 0.1;
+      if (S.chatX === null) S.chatX = W * 0.2;
+      const dx = lx - S.chatX;
+      S.chatX += dx * (1 - Math.exp(-S.dt * 2.5));
+      const dir = dx >= 0 ? 1 : -1, ph = pasF % 8, b = ph < 1.6 ? Math.sin(ph / 1.6 * Math.PI) : 0;
+      for (let j = bande() - 1; j >= 0; j--) {
+        const x = S.chatX - dir * j * sc * 0.75;
+        if (b > 0) chat(x, sol - b * (sol - ly) * 0.55, sc, 'saut', dir, pasF, P, 1 - 2 * (ph / 1.6));
+        else chat(x, sol, sc, Math.abs(dx) > H * 0.06 ? 'course' : 'assis', dir, pasF + j * 0.4, P);
+      }
+    }
   }
 
   function sceneSoleil(P, pasF) {
@@ -403,6 +450,19 @@
       const r = R * (1.15 + an.t * 3.4);
       g.strokeStyle = rgba(P.c[3], (1 - an.t) * 0.5); g.lineWidth = H * 0.006;
       g.beginPath(); g.arc(cx, cy, r, Math.PI, 2 * Math.PI); g.stroke();
+    }
+    // des planètes en orbite autour du soleil levant (une orbite toutes les 16, 28 et 44 mesures)
+    if (S.pops) {
+      for (let i = 0; i < 3; i++) {
+        const rx = R * (2.0 + i * 0.62), ry = rx * 0.38;
+        g.strokeStyle = rgba(P.trait, 0.12); g.lineWidth = Math.max(1, H * 0.0015);
+        g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, Math.PI, Math.PI * 2); g.stroke();
+        const th = Math.PI + ((pasF / ([16, 28, 44][i] * 16) + i * 0.31) % 1) * Math.PI * 2;
+        const px = cx + Math.cos(th) * rx, py = cy + Math.sin(th) * ry, pr = R * [0.09, 0.12, 0.16][i];
+        if (py > cy - pr) continue;                         // sous l'horizon : on ne la voit pas
+        if (i === 2) forme('planete', px, py, pr * 1.9, -0.2, P.c[3], P.trait, 1);
+        else { g.fillStyle = [P.c[1], P.c[0]][i]; g.beginPath(); g.arc(px, py, pr, 0, Math.PI * 2); g.fill(); }
+      }
     }
     // rayons : un par pas, long comme la note
     const liste = notes(cycle(m.tb1)), par = {};
@@ -431,8 +491,11 @@
     // le chat, assis devant le soleil ; à chaque mesure, il bondit et se retourne
     if (S.chat) {
       const t = pasF % 16, bond = t < 1.5 ? Math.sin(t / 1.5 * Math.PI) : 0;
-      const dir = mesure() % 2 ? 1 : -1;
-      chat(cx - dir * R * 0.15, cy - bond * H * 0.06, H * 0.095, bond > 0 ? 'saut' : 'assis', dir, pasF, P, 1 - 2 * (t / 1.5));
+      const dir = mesure() % 2 ? 1 : -1, n = bande();
+      for (let j = 0; j < n; j++) {
+        const x = cx - dir * R * 0.15 + (j - (n - 1) / 2) * R * 0.42;
+        chat(x, cy - bond * H * 0.06, H * 0.095 * (j % 2 ? 0.85 : 1), bond > 0 ? 'saut' : 'assis', dir, pasF + j * 0.3, P, 1 - 2 * (t / 1.5));
+      }
     }
   }
 
@@ -471,14 +534,18 @@
     g.moveTo(sx + sw * 1.1, y); g.lineTo(W, y);
     g.moveTo(W * 0.9, 0); g.lineTo(W * 0.9, y - H * 0.03);
     g.stroke();
-    // le nom, sérigraphié
-    const taille = H * 0.085;
-    g.fillStyle = t; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
-    g.font = `500 ${taille}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
-    if ('letterSpacing' in g) g.letterSpacing = (taille * 0.05) + 'px';
-    g.fillText('DR. JOHN', W / 2, y - H * 0.035);
-    if ('letterSpacing' in g) g.letterSpacing = '0px';
-    g.textAlign = 'start';
+    // le nom, sérigraphié ; ou, aux temps forts du set, ENCORE ? et MERCI en grand
+    const message = appelRappel() ? 'ENCORE ?' : finDuSet() ? 'MERCI ♡' : null;
+    if (message) messageGeant(message, P, pasF, message === 'ENCORE ?');
+    else {
+      const taille = H * 0.085;
+      g.fillStyle = t; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+      g.font = `500 ${taille}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+      if ('letterSpacing' in g) g.letterSpacing = (taille * 0.05) + 'px';
+      g.fillText('DR. JOHN', W / 2, y - H * 0.035);
+      if ('letterSpacing' in g) g.letterSpacing = '0px';
+      g.textAlign = 'start';
+    }
     // l'interrupteur, qui bascule à chaque mesure
     const cote = mesure() % 2, gliss = Math.min(1, (S.pos % 16) / 0.6);
     const pos = cote ? gliss : 1 - gliss;
@@ -503,14 +570,152 @@
       g.lineTo(x0 + iw * (i + 0.5), iy + ih); g.lineTo(x0 + iw * (i + 1), iy + ih);
     }
     g.stroke();
-    // la devise
-    const tt = H * 0.026;
-    g.fillStyle = rgba(t, 0.7); g.textAlign = 'center';
-    g.font = `500 ${tt}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
-    if ('letterSpacing' in g) g.letterSpacing = (tt * 0.5) + 'px';
-    g.fillText('MUSIQUE OPTIMISTE', W / 2, H * 0.2);
-    if ('letterSpacing' in g) g.letterSpacing = '0px';
+    // avant le set : le mot d'accueil sur un panneau à volets, à la place de la devise, et le test des diodes
+    if (S.avantSet && !message) {
+      const saluts = SALUTS(), idx = Math.floor(pasF / 32) % saluts.length;
+      if (idx !== S.salutIdx) { S.salutIdx = idx; S.salutDepuis = performance.now(); }
+      const mot = saluts[idx], large = Math.max(...saluts.map(m => m.length)), pad = large - mot.length;
+      const texte = ' '.repeat(Math.floor(pad / 2)) + mot + ' '.repeat(Math.ceil(pad / 2));
+      const cw = H * 0.07, ch = H * 0.1, esp = H * 0.012;
+      tableau(texte, W / 2 - (large * (cw + esp) - esp) / 2, H * 0.12, cw, ch, esp, S.salutDepuis, idx + 7, P);
+      testDiodes(pasF);
+    } else if (!message) {
+      // la devise
+      const tt = H * 0.026;
+      g.fillStyle = rgba(t, 0.7); g.textAlign = 'center';
+      g.font = `500 ${tt}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+      if ('letterSpacing' in g) g.letterSpacing = (tt * 0.5) + 'px';
+      g.fillText('MUSIQUE OPTIMISTE', W / 2, H * 0.2);
+      if ('letterSpacing' in g) g.letterSpacing = '0px';
+      g.textAlign = 'start';
+    }
+    // le chat : il dort sur le filet ; au START, il se réveille et file
+    if (S.chat) {
+      const cxc = W * 0.73, sc = H * 0.13;
+      if (S.pos < S.reveil) {
+        const u = S.pos - (S.reveil - 4);   // de 0 à 4 : il s'assoit, puis il bondit hors de l'écran
+        if (u < 2) chat(cxc, y, sc, 'assis', -1, pasF, P);
+        else { const v = (u - 2) / 2; chat(cxc + v * W * 0.32, y - Math.sin(v * Math.PI) * H * 0.16, sc, 'saut', 1, pasF, P, 1 - 2 * v); }
+      } else if (S.avantSet || S.entracte) {
+        chat(cxc, y, sc, 'dort', -1, pasF, P);
+        // les z qui s'envolent
+        const tz = performance.now() / 1000;
+        g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+        for (let k = 0; k < 3; k++) {
+          const ph = (tz * 0.45 + k / 3) % 1;
+          g.font = POLICE(sc * (0.16 + 0.14 * ph)); g.fillStyle = rgba(P.trait, 1 - ph);
+          g.fillText('z', cxc - sc * 0.15 - ph * sc * 0.25, y - sc * 0.35 - ph * sc * 0.9);
+        }
+        g.textAlign = 'start';
+      }
+    }
+  }
+
+  // ENCORE ? qui clignote pour appeler le rappel, MERCI ♡ à la fin du set
+  function messageGeant(texte, P, pasF, clignote) {
+    if (clignote && Math.floor(pasF / 2) % 2) return;
+    const taille = Math.min(H * 0.17, W * 0.13), y = H * 0.36, d = H * 0.006 + S.kick * H * 0.012;
+    g.font = POLICE(taille * (clignote ? 1 : 1 + 0.03 * Math.sin(performance.now() / 300)));
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    if (S.glitch) {
+      g.globalCompositeOperation = 'screen';
+      g.fillStyle = rgba(GLITCH[0], 0.85); g.fillText(texte, W / 2 + d, y);
+      g.fillStyle = rgba(GLITCH[1], 0.85); g.fillText(texte, W / 2 - d, y);
+      g.globalCompositeOperation = 'source-over';
+    }
+    g.fillStyle = clignote ? P.c[0] : P.trait; g.fillText(texte, W / 2, y);
     g.textAlign = 'start';
+  }
+
+  // Le test des diodes, comme une machine qu'on allume : elles s'allument une à une, clignotent, s'éteignent.
+  function testDiodes(pasF) {
+    const p = pasF % 32, n = 16, lw = W * 0.032, gap = W * 0.008, tot = n * lw + (n - 1) * gap, x0 = W / 2 - tot / 2, yd = H * 0.6, hd = H * 0.03;
+    for (let k = 0; k < n; k++) {
+      const coul = ['#df4a30', '#ee8c2b', '#f1c83e', '#ebe5d4'][Math.floor(k / 4)];
+      const on = p < 16 ? k <= p : (p < 24 ? Math.floor(p) % 2 === 0 : false);
+      g.fillStyle = rgba(coul, on ? 1 : 0.12);
+      g.shadowColor = coul; g.shadowBlur = on ? hd * 0.6 : 0;
+      rond(x0 + k * (lw + gap), yd, lw, hd, hd * 0.2); g.fill();
+    }
+    g.shadowBlur = 0;
+  }
+
+  /* ---------- les panneaux à volets, comme dans les gares ---------- */
+  const ALPHABET_VOLETS = [...' ABCDEFGHIJKLMNOPQRSTUVWXYZ!?'];
+  // Une case : la lettre d'avant, la lettre d'après, et u, l'avancée du volet qui tombe (0 → 1).
+  function volet(x, y, w, h, ancien, nouveau, u, P) {
+    const mid = y + h / 2;
+    g.fillStyle = '#161618'; rond(x, y, w, h, w * 0.12); g.fill();
+    const moitie = (c, haut, e) => {
+      g.save();
+      g.beginPath(); g.rect(x, haut ? y : mid, w, h / 2); g.clip();
+      g.translate(x + w / 2, mid); g.scale(1, Math.max(0.001, e));
+      g.fillStyle = P.trait; g.fillText(c, 0, h * 0.035);
+      g.restore();
+    };
+    moitie(nouveau, true, 1);
+    if (u >= 1) moitie(nouveau, false, 1);
+    else {
+      moitie(ancien, false, 1);
+      g.fillStyle = '#1f1f22';
+      if (u < 0.5) { const e = 1 - u * 2; g.fillRect(x, mid - (h / 2) * e, w, (h / 2) * e); moitie(ancien, true, e); }
+      else { const e = u * 2 - 1; g.fillRect(x, mid, w, (h / 2) * e); moitie(nouveau, false, e); }
+    }
+    g.fillStyle = '#000'; g.fillRect(x, mid - Math.max(1, h * 0.012), w, Math.max(2, h * 0.024));   // la fente du milieu
+  }
+  // Un panneau : chaque case tourne quelques fois avant de s'arrêter sur sa lettre, de gauche à droite.
+  function tableau(texte, x, y, cw, ch, esp, depuis, graine, P) {
+    const age = performance.now() - depuis, duree = 70;
+    g.font = POLICE(ch * 0.6); g.textAlign = 'center'; g.textBaseline = 'middle';
+    [...texte].forEach((c, k) => {
+      const tours = 4 + k * 2, n = Math.floor(age / duree), u = (age % duree) / duree;
+      const lettre = i => (i >= tours ? c : ALPHABET_VOLETS[(k * 131 + i * 7919 + graine * 31) % ALPHABET_VOLETS.length]);
+      if (n >= tours) volet(x, y, cw, ch, c, c, 1, P);
+      else volet(x, y, cw, ch, lettre(n), lettre(n + 1), u, P);
+      x += cw + esp;
+    });
+    g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+  }
+
+  /* ---------- la pochette, en points de trame, comme la photo de l'affiche ---------- */
+  // Sans lire un seul pixel : la photo en gris, multipliée par une grille de points, passée au seuil, puis colorée.
+  const pochette = new Image();
+  let pochetteOK = false, trameCache = null, trameSortie = null;
+  pochette.onload = () => { pochetteOK = true; trameCache = null; };
+  pochette.onerror = () => { if (!pochette.src.includes('bcbits')) pochette.src = 'https://f4.bcbits.com/img/a0762391613_10.jpg'; };
+  pochette.src = 'assets/pochette-album.jpg';
+  function preparerTrame(cote) {
+    trameCache = document.createElement('canvas'); trameCache.width = trameCache.height = cote;
+    trameSortie = document.createElement('canvas'); trameSortie.width = trameSortie.height = cote;
+    const a = trameCache.getContext('2d'), cell = Math.max(5, Math.round(cote / 72));
+    a.filter = `grayscale(1) blur(${Math.max(0.5, cote / 1100)}px)`;
+    a.drawImage(pochette, 0, 0, cote, cote);
+    a.filter = 'none';
+    const tuile = document.createElement('canvas'); tuile.width = tuile.height = cell;
+    const tc = tuile.getContext('2d'), grad = tc.createRadialGradient(cell / 2, cell / 2, 0, cell / 2, cell / 2, cell * 0.72);
+    grad.addColorStop(0, '#8c8c8c'); grad.addColorStop(1, '#ffffff');
+    tc.fillStyle = grad; tc.fillRect(0, 0, cell, cell);
+    a.globalCompositeOperation = 'multiply'; a.fillStyle = a.createPattern(tuile, 'repeat'); a.fillRect(0, 0, cote, cote);
+    a.globalCompositeOperation = 'source-over';
+  }
+  function sceneTrame(P, pasF) {
+    if (!pochetteOK) return sceneTitre(P, pasF);
+    const cote = Math.round(Math.min(H * 0.8, W * 0.6));
+    if (!trameCache || trameCache.width !== cote) preparerTrame(cote);
+    const b = trameSortie.getContext('2d');
+    b.globalCompositeOperation = 'source-over';
+    b.filter = `brightness(${1.1 + 0.2 * S.kick}) contrast(10)`;   // la grosse caisse éclaircit : les points rétrécissent
+    b.drawImage(trameCache, 0, 0); b.filter = 'none';
+    b.globalCompositeOperation = 'multiply'; b.fillStyle = P.c[0]; b.fillRect(0, 0, cote, cote);
+    b.globalCompositeOperation = 'source-over';
+    const d = H * 0.006 + S.kick * H * 0.012, k = 1 + 0.015 * S.kick;
+    g.save(); g.translate(W / 2, H * 0.44); g.rotate(-0.04); g.scale(k, k);
+    if (S.glitch) {
+      g.fillStyle = rgba(GLITCH[0], 0.75); g.fillRect(-cote / 2 + d, -cote / 2, cote, cote);
+      g.fillStyle = rgba(GLITCH[1], 0.75); g.fillRect(-cote / 2 - d, -cote / 2 + d * 0.4, cote, cote);
+    }
+    g.drawImage(trameSortie, -cote / 2, -cote / 2);
+    g.restore();
   }
 
   function rond(x, y, w, h, r) {
@@ -518,7 +723,7 @@
     g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
   }
-  const DESSIN = { titre: sceneTitre, pas: scenePas, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, facade: sceneFacade };
+  const DESSIN = { titre: sceneTitre, pas: scenePas, trame: sceneTrame, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, facade: sceneFacade };
 
   /* ---------- le morceau en cours, en haut à gauche ---------- */
   // Le numéro en sept segments rouges, comme sur les machines, puis le titre en capitales.
@@ -544,19 +749,9 @@
     if (!S.morceauConnu || sceneVisible() === 'facade' || sceneVisible() === 'mot') return;   // la façade reste nue ; « mot » affiche déjà le titre en grand
     const m = M[S.morceau], h = H * 0.045, x0 = W * 0.035, y0 = H * 0.03;
     for (let k = 0; k < m.num.length; k++) chiffre7(m.num[k], x0 + k * h * 0.75, y0, h);
-    // au changement de morceau, les lettres défilent puis se posent une à une
-    const titre = [...m.titre.toUpperCase()], age = (performance.now() - S.changement) / 700;
-    const texte = titre.map((l, k) => (l === ' ' || age >= (k + 1) / titre.length) ? l : parmi(BROUILLE)).join('');
-    const x = x0 + m.num.length * h * 0.75 + h * 0.4, y = y0 + h;
-    g.font = POLICE(h * 1.3); g.textBaseline = 'alphabetic'; g.textAlign = 'start';
-    if (S.glitch) {
-      const d = H * 0.003 + S.kick * H * 0.006;
-      g.globalCompositeOperation = 'screen';
-      g.fillStyle = rgba(GLITCH[0], 0.85); g.fillText(texte, x + d, y);
-      g.fillStyle = rgba(GLITCH[1], 0.85); g.fillText(texte, x - d, y);
-      g.globalCompositeOperation = 'source-over';
-    }
-    g.fillStyle = P.trait; g.fillText(texte, x, y);
+    // le titre, sur un panneau à volets qui tournent quand le morceau change
+    const cw = h * 0.95, ch = h * 1.3;
+    tableau(m.titre.toUpperCase(), x0 + m.num.length * h * 0.75 + h * 0.45, y0 + h / 2 - ch / 2, cw, ch, h * 0.1, S.changement, S.morceau, P);
   }
 
   /* ---------- les phrases : un autocollant de couleur, légèrement penché ---------- */
@@ -606,8 +801,8 @@
 
   /* ---------- ce qui surgit puis disparaît : soleils, étoiles, planètes, cœurs ---------- */
   const FORMES = ['soleil', 'etoile', 'scintille', 'planete', 'coeur', 'onde', 'eclat'];
-  function nouvelElement(P) {
-    const couleurs = [...P.c, ...GLITCH], type = parmi(FORMES);
+  function nouvelElement(P, impose) {
+    const couleurs = [...P.c, ...GLITCH], type = impose || parmi(FORMES);
     return {
       type, x: hasard(0.06, 0.94), y: hasard(0.06, 0.64), r: hasard(0.05, 0.14),
       coul: parmi(couleurs), coul2: parmi(couleurs),
@@ -763,10 +958,50 @@
       let n = Math.random() < (debutMesure ? 0.7 : 0.35) * (facade ? 0.4 : 1) ? 1 : 0;
       if (n && Math.random() < 0.3) n++;
       if (debutMesure && Math.random() < 0.35) n++;
-      while (n-- > 0 && S.elements.length < 14) S.elements.push(nouvelElement(P));
+      if (finDuSet()) n = Math.max(n, 2);   // MERCI : une pluie de cœurs
+      while (n-- > 0 && S.elements.length < 14) S.elements.push(nouvelElement(P, finDuSet() ? 'coeur' : null));
     }
   }
-  const sceneVisible = () => (S.entracte ? 'facade' : S.scene);
+
+  /* ---------- le ciel étoilé, et les étoiles filantes ---------- */
+  const ETOILES = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random(), z: hasard(0.15, 1), p: hasard(0, 6.28) }));
+  function ciel(P) {
+    const t = performance.now() / 1000, k = W / 1280;
+    for (const e of ETOILES) {
+      const x = ((((e.x - t * 0.006 * e.z) % 1) + 1) % 1) * W, y = e.y * H * 0.72;
+      const r = (0.6 + 1.6 * e.z) * k;
+      g.fillStyle = rgba(e.z > 0.85 ? P.c[0] : P.trait, (0.18 + 0.45 * e.z) * (0.65 + 0.35 * Math.sin(t * 1.7 + e.p)));
+      g.fillRect(x, y, r, r);
+    }
+    const maintenant = performance.now();
+    S.filantes = S.filantes.filter(f => maintenant - f.ne < f.duree);
+    g.lineCap = 'round';
+    for (const f of S.filantes) {
+      const a = (maintenant - f.ne) / f.duree;
+      const hx = f.x + Math.cos(f.angle) * f.vitesse * a, hy = f.y + Math.sin(f.angle) * f.vitesse * a;
+      const tx = hx - Math.cos(f.angle) * f.long, ty = hy - Math.sin(f.angle) * f.long;
+      const grad = g.createLinearGradient(tx, ty, hx, hy);
+      grad.addColorStop(0, rgba(P.trait, 0)); grad.addColorStop(1, rgba(P.trait, 0.9 * (1 - a)));
+      g.strokeStyle = grad; g.lineWidth = Math.max(1.5, H * 0.003);
+      g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke();
+    }
+  }
+  function lancerFilante() {
+    if (S.filantes.length >= 3) return;
+    S.filantes.push({ x: hasard(0.3, 1.05) * W, y: hasard(0.02, 0.35) * H, angle: Math.PI * hasard(0.78, 0.9), vitesse: hasard(0.35, 0.6) * W, long: hasard(0.08, 0.16) * W, ne: performance.now(), duree: hasard(550, 900) });
+  }
+  // Les cymbales et les charlestons ouverts du pattern en cours : une étoile filante, de temps en temps.
+  function cymbales() {
+    const b = cycle(M[S.morceau].batterie.filter(x => x.voix.CY || x.voix.OH));
+    if (!b) return '';
+    return [...Array(16)].map((_, k) => ((b.voix.CY && b.voix.CY[k] === 'x') || (b.voix.OH && b.voix.OH[k] === 'x') ? 'x' : '.')).join('');
+  }
+  const sceneVisible = () => (S.avantSet || S.entracte || S.pos < S.reveil ? 'facade' : S.scene);
+  function sceneSuivante() {
+    let i = SCENES.indexOf(S.scene);
+    do { i = (i + 1) % SCENES.length; } while (SCENES[i] === 'trame' && !pochetteOK);
+    return SCENES[i];
+  }
   function changerScene(nom) {
     S.scene = nom; S.sceneDepuis = mesure();
     if (S.glitch) S.rafale = S.pos + 2;     // un changement de scène passe par un glitch
@@ -778,6 +1013,7 @@
   let pulses = 0, dernierPulse = 0, intervalle = 0;
   function image(maintenant) {
     const dt = Math.min(0.1, (maintenant - avant) / 1000); avant = maintenant;
+    S.dt = dt;
     if (S.source === 'midi' && S.marche && !S.entracte && dernierPulse && maintenant - dernierPulse > 1500) {
       // plus d'impulsions depuis 1,5 s (câble débranché, machine éteinte) : la page continue seule, au dernier tempo
       S.source = 'interne'; sourceHorloge = null; dernierPulse = 0;
@@ -795,8 +1031,16 @@
     if (pasEntier !== S.dernierPas) {
       S.dernierPas = pasEntier;
       if (kicks()[pasEntier % 16] === 'x') { S.kick = 1; S.anneaux.push({ t: 0 }); }
-      if (S.auto && !S.entracte && S.scene !== 'facade' && pasEntier % 16 === 0 && mesure() - S.sceneDepuis >= 16) {
-        changerScene(SCENES[(SCENES.indexOf(S.scene) + 1) % SCENES.length]);
+      if (S.auto && !S.entracte && !S.avantSet && S.scene !== 'facade' && pasEntier % 16 === 0 && mesure() - S.sceneDepuis >= 16) {
+        changerScene(sceneSuivante());
+      }
+      // sans horloge MIDI, la séquence de démarrage s'arrête d'elle-même au bout de 16 mesures, et le chat se réveille
+      if (S.avantSet && S.source === 'interne' && !elAide.classList.contains('vu') && ++S.pasDemarrage >= 256) {
+        S.avantSet = false; S.reveil = S.chat ? pasEntier + 4 : -1; S.sceneDepuis = mesure();
+      }
+      if (S.pops && sceneVisible() !== 'mot') {
+        const cy = cymbales();
+        if ((cy[pasEntier % 16] === 'x' && Math.random() < 0.3) || (pasEntier % 4 === 0 && Math.random() < 0.05)) lancerFilante();
       }
       surTemps(pasEntier);
     }
@@ -809,6 +1053,7 @@
     g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
     if (!S.noir) {
       const P = PALETTES[S.pal];
+      if (S.pops) ciel(P);
       (DESSIN[sceneVisible()] || sceneTitre)(P, S.pos);
       if (S.pops) dessinerElements();
       if (S.piste) dessinerPiste(P);
@@ -871,6 +1116,7 @@
       if (S.source !== 'midi') {
         S.source = 'midi'; pulses = 0; S.marche = true; remiseAZero();
         impulsions.length = 0; S.detecter = true;
+        if (!S.dejaStart) S.avantSet = true;   // l'horloge est là, mais le set n'a pas commencé : séquence de démarrage
         dire('horloge : ' + (ev.target.name || 'MIDI'));
         etatMidi(`Horloge reçue de ${ev.target.name || 'MIDI'}`, 'ok');
       }
@@ -890,10 +1136,13 @@
         elDiode.classList.add('battement'); setTimeout(() => elDiode.classList.remove('battement'), 90);
       }
     } else if (st === 0xFA) {               // START : un morceau commence, mesure 1
-      const apresEntracte = S.entracte;
+      const apresEntracte = S.entracte, premier = !S.dejaStart;
       S.source = 'midi'; pulses = 0; S.dernierPas = -1; S.sceneDepuis = 0; S.marche = true; S.entracte = false; remiseAZero();
       impulsions.length = 0; S.detecter = true; S.autoMorceau = true;
-      if (apresEntracte && S.auto) S.scene = SCENES[(SCENES.indexOf(S.scene) + 1) % SCENES.length];   // une autre scène pour le nouveau morceau
+      S.reveil = (apresEntracte || S.avantSet) && S.chat ? 4 : -1;  // le chat se réveille pendant le premier temps
+      S.avantSet = false; S.dejaStart = true;
+      if (!premier) S.pal = (S.pal + 1) % PALETTES.length;        // une palette par morceau
+      if (apresEntracte && S.auto) S.scene = sceneSuivante();      // une autre scène pour le nouveau morceau
       elAide.classList.remove('vu');        // le concert commence : l'écran d'accueil s'efface s'il était resté ouvert
       dire('start');
     } else if (st === 0xFB) { S.entracte = false; S.marche = true; dire('continue'); }
@@ -945,9 +1194,9 @@
       S.morceauConnu = true; S.autoMorceau = false;
       choisirMorceau(S.morceau + (k === 'arrowright' ? 1 : -1));
     }
-    else if ('12345'.includes(k) && k.length === 1) { S.auto = false; changerScene(SCENES[+k - 1]); }
+    else if ('123456'.includes(k) && k.length === 1) { S.auto = false; S.avantSet = false; changerScene(SCENES[+k - 1]); }
     else if (k === '0') changerScene('facade');
-    else if (k === 'a') { S.auto = !S.auto; if (S.scene === 'facade') S.scene = 'titre'; S.sceneDepuis = mesure(); dire(); }
+    else if (k === 'a') { S.auto = !S.auto; S.avantSet = false; if (S.scene === 'facade') S.scene = 'titre'; S.sceneDepuis = mesure(); dire(); }
     else if (k === 'g') { S.glitch = !S.glitch; S.rafale = -1; S.vhs = null; S.mosaique = -1; dire('glitchs ' + (S.glitch ? 'oui' : 'non')); }
     else if (k === 'e') { S.pops = !S.pops; S.elements = []; dire('soleils et étoiles ' + (S.pops ? 'oui' : 'non')); }
     else if (k === 'k') { S.chat = !S.chat; dire('chat ' + (S.chat ? 'oui' : 'non')); }
