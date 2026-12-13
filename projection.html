@@ -51,6 +51,7 @@
       <div id="midi-etat" data-niveau="eteint"><i></i><span>Pas de MIDI : la page tourne seule, au tempo du morceau.</span></div>
       <p>N'importe quelle machine ou interface qui envoie une horloge MIDI convient : la TR-6S en USB, ou une interface USB-MIDI branchée sur une sortie du Kenton. Dans Chrome. La permission ne se donne qu'une fois : ensuite, la page se rebranche toute seule.</p>
       <button id="commencer" type="button">Commencer en plein écran</button>
+      <p>En concert, rien à toucher : les scènes tournent toutes seules ; au STOP de la TR-6S, la façade s'affiche en attendant le morceau suivant ; au START, la page reconnaît le morceau à son tempo et affiche son titre. L'écran ne se met pas en veille.</p>
     </div>
     <div>
     <h2>Les touches</h2>
@@ -154,6 +155,10 @@
     vhs: null,
     elements: [],        // ce qui surgit : soleils, étoiles, planètes…
     ignorerHorloge: false, // vrai quand on a repassé à la main sur l'horloge interne
+    entracte: false,       // la TR-6S est arrêtée entre deux morceaux : la façade s'affiche, animée
+    morceauConnu: !!q.get('morceau'),  // le titre ne s'affiche que si l'on sait quel morceau joue
+    detecter: false,       // reconnaître le morceau à son tempo, deux temps après START
+    autoMorceau: true,     // faux quand on a choisi le morceau à la main (jusqu'au START suivant)
   };
   let W = 0, H = 0;
 
@@ -296,7 +301,7 @@
     g.textBaseline = 'alphabetic'; g.textAlign = 'start';
     // deux rangées fantômes, petites, qui filent dans l'autre sens
     g.font = POLICE(taille * 0.3);
-    const rangs = [[TITRE + '   ✺   ', H * 0.16, 1, P.c[0]], [M[S.morceau].titre.toUpperCase() + '   ✺   ', H * 0.68, -1, P.c[2]]];
+    const rangs = [[TITRE + '   ✺   ', H * 0.16, 1, P.c[0]], [(S.morceauConnu ? M[S.morceau].titre.toUpperCase() : 'MUSIQUE OPTIMISTE') + '   ✺   ', H * 0.68, -1, P.c[2]]];
     for (const [fantome, y, sens, coul] of rangs) {
       const lf = g.measureText(fantome).width;
       const dec = (((pasF * W / 48) * sens) % lf + lf) % lf;
@@ -432,7 +437,7 @@
   }
 
   function sceneMot(P, pasF) {
-    const m = M[S.morceau], mot = m.titre.toUpperCase(), lettres = [...mot];
+    const m = M[S.morceau], mot = (S.morceauConnu ? m.titre : 'Dr. John').toUpperCase(), lettres = [...mot];
     g.font = POLICE(100);
     const esp = 100 * 0.04;
     const larg100 = lettres.reduce((s, l) => s + g.measureText(l).width + esp, -esp);
@@ -536,7 +541,7 @@
     g.restore();
   }
   function dessinerPiste(P) {
-    if (S.scene === 'facade' || S.scene === 'mot') return;   // la façade reste nue ; « mot » affiche déjà le titre en grand
+    if (!S.morceauConnu || sceneVisible() === 'facade' || sceneVisible() === 'mot') return;   // la façade reste nue ; « mot » affiche déjà le titre en grand
     const m = M[S.morceau], h = H * 0.045, x0 = W * 0.035, y0 = H * 0.03;
     for (let k = 0; k < m.num.length; k++) chiffre7(m.num[k], x0 + k * h * 0.75, y0, h);
     // au changement de morceau, les lettres défilent puis se posent une à une
@@ -698,7 +703,7 @@
   }
   function degrader(P) {
     if (!S.glitch) return;
-    const rafale = S.pos < S.rafale, fort = S.scene === 'titre';
+    const rafale = S.pos < S.rafale, fort = sceneVisible() === 'titre';
     // la bande de la cassette VHS qui déraille, du haut vers le bas
     if (S.vhs) {
       const a = (S.pos - S.vhs.debut) / S.vhs.duree;
@@ -746,7 +751,7 @@
   // Sur chaque temps : peut-être une rafale de glitchs, peut-être des soleils et des étoiles qui surgissent.
   function surTemps(i) {
     if (i % 4) return;
-    const P = PALETTES[S.pal], titre = S.scene === 'titre', facade = S.scene === 'facade';
+    const P = PALETTES[S.pal], titre = sceneVisible() === 'titre', facade = sceneVisible() === 'facade';
     if (S.glitch) {
       if (Math.random() < (titre ? 0.3 : facade ? 0.03 : 0.07)) S.rafale = S.pos + 1 + Math.random() * 3;
       if (i % 64 === 0 && Math.random() < 0.5) S.vhs = { debut: S.pos, duree: 4 };
@@ -761,6 +766,7 @@
       while (n-- > 0 && S.elements.length < 14) S.elements.push(nouvelElement(P));
     }
   }
+  const sceneVisible = () => (S.entracte ? 'facade' : S.scene);
   function changerScene(nom) {
     S.scene = nom; S.sceneDepuis = mesure();
     if (S.glitch) S.rafale = S.pos + 2;     // un changement de scène passe par un glitch
@@ -772,13 +778,13 @@
   let pulses = 0, dernierPulse = 0, intervalle = 0;
   function image(maintenant) {
     const dt = Math.min(0.1, (maintenant - avant) / 1000); avant = maintenant;
-    if (S.source === 'midi' && S.marche && dernierPulse && maintenant - dernierPulse > 1500) {
+    if (S.source === 'midi' && S.marche && !S.entracte && dernierPulse && maintenant - dernierPulse > 1500) {
       // plus d'impulsions depuis 1,5 s (câble débranché, machine éteinte) : la page continue seule, au dernier tempo
       S.source = 'interne'; sourceHorloge = null; dernierPulse = 0;
       dire("plus d'horloge MIDI : la page continue seule");
       if (accesMidi) ecouterEntrees();
     }
-    if (S.source === 'midi') {
+    if (S.source === 'midi' && !S.entracte) {
       const frac = intervalle ? Math.min(1, (maintenant - dernierPulse) / intervalle) : 0;
       S.pos = (pulses + (S.marche ? frac : 0)) / 6;
     } else if (S.marche) {
@@ -789,7 +795,7 @@
     if (pasEntier !== S.dernierPas) {
       S.dernierPas = pasEntier;
       if (kicks()[pasEntier % 16] === 'x') { S.kick = 1; S.anneaux.push({ t: 0 }); }
-      if (S.auto && S.scene !== 'facade' && pasEntier % 16 === 0 && mesure() - S.sceneDepuis >= 16) {
+      if (S.auto && !S.entracte && S.scene !== 'facade' && pasEntier % 16 === 0 && mesure() - S.sceneDepuis >= 16) {
         changerScene(SCENES[(SCENES.indexOf(S.scene) + 1) % SCENES.length]);
       }
       surTemps(pasEntier);
@@ -803,7 +809,7 @@
     g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
     if (!S.noir) {
       const P = PALETTES[S.pal];
-      (DESSIN[S.scene] || sceneTitre)(P, S.pos);
+      (DESSIN[sceneVisible()] || sceneTitre)(P, S.pos);
       if (S.pops) dessinerElements();
       if (S.piste) dessinerPiste(P);
       if (S.phrases) dessinerPhrase();
@@ -840,6 +846,20 @@
   // Une seule source d'horloge : la première qui envoie des impulsions. Les autres entrées sont ignorées pour
   // l'horloge, sinon deux sources (l'USB de la TR-6S et une interface MIDI, par exemple) feraient tout aller deux fois trop vite.
   let sourceHorloge = null;
+  const impulsions = [];   // les instants des dernières impulsions d'horloge, pour un tempo précis au dixième
+
+  // Reconnaître le morceau à son tempo : chaque banque de la TR-6S porte le tempo de son morceau.
+  // Si aucun morceau n'a ce tempo, on prend le suivant dans l'ordre du set (STOP, banque suivante, START).
+  function reconnaitre() {
+    if (!S.autoMorceau) return;
+    let meilleur = -1, ecart = Infinity;
+    M.forEach((m, i) => { const e = Math.abs(m.bpm - S.bpm); if (e < ecart) { ecart = e; meilleur = i; } });
+    const choix = ecart <= 1.5 ? meilleur : (S.morceauConnu ? (S.morceau + 1) % M.length : -1);
+    if (choix < 0) return;
+    S.morceauConnu = true;
+    if (choix !== S.morceau) choisirMorceau(choix, true);
+    else { S.changement = performance.now(); if (S.glitch) S.rafale = S.pos + 2; }   // même morceau : le titre se brouille quand même
+  }
   function surMidi(ev) {
     const [st, d1] = ev.data, t = performance.now();
     if (st === 0xF8 || st === 0xFA || st === 0xFB || st === 0xFC) {
@@ -850,6 +870,7 @@
     if (st === 0xF8) {                      // 24 impulsions par noire
       if (S.source !== 'midi') {
         S.source = 'midi'; pulses = 0; S.marche = true; remiseAZero();
+        impulsions.length = 0; S.detecter = true;
         dire('horloge : ' + (ev.target.name || 'MIDI'));
         etatMidi(`Horloge reçue de ${ev.target.name || 'MIDI'}`, 'ok');
       }
@@ -858,17 +879,28 @@
         const d = t - dernierPulse;
         if (d < 200) { intervalle = intervalle ? intervalle * 0.85 + d * 0.15 : d; S.bpm = 60000 / (intervalle * 24); }
       }
+      // le tempo, mesuré sur les quatre derniers temps : précis au dixième, assez pour séparer 125 et 126
+      impulsions.push(ev.timeStamp || t);
+      if (impulsions.length > 97) impulsions.shift();
+      if (impulsions.length >= 25) S.bpm = 60000 * (impulsions.length - 1) / (24 * (impulsions[impulsions.length - 1] - impulsions[0]));
       dernierPulse = t; pulses++;
+      if (S.detecter && impulsions.length >= 49) { S.detecter = false; reconnaitre(); }
       if (pulses % 24 === 0) {              // à chaque temps : le tempo s'affiche, la diode bat
         etatMidi(`Horloge reçue de ${ev.target.name || 'MIDI'} · ${Math.round(S.bpm)} bpm`, 'ok');
         elDiode.classList.add('battement'); setTimeout(() => elDiode.classList.remove('battement'), 90);
       }
-    } else if (st === 0xFA) {               // START
-      S.source = 'midi'; pulses = 0; S.dernierPas = -1; S.sceneDepuis = 0; S.marche = true; remiseAZero(); dire('start');
-    } else if (st === 0xFB) { S.marche = true; dire('continue'); }
-    else if (st === 0xFC) { S.marche = false; dire('stop'); }
+    } else if (st === 0xFA) {               // START : un morceau commence, mesure 1
+      const apresEntracte = S.entracte;
+      S.source = 'midi'; pulses = 0; S.dernierPas = -1; S.sceneDepuis = 0; S.marche = true; S.entracte = false; remiseAZero();
+      impulsions.length = 0; S.detecter = true; S.autoMorceau = true;
+      if (apresEntracte && S.auto) S.scene = SCENES[(SCENES.indexOf(S.scene) + 1) % SCENES.length];   // une autre scène pour le nouveau morceau
+      elAide.classList.remove('vu');        // le concert commence : l'écran d'accueil s'efface s'il était resté ouvert
+      dire('start');
+    } else if (st === 0xFB) { S.entracte = false; S.marche = true; dire('continue'); }
+    else if (st === 0xFC) { S.entracte = true; S.detecter = false; dire('stop : la façade en attendant le morceau suivant'); }
     else if ((st & 0xF0) === 0xC0 && S.pcActif) {
       const i = d1 % M.length;
+      S.morceauConnu = true; S.autoMorceau = false;
       if (i !== S.morceau) choisirMorceau(i);
     }
   }
@@ -909,8 +941,10 @@
     const k = ev.key.toLowerCase();
     if (ev.target.closest && ev.target.closest('button') && (k === 'enter' || k === ' ')) return;
     if (elAide.classList.contains('vu') && k !== 'h' && k !== '?') elAide.classList.remove('vu');
-    if (k === 'arrowright') choisirMorceau(S.morceau + 1);
-    else if (k === 'arrowleft') choisirMorceau(S.morceau - 1);
+    if (k === 'arrowright' || k === 'arrowleft') {
+      S.morceauConnu = true; S.autoMorceau = false;
+      choisirMorceau(S.morceau + (k === 'arrowright' ? 1 : -1));
+    }
     else if ('12345'.includes(k) && k.length === 1) { S.auto = false; changerScene(SCENES[+k - 1]); }
     else if (k === '0') changerScene('facade');
     else if (k === 'a') { S.auto = !S.auto; if (S.scene === 'facade') S.scene = 'titre'; S.sceneDepuis = mesure(); dire(); }
@@ -953,8 +987,16 @@
   });
 
   document.getElementById('brancher').addEventListener('click', () => brancherMidi(false));
+  // L'écran ne doit pas se mettre en veille pendant le concert.
+  async function garderEcranAllume() {
+    try { if ('wakeLock' in navigator && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch (e) { /* refusé : tant pis */ }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') garderEcranAllume(); });
+  garderEcranAllume();
   document.getElementById('commencer').addEventListener('click', () => {
     elAide.classList.remove('vu');
+    S.etatVisible = false; elEtat.classList.remove('vu');   // la ligne d'état ne s'affiche plus pendant le concert (I la rappelle)
+    garderEcranAllume();
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
   });
   if (navigator.permissions && navigator.requestMIDIAccess) {
