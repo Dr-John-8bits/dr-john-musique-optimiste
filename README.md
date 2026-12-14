@@ -64,6 +64,18 @@ Le site ne contient rien qui dépende des morceaux : le schéma des machines tou
 
 **Les scènes** : le titre qui défile (avec ses glitchs et le chat noir qui lui court après), les pas (le chat bondit de note en note), la pochette en points de trame, le soleil levant (le chat assis devant, des planètes en orbite), les ondes (le chat court après un point laser), le titre du morceau en grand, et la façade entre les morceaux. Derrière, un ciel étoilé qui défile lentement, avec des étoiles filantes sur les cymbales. Soleils, étoiles et planètes surgissent sur les temps. Le numéro et le titre du morceau en cours s'affichent en haut à gauche, sur un panneau à volets comme dans les gares. De temps en temps, au hasard, une phrase surgit comme un autocollant (« EN 2027 ON FAIT LA FÊTE »…) : la liste `PHRASES`, en tête du script de `projection.html`, se modifie librement. Les phrases disent « on », jamais d'ordre : « ON DANSE ! », pas « DANSEZ ! ».
 
+**Les emblèmes des morceaux** : chaque morceau a son dessin, en grand dans la scène du titre (touche `6` ; le titre passe en dessous), et en petit parmi les soleils et les étoiles qui surgissent sur les temps. Tout bouge au tempo du morceau.
+
+- « Encore » : la boucle d'un séquenceur, qui fait un tour par mesure ;
+- « Amour » : deux chats dont les queues dessinent un cœur ; en grand, le cœur monte, se dédouble en glitchs, puis explose en une multitude de cœurs (toutes les quatre mesures) ;
+- « Tigre » : sa tête ; en grand, il ouvre la gueule et montre ses crocs, puis, d'un coup, ses yeux deviennent des cœurs (ou des étoiles, une fois sur deux) et il sourit (toutes les quatre mesures) ;
+- « Stop ! » : la touche STOP d'une boîte à rythmes, enfoncée sur le premier temps de chaque mesure ;
+- « Vibrations » : un haut-parleur qui envoie une onde à chaque temps ;
+- « Rêves » : des moutons sautent la barrière, un par temps, comptés sur un petit panneau à volets ;
+- « Diable » : la bande de chats, avec des cornes et une queue en flèche.
+
+Dans les scènes, le chat se déguise aussi : rayé pour « Tigre », des cornes et une queue en flèche pour « Diable », un bonnet de nuit pour « Rêves », un casque pour « Vibrations », un cœur au-dessus de la tête pour « Amour » ; sur la façade, il reste tel quel. Les dessins sont rangés par titre, dans `EMBLEMES` et `DEGUISEMENTS` (dans `projection.html`) : un nouveau morceau sans emblème garde la projection d'avant, il n'y a rien à faire. `E` coupe aussi les petits emblèmes, `K` le chat et ses déguisements.
+
 **Le déroulé du concert**, sans rien toucher :
 
 - avant le premier morceau, la séquence de démarrage : sur la façade, un panneau à volets dit « BONSOIR » (« BONJOUR » avant 18 h, à l'heure de l'ordinateur), « HELLO », « SALUT » ; les diodes s'allument une à une ; le chat dort roulé en boule ;

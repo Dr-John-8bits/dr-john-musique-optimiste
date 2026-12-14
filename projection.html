@@ -319,10 +319,11 @@
   // pose : 'assis', 'course' ou 'saut' ; phase : la foulée, en doubles croches ; pente : -1 à 1 pendant un saut.
   function chat(x, y, s, pose, dir, phase, P, pente = 0) {
     const formes = [], membres = [];
+    let tete = null, queue = null;   // pour le déguisement : la tête (x, y, rayon) et la queue
     const ell = (cx, cy, rx, ry, rot) => { const p = new Path2D(); p.ellipse(cx * s, cy * s, rx * s, ry * s, rot, 0, Math.PI * 2); formes.push(p); };
     const tri = (a, b, c, d, e, f) => { const p = new Path2D(); p.moveTo(a * s, b * s); p.lineTo(c * s, d * s); p.lineTo(e * s, f * s); p.closePath(); formes.push(p); };
     const trait = (pts, w) => { const p = new Path2D(); p.moveTo(pts[0] * s, pts[1] * s); for (let k = 2; k < pts.length; k += 2) p.lineTo(pts[k] * s, pts[k + 1] * s); membres.push([p, w * s]); };
-    const courbe = (pts, w) => { const p = new Path2D(); p.moveTo(pts[0] * s, pts[1] * s); p.bezierCurveTo(pts[2] * s, pts[3] * s, pts[4] * s, pts[5] * s, pts[6] * s, pts[7] * s); membres.push([p, w * s]); };
+    const courbe = (pts, w) => { queue = pts; const p = new Path2D(); p.moveTo(pts[0] * s, pts[1] * s); p.bezierCurveTo(pts[2] * s, pts[3] * s, pts[4] * s, pts[5] * s, pts[6] * s, pts[7] * s); membres.push([p, w * s]); };
     const t = performance.now() / 1000;
     let yeux, fermes = [];
 
@@ -338,7 +339,7 @@
       trait([0.17, -0.36, 0.18, 0], 0.07);
       const b = Math.sin(t * 2.4);                       // la queue qui balaie
       courbe([-0.3, -0.08, -0.5, 0.01, -0.05, 0.06, 0.26 + 0.05 * b, -0.04 - 0.05 * Math.abs(b)], 0.07);
-      yeux = [[0.085, -0.79], [0.205, -0.79]];
+      yeux = [[0.085, -0.79], [0.205, -0.79]]; tete = [0.14, -0.77, 0.155];
     } else if (pose === 'dort') {
       const souffle = 1 + 0.035 * Math.sin(t * 2.2);      // il respire
       ell(0, -0.17 * souffle, 0.34, 0.17 * souffle, 0);   // le corps roulé en boule
@@ -346,7 +347,7 @@
       tri(0.17, -0.24, 0.19, -0.37, 0.26, -0.27);         // les oreilles
       tri(0.27, -0.28, 0.35, -0.38, 0.37, -0.24);
       courbe([-0.3, -0.08, -0.22, 0.05, 0.12, 0.05, 0.3, -0.02], 0.07);   // la queue enroulée devant
-      yeux = []; fermes = [[0.22, -0.17], [0.3, -0.18]];
+      yeux = []; fermes = [[0.22, -0.17], [0.3, -0.18]]; tete = [0.25, -0.17, 0.12];
     } else {
       const saut = pose === 'saut', phi = phase * Math.PI;
       const by = saut ? 0 : -0.035 * Math.abs(Math.sin(phi));
@@ -366,7 +367,7 @@
       }
       const fouet = saut ? -0.22 : 0.06 * Math.sin(phi);
       courbe([-0.38, -0.47 + by, -0.62, -0.52 + by, -0.72, -0.78 + by + fouet, -0.64, -0.92 + by + fouet], 0.07);
-      yeux = [[0.48, -0.61 + by]];
+      yeux = [[0.48, -0.61 + by]]; tete = [0.43, -0.58 + by, 0.145];
     }
     // le liseré crème, pour qu'on le voie sur le noir, puis le chat lui-même
     const c = Math.max(1.5, s * 0.035);
@@ -377,6 +378,8 @@
     g.fillStyle = '#000'; g.strokeStyle = '#000';
     for (const p of formes) g.fill(p);
     for (const [p, w] of membres) { g.lineWidth = w; g.stroke(p); }
+    const dg = deguisement();
+    if (dg) deguiser(dg, 'corps', s, formes, membres, tete, queue, P);
     // les yeux jaunes, qui clignent de temps en temps
     const ouvert = (t % 3.7) < 0.13 ? 0.15 : 1;
     g.shadowColor = JAUNE; g.shadowBlur = s * 0.12; g.fillStyle = JAUNE;
@@ -388,6 +391,7 @@
       g.strokeStyle = JAUNE; g.lineWidth = Math.max(1, s * 0.016);
       for (const [ex, ey] of fermes) { g.beginPath(); g.arc(ex * s, ey * s - 0.012 * s, 0.03 * s, 0.25, Math.PI - 0.25); g.stroke(); }
     }
+    if (dg) deguiser(dg, 'tete', s, formes, membres, tete, queue, P);
     g.restore();
   }
 
@@ -595,11 +599,12 @@
   }
 
   function sceneMot(P, pasF) {
-    const m = M[S.morceau], mot = (S.morceauConnu ? m.titre : 'Dr. John').toUpperCase(), lettres = [...mot];
+    const m = M[S.morceau], mot = (S.morceauConnu ? m.titre : 'Dr. John').toUpperCase(), lettres = [...mot], emb = embleme();
     g.font = POLICE(100);
     const esp = 100 * 0.04;
     const larg100 = lettres.reduce((s, l) => s + g.measureText(l).width + esp, -esp);
-    const taille = Math.min(H * 0.46, 100 * (W * 0.9) / larg100) * (1 + 0.02 * S.kick);
+    const taille = Math.min(emb ? H * 0.17 : H * 0.46, 100 * (W * (emb ? 0.7 : 0.9)) / larg100) * (1 + 0.02 * S.kick);
+    const yMot = emb ? H * 0.82 : H * 0.36;   // avec un emblème, le titre passe en dessous
     g.font = POLICE(taille);
     const e = taille * 0.04;
     const larg = lettres.reduce((s, l) => s + g.measureText(l).width + e, -e);
@@ -611,11 +616,283 @@
     for (const l of lettres) {
       const w = g.measureText(l).width;
       if (l.trim()) {
-        if (k < allumees) { g.fillStyle = coul; g.fillText(l, x, H * 0.36); }
-        else { g.strokeStyle = rgba(P.trait, 0.3); g.lineWidth = Math.max(2, taille * 0.012); g.strokeText(l, x, H * 0.36); }
+        if (k < allumees) { g.fillStyle = coul; g.fillText(l, x, yMot); }
+        else { g.strokeStyle = rgba(P.trait, 0.3); g.lineWidth = Math.max(2, taille * 0.012); g.strokeText(l, x, yMot); }
         k++;
       }
       x += w + e;
+    }
+    if (emb) emb(W / 2, H * 0.4, H * 0.27, P, pasF, true);   // l'emblème du morceau, en grand
+  }
+
+  /* ---------- l'emblème de chaque morceau, et le déguisement du chat ---------- */
+  // L'emblème s'affiche en grand dans la scène du titre (touche 6), et en petit sur les temps, avec les soleils et les étoiles.
+  // Rangés par titre : un morceau sans emblème ni déguisement garde la projection d'avant ; rien à faire pour un nouveau titre.
+  const ROUGE = '#ff3b2f', ORANGE = '#ff8a1f', ROSE = '#ff4f8b';
+  const cle = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const morceauCle = () => (S.morceauConnu ? cle(M[S.morceau].titre) : '');
+  const pic = u => Math.max(0, 1 - u * 4);       // un éclat qui retombe en un quart de temps (u : de 0 à 1 sur le temps)
+  const fixe = (k, n) => { const x = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };   // un hasard qui ne bouge pas d'une image à l'autre
+  const P2 = d => new Path2D(d);
+  const zoomActuel = () => { const t = g.getTransform(); return Math.hypot(t.a, t.b); };
+  const declics = {};
+  const uneFois = (nom, n) => { const k = n + '/' + S.changement; if (declics[nom] === k) return false; declics[nom] = k; return true; };   // une seule fois par tour
+  // Les emblèmes se dessinent dans le repère des esquisses : 160 × 100, centré sur (80, 50) ; R est la demi-hauteur à l'écran.
+  function repere(cx, cy, R) { g.save(); g.translate(cx, cy); g.scale(R / 50, R / 50); g.translate(-80, -50); g.lineCap = 'round'; g.lineJoin = 'round'; }
+  function yeuxQuiLuisent(points, r) {
+    g.save(); g.shadowColor = JAUNE; g.shadowBlur = r * 4 * zoomActuel(); g.fillStyle = JAUNE;
+    for (const [x, y] of points) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.restore();
+  }
+
+  // « Encore » : la boucle d'un séquenceur, un tour par mesure, suivie de ses échos ; la diode bat les temps.
+  const BOUCLE = { arc: P2('M80 22 A28 28 0 1 1 52 50'), fleche: P2('M52 40 L44 53 L60 53 Z') };
+  function embEncore(cx, cy, R, P, pasF) {
+    repere(cx, cy, R);
+    g.lineWidth = 1.5;
+    for (const [r, a] of [[38, 0.12], [33, 0.25]]) { g.strokeStyle = rgba(P.trait, a); g.beginPath(); g.arc(80, 50, r, 0, 7); g.stroke(); }
+    const tour = pasF / 16 * Math.PI * 2;
+    for (const [retard, a] of [[0.55, 0.15], [0.28, 0.35], [0, 1]]) {
+      g.save(); g.globalAlpha *= a;
+      g.translate(80, 50); g.rotate(tour - retard); g.translate(-80, -50);
+      g.strokeStyle = JAUNE; g.fillStyle = JAUNE; g.lineWidth = 4;
+      g.stroke(BOUCLE.arc); g.fill(BOUCLE.fleche);
+      g.restore();
+    }
+    g.fillStyle = rgba(ROUGE, 1 - 0.8 * ((pasF / 4) % 1));
+    g.beginPath(); g.arc(80, 50, 4 + 2 * S.kick, 0, 7); g.fill();
+    g.restore();
+  }
+
+  // « Amour » : deux chats dont les queues dessinent un cœur. En grand, sur quatre mesures : le cœur monte et grandit,
+  // ses copies de glitch s'empilent, puis il explose en une multitude de cœurs.
+  const AMOUR = {
+    coeur: P2('M80 84 C 72 78, 64 70, 66 62 C 68 54, 78 54, 80 62 C 82 54, 92 54, 94 62 C 96 70, 88 78, 80 84 Z'),
+    queues: P2('M58 86 C 66 88, 74 88, 80 84 C 72 78, 64 70, 66 62 C 68 54, 78 54, 80 62 M102 86 C 94 88, 86 88, 80 84 C 88 78, 96 70, 94 62 C 92 54, 82 54, 80 62'),
+    chats: ['M34 90 C 30 74, 34 62, 46 58 C 56 62, 60 76, 58 90 Z', 'M38.5 45 L39 35 L44 41.5 Z', 'M48 41.5 L53 35 L53.5 45 Z',
+      'M126 90 C 130 74, 126 62, 114 58 C 104 62, 100 76, 102 90 Z', 'M121.5 45 L121 35 L116 41.5 Z', 'M112 41.5 L107 35 L106.5 45 Z'].map(P2),
+  };
+  function embAmour(cx, cy, R, P, pasF, grand) {
+    repere(cx, cy, R);
+    const b = (pasF / 4) % 1, c = (pasF / 64) % 1, n = Math.floor(pasF / 64);
+    g.fillStyle = rgba(ROUGE, 0.15 + 0.45 * pic(b)); g.fill(AMOUR.coeur);
+    g.strokeStyle = ROUGE; g.lineWidth = 2.5; g.stroke(AMOUR.queues);
+    g.fillStyle = '#000'; g.strokeStyle = P.trait; g.lineWidth = 2;
+    for (const p of AMOUR.chats) { g.fill(p); g.stroke(p); }
+    for (const x of [46, 114]) { g.beginPath(); g.arc(x, 50, 9, 0, 7); g.fill(); g.stroke(); }
+    yeuxQuiLuisent([[50, 49], [110, 49]], 1.6);
+    if (grand && c >= 0.25 && c < 0.75) {
+      const u = (c - 0.25) * 2, r = 14 + 30 * u * u + 3 * pic(b), y = 70 - 22 * u, pas = Math.floor(pasF);
+      g.globalCompositeOperation = 'screen';
+      for (let k = 0; k < Math.floor(u * 7); k++) {
+        const dx = (fixe(k, pas) - 0.5) * 16 * u, dy = (fixe(k + 7, pas) - 0.5) * 8 * u;
+        forme('coeur', 80 + dx, y + dy, r, 0, GLITCH[k % 3], null, 0.6);
+      }
+      g.globalCompositeOperation = 'source-over';
+      forme('coeur', 80, y, r, 0, ROUGE, null, 1);
+    } else if (grand && c >= 0.75) {
+      if (uneFois('amour', n) && S.glitch) S.rafale = S.pos + 1.5;
+      const t = (c - 0.75) * 4, couleurs = [ROUGE, ROSE, JAUNE, P.trait, ...GLITCH];
+      for (let k = 0; k < 64; k++) {
+        const ang = fixe(k, n) * Math.PI * 2, v = 30 + 110 * fixe(k + 50, n);
+        forme('coeur', 80 + Math.cos(ang) * v * t, 48 + Math.sin(ang) * v * t + 50 * t * t, 3 + 6 * fixe(k + 100, n),
+          Math.sin(ang + t * 4) * 0.5, couleurs[k % couleurs.length], null, Math.min(1, (1 - t) * 1.6));
+      }
+    }
+    g.restore();
+  }
+
+  // « Tigre » : la tête. En grand, sur quatre mesures : il ouvre la gueule et montre ses crocs, puis, d'un coup,
+  // ses yeux deviennent des cœurs (ou des étoiles, une fois sur deux), et il sourit.
+  const TIGRE = {
+    tete: P2('M80 16 C 106 16, 124 32, 124 52 C 124 72, 106 88, 80 92 C 54 88, 36 72, 36 52 C 36 32, 54 16, 80 16 Z'),
+    bas: P2('M80 92 C 60 90, 46 80, 44 66 C 56 72, 68 70, 80 64 C 92 70, 104 72, 116 66 C 114 80, 100 90, 80 92 Z'),
+    rayures: P2('M80 20 V31 M71 22 L74 31 M89 22 L86 31 M38 46 L50 49 M37 56 L49 57 M122 46 L110 49 M123 56 L111 57 M54 36 L61 40 M106 36 L99 40'),
+    yeux: [P2('M56 48 Q64 40 72 48 Q64 53 56 48 Z'), P2('M88 48 Q96 40 104 48 Q96 53 88 48 Z')],
+    nez: P2('M72 62 L88 62 L80 70 Z'),
+    bouche: P2('M80 70 V75 M80 75 Q74 80 69 76 M80 75 Q86 80 91 76'),
+    sourire: P2('M68 74 Q80 86 92 74'),
+  };
+  function embTigre(cx, cy, R, P, pasF, grand) {
+    const b = (pasF / 4) % 1, c = grand ? (pasF / 64) % 1 : 0, n = Math.floor(pasF / 64);
+    const rugit = c >= 0.25 && c < 0.5, fond = c >= 0.5, coeur = n % 2 === 0;
+    const o = rugit ? Math.min(1, (c - 0.25) * 64) * Math.min(1, (0.5 - c) / 0.03) : 0;   // la gueule s'ouvre d'un coup, se referme à la fin de la mesure
+    if (grand && o > 0 && uneFois('tigre-rugit', n) && S.glitch) S.rafale = S.pos + 0.75;
+    if (grand && fond && uneFois('tigre-fond', n) && S.glitch) S.rafale = S.pos + 1;
+    const tremble = o > 0 ? R * 0.025 : 0;
+    repere(cx + hasard(-1, 1) * tremble, cy + hasard(-1, 1) * tremble, R * (1 + 0.05 * o));
+    if (fond) {                // des cœurs (ou des étoiles) qui s'envolent derrière lui
+      for (let k = 0; k < 7; k++) {
+        const ph = ((pasF / 8) + k / 7) % 1;
+        forme(coeur ? 'coeur' : 'etoile', 22 + 116 * fixe(k, n), 62 - 66 * ph, 3 + 2.5 * fixe(k + 20, n), 0, coeur ? ROSE : JAUNE, null, Math.min(1, (1 - ph) * 2) * 0.9);
+      }
+    }
+    g.fillStyle = ORANGE; for (const x of [54, 106]) { g.beginPath(); g.arc(x, 21, 10, 0, 7); g.fill(); }
+    g.fillStyle = '#000'; for (const x of [54, 106]) { g.beginPath(); g.arc(x, 21, 5, 0, 7); g.fill(); }
+    g.fillStyle = ORANGE; g.fill(TIGRE.tete);
+    g.fillStyle = P.trait; g.fill(TIGRE.bas);
+    g.strokeStyle = '#000'; g.lineWidth = 3; g.stroke(TIGRE.rayures);
+    if (fond) {
+      for (const x of [64, 96]) forme(coeur ? 'coeur' : 'etoile', x, 47, 8 + 2.5 * pic(b), 0, coeur ? ROUGE : JAUNE, null, 1);
+    } else {
+      g.fillStyle = JAUNE; for (const p of TIGRE.yeux) g.fill(p);
+      g.fillStyle = '#000';
+      const ry = o > 0 ? 1.3 : 4 - 2.6 * pic(b);     // les pupilles se plissent sur les temps, et quand il rugit
+      for (const x of [64, 96]) { g.beginPath(); g.ellipse(x, 47.5, 1.6, ry, 0, 0, 7); g.fill(); }
+    }
+    if (o > 0) {               // la gueule grande ouverte, la langue, et les crocs
+      g.fillStyle = '#3a0b0b'; g.beginPath(); g.ellipse(80, 79, 13, 2 + 10 * o, 0, 0, 7); g.fill();
+      g.fillStyle = ROSE; g.beginPath(); g.ellipse(80, 79 + 7 * o, 7, 3 * o, 0, 0, 7); g.fill();
+      g.fillStyle = '#fff';
+      for (const x of [71, 89]) { g.beginPath(); g.moveTo(x - 2.5, 70); g.lineTo(x + 2.5, 70); g.lineTo(x, 70 + 9 * o); g.closePath(); g.fill(); }
+      const yb = 79 + 10 * o;
+      for (const x of [74, 86]) { g.beginPath(); g.moveTo(x - 2, yb); g.lineTo(x + 2, yb); g.lineTo(x, yb - 5 * o); g.closePath(); g.fill(); }
+    } else {
+      g.strokeStyle = '#000'; g.lineWidth = 1.8; g.stroke(fond ? TIGRE.sourire : TIGRE.bouche);
+      g.fillStyle = '#000'; for (const [x, y] of [[70, 71], [66, 73], [90, 71], [94, 73]]) { g.beginPath(); g.arc(x, y, 1, 0, 7); g.fill(); }
+    }
+    g.fillStyle = ROUGE; g.fill(TIGRE.nez);
+    g.restore();
+  }
+
+  // « Stop ! » : la touche STOP d'une boîte à rythmes ; sa diode bat les temps, et on l'enfonce sur le premier temps de chaque mesure.
+  function embStop(cx, cy, R, P, pasF) {
+    repere(cx, cy, R);
+    const b = (pasF / 4) % 1, enfonce = 2.5 * pic((pasF % 16) / 4);
+    g.strokeStyle = rgba(P.trait, 0.3); g.lineWidth = 1.5; rond(14, 34, 34, 36, 4); g.stroke();
+    g.fillStyle = rgba(P.trait, 0.3); g.beginPath(); g.moveTo(27, 45); g.lineTo(27, 59); g.lineTo(38, 52); g.closePath(); g.fill();
+    rond(112, 34, 34, 36, 4); g.stroke();
+    g.fillStyle = rgba(ROUGE, 0.35); g.beginPath(); g.arc(129, 52, 6, 0, 7); g.fill();
+    g.save(); g.shadowColor = ROUGE; g.shadowBlur = 10 * zoomActuel() * (1 - b); g.fillStyle = rgba(ROUGE, 1 - 0.85 * b);
+    g.beginPath(); g.arc(80, 20, 3.5, 0, 7); g.fill(); g.restore();
+    g.fillStyle = P.trait; rond(58, 30 + enfonce, 44, 44, 5); g.fill();
+    g.fillStyle = '#000'; g.fillRect(73, 45 + enfonce, 14, 14);
+    g.font = POLICE(10); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = P.trait;
+    g.fillText('STOP', 80, 90);
+    g.textAlign = 'start';
+    g.restore();
+  }
+
+  // « Vibrations » : un haut-parleur qui envoie une onde à chaque temps ; la membrane pompe sur la grosse caisse.
+  function embVibrations(cx, cy, R, P, pasF, grand) {
+    repere(cx, cy, R);
+    const portee = grand ? 34 : 20;
+    g.lineWidth = 2;
+    for (let k = 0; k < 2; k++) {
+      const age = ((pasF / 4 + k) % 2) / 2;
+      g.strokeStyle = rgba(JAUNE, 0.9 * (1 - age)); g.beginPath(); g.arc(80, 50, 26 + portee * age, 0, 7); g.stroke();
+    }
+    g.fillStyle = '#1c1b19'; g.strokeStyle = P.trait; g.lineWidth = 2.5;
+    g.beginPath(); g.arc(80, 50, 24, 0, 7); g.fill(); g.stroke();
+    g.lineWidth = 1.5; g.beginPath(); g.arc(80, 50, 15 + 1.5 * S.kick, 0, 7); g.stroke();
+    g.fillStyle = P.trait; g.beginPath(); g.arc(80, 50, 7 + 2.5 * S.kick, 0, 7); g.fill();
+    g.restore();
+  }
+
+  // « Rêves » : des moutons sautent la barrière, un par temps, et un compteur à volets les compte.
+  function mouton(x, y, P) {
+    g.fillStyle = P.trait;
+    for (const [dx, dy, r] of [[-5, 0, 6], [2, -2, 6.5], [7, 2, 5], [0, 4, 5]]) { g.beginPath(); g.arc(x + dx, y + dy, r, 0, 7); g.fill(); }
+    g.strokeStyle = P.trait; g.lineWidth = 1.8;
+    g.beginPath(); g.moveTo(x - 4, y + 8); g.lineTo(x - 4, y + 13); g.moveTo(x + 4, y + 8); g.lineTo(x + 4, y + 13); g.stroke();
+    g.fillStyle = '#000'; g.lineWidth = 1; g.beginPath(); g.ellipse(x + 12, y - 3, 4, 3.2, 0, 0, 7); g.fill(); g.stroke();
+  }
+  function embReves(cx, cy, R, P, pasF) {
+    repere(cx, cy, R);
+    g.fillStyle = P.trait;
+    for (const [x, y, r] of [[48, 18, 1], [124, 14, 1], [142, 34, 1.2], [96, 10, 0.9]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.strokeStyle = rgba(P.trait, 0.35); g.lineWidth = 1.5; g.beginPath(); g.moveTo(8, 86); g.lineTo(152, 86); g.stroke();
+    g.strokeStyle = P.trait; g.lineWidth = 2.5; g.beginPath();
+    g.moveTo(72, 64); g.lineTo(72, 86); g.moveTo(88, 64); g.lineTo(88, 86); g.moveTo(68, 70); g.lineTo(92, 70); g.moveTo(68, 78); g.lineTo(92, 78);
+    g.stroke();
+    const temps = Math.max(0, pasF / 4), k0 = Math.floor(temps);
+    for (const k of [k0 - 1, k0]) {          // chaque mouton saute pendant deux temps : il passe la barrière sur le temps suivant
+      if (k < 0) continue;
+      const t = (temps - k) / 2, u = 1 - t;
+      mouton(u * u * 20 + 2 * t * u * 80 + t * t * 140, u * u * 72 + 2 * t * u * 14 + t * t * 72, P);
+    }
+    g.restore();
+    // le compteur, en vrais pixels pour que les volets gardent leur finesse
+    const k = R / 50, cw = 12.5 * k, ch = 17 * k, x0 = cx + (8 - 80) * k, y0 = cy + (8 - 50) * k;
+    const txt = String(k0 % 1000).padStart(3, '0'), avant = String(Math.max(0, k0 - 1) % 1000).padStart(3, '0');
+    const u = Math.min(1, (temps % 1) * 4);
+    g.font = POLICE(ch * 0.6); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    const decal = g.measureText('H').actualBoundingBoxAscent / 2;
+    for (let i = 0; i < 3; i++) volet(x0 + i * (cw + 1.5 * k), y0, cw, ch, avant[i], txt[i], avant[i] === txt[i] ? 1 : u, P, decal);
+    g.textAlign = 'start';
+  }
+
+  // « Diable » : la bande de chats, avec des cornes et une queue en flèche, qui sautillent chacun leur tour.
+  const DIABLE = {
+    queue: P2('M88 84 C 98 82, 98 70, 94 64'), fleche: P2('M94 58 L90 65 L98 65 Z'),
+    corps: P2('M71 88 C 69 74, 73 64, 80 62 C 87 64, 91 74, 89 88 Z'),
+    oreilles: [P2('M72 50 L72 40 L78 46 Z'), P2('M82 46 L88 40 L88 50 Z')],
+    cornes: P2('M76 46 L75 38 L79 45 Z M81 45 L85 38 L84 46 Z'),
+  };
+  function embDiable(cx, cy, R, P, pasF) {
+    repere(cx, cy, R);
+    g.strokeStyle = rgba(P.trait, 0.3); g.lineWidth = 1.5; g.beginPath(); g.moveTo(20, 89); g.lineTo(140, 89); g.stroke();
+    for (let k = 0; k < 3; k++) {
+      const ph = ((pasF / 4) + k / 3) % 1, dy = ph < 0.4 ? -5 * Math.sin(ph / 0.4 * Math.PI) : 0;
+      g.save(); g.translate((k - 1) * 34, dy);
+      g.strokeStyle = ROUGE; g.lineWidth = 2; g.stroke(DIABLE.queue); g.fillStyle = ROUGE; g.fill(DIABLE.fleche);
+      g.fillStyle = '#000'; g.strokeStyle = P.trait; g.lineWidth = 1.8;
+      g.fill(DIABLE.corps); g.stroke(DIABLE.corps);
+      for (const p of DIABLE.oreilles) { g.fill(p); g.stroke(p); }
+      g.beginPath(); g.arc(80, 54, 9, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = ROUGE; g.fill(DIABLE.cornes);
+      yeuxQuiLuisent([[76.5, 54], [83.5, 54]], 1.6);
+      g.restore();
+    }
+    g.restore();
+  }
+
+  // Le titre du morceau, sans accents ni ponctuation → son emblème, et le déguisement du chat.
+  const EMBLEMES = { encore: embEncore, amour: embAmour, tigre: embTigre, stop: embStop, vibrations: embVibrations, reves: embReves, diable: embDiable };
+  const DEGUISEMENTS = { amour: 'coeur', tigre: 'rayures', vibrations: 'casque', reves: 'bonnet', diable: 'cornes' };
+  const embleme = () => EMBLEMES[morceauCle()] || null;
+  const deguisement = () => (SCENES.includes(ecranVisible()) && DEGUISEMENTS[morceauCle()]) || null;   // dans les scènes, pas sur la façade
+  // Le chat déguisé : 'corps' avant les yeux (rayures, cornes, queue en flèche), 'tete' après (bonnet, casque, cœur).
+  function deguiser(dg, etape, s, formes, membres, tete, queue, P) {
+    if (!tete) return;
+    const [hx, hy, hr] = tete, k = hr / 0.155, X = v => (hx + v * k) * s, Y = v => (hy + v * k) * s;
+    if (etape === 'corps') {
+      if (dg === 'rayures') {
+        const tout = new Path2D(); for (const p of formes) tout.addPath(p);
+        g.save(); g.clip(tout); g.strokeStyle = ORANGE; g.lineWidth = 0.05 * s; g.beginPath();
+        for (let i = -6; i <= 7; i++) { const x = i * 0.11 * s; g.moveTo(x - 0.06 * s, -1.15 * s); g.lineTo(x + 0.06 * s, 0.1 * s); }
+        g.stroke(); g.restore();
+        if (membres.length) {
+          const [p, w] = membres[membres.length - 1];      // la queue, rayée elle aussi
+          g.save(); g.setLineDash([0.06 * s, 0.07 * s]); g.strokeStyle = ORANGE; g.lineWidth = w; g.stroke(p); g.restore();
+        }
+      } else if (dg === 'cornes') {
+        g.fillStyle = ROUGE;
+        for (const [a, b, c, d, e, f] of [[-0.055, -0.12, 0, -0.145, -0.06, -0.33], [0.04, -0.145, 0.095, -0.12, 0.1, -0.33]]) {
+          g.beginPath(); g.moveTo(X(a), Y(b)); g.lineTo(X(c), Y(d)); g.lineTo(X(e), Y(f)); g.closePath(); g.fill();
+        }
+        if (queue) {                                       // la pointe en flèche, au bout de la queue
+          const ex = queue[6] * s, ey = queue[7] * s, dx = queue[6] - queue[4], dy = queue[7] - queue[5], l = Math.hypot(dx, dy) || 1;
+          const ux = dx / l * s, uy = dy / l * s;
+          g.beginPath(); g.moveTo(ex + ux * 0.08, ey + uy * 0.08);
+          g.lineTo(ex - uy * 0.05 - ux * 0.01, ey + ux * 0.05 - uy * 0.01); g.lineTo(ex + uy * 0.05 - ux * 0.01, ey - ux * 0.05 - uy * 0.01);
+          g.closePath(); g.fill();
+        }
+      }
+    } else if (dg === 'bonnet') {
+      g.fillStyle = P.trait; g.beginPath(); g.moveTo(X(0.15), Y(-0.09));
+      g.quadraticCurveTo(X(0.02), Y(-0.42), X(-0.3), Y(-0.16)); g.quadraticCurveTo(X(-0.1), Y(-0.2), X(-0.16), Y(-0.05));
+      g.closePath(); g.fill();
+      g.strokeStyle = JAUNE; g.lineWidth = 0.04 * s * k; g.beginPath(); g.moveTo(X(-0.16), Y(-0.05)); g.lineTo(X(0.15), Y(-0.09)); g.stroke();
+      g.fillStyle = JAUNE; g.beginPath(); g.arc(X(-0.3), Y(-0.16), 0.05 * s * k, 0, 7); g.fill();
+    } else if (dg === 'casque') {
+      const e = 1 + 0.2 * S.kick;
+      g.strokeStyle = P.trait; g.lineWidth = 0.035 * s * k;
+      g.beginPath(); g.arc(hx * s, hy * s, hr * 1.18 * s, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+      g.fillStyle = JAUNE;
+      for (const sx of [-1, 1]) { g.beginPath(); g.ellipse((hx + sx * hr * 1.08) * s, (hy + 0.01) * s, 0.05 * s * k * e, 0.085 * s * k * e, 0, 0, 7); g.fill(); }
+    } else if (dg === 'coeur') {
+      forme('coeur', hx * s, (hy - hr - 0.2 + 0.03 * Math.sin(performance.now() / 300)) * s, 0.11 * s * (1 + 0.25 * S.kick), 0, ROUGE, null, 1);
     }
   }
 
@@ -898,17 +1175,20 @@
     g.restore();
   }
 
-  /* ---------- ce qui surgit puis disparaît : soleils, étoiles, planètes, cœurs ---------- */
+  /* ---------- ce qui surgit puis disparaît : soleils, étoiles, planètes, cœurs, et l'emblème du morceau ---------- */
   const FORMES = ['soleil', 'etoile', 'scintille', 'planete', 'coeur', 'onde', 'eclat'];
   function nouvelElement(P, impose) {
-    const couleurs = [...P.c, ...GLITCH], type = impose || parmi(FORMES);
+    const couleurs = [...P.c, ...GLITCH], v = ecranVisible();
+    // l'emblème du morceau, une fois sur trois, dans les scènes (pas dans celle du titre, où il est déjà en grand)
+    const type = impose || (embleme() && SCENES.includes(v) && v !== 'mot' && Math.random() < 0.3 ? 'embleme' : parmi(FORMES));
+    const droit = type === 'coeur' || type === 'planete' || type === 'embleme', emb = type === 'embleme';
     return {
-      type, x: hasard(0.06, 0.94), y: hasard(0.06, 0.64), r: hasard(0.05, 0.14),
+      type, x: emb ? hasard(0.15, 0.85) : hasard(0.06, 0.94), y: hasard(0.06, 0.64), r: emb ? hasard(0.09, 0.12) : hasard(0.05, 0.14),
       coul: parmi(couleurs), coul2: parmi(couleurs),
       ne: S.pos, vie: 4 * (1 + Math.floor(Math.random() * 3)),   // un, deux ou trois temps
-      rot: type === 'coeur' || type === 'planete' ? hasard(-0.3, 0.3) : hasard(0, 6.28),
-      vrot: type === 'coeur' || type === 'planete' ? 0 : hasard(-0.2, 0.2),
-      split: Math.random() < 0.35,
+      rot: droit ? hasard(-0.3, 0.3) * (emb ? 0.5 : 1) : hasard(0, 6.28),
+      vrot: droit ? 0 : hasard(-0.2, 0.2),
+      split: !emb && Math.random() < 0.35,
     };
   }
   const rebond = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
@@ -954,6 +1234,8 @@
         if (i) g.lineTo(xx, yy); else g.moveTo(xx, yy);
       }
       g.stroke();
+    } else if (type === 'embleme') {
+      const e = embleme(); if (e) e(0, 0, r, PALETTES[S.pal], S.pos, false);
     }
     g.restore();
   }
