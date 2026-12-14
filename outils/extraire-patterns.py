@@ -9,6 +9,9 @@ META = [
  ('SFUMATO','Rêves','06','rappel',''),
  ('DIABOLUS','Diable','07','rappel','mi locrien'),
 ]
+# Le tempo que la page reconnaît au START : celui du pattern sur lequel la TR-6S démarre.
+# Il ne diffère du tempo de l'Atelier que pour ces morceaux.
+DEPART = {'FAUVE': 164}
 NOTES = {'C':0,'D':2,'E':4,'F':5,'G':7,'A':9,'B':11}
 def step(tok):
     tok = tok.strip()
@@ -24,7 +27,7 @@ def step(tok):
 res = []
 for code, titre, num, partie, mode in META:
     d = json.load(open(os.path.join(src, code + '.json')))
-    t = {'num': num, 'titre': titre, 'partie': partie, 'bpm': d['tempo'], 'mode': mode, 'tb1': [], 'tb2': [], 'batterie': []}
+    t = {'num': num, 'titre': titre, 'partie': partie, 'bpm': DEPART.get(code, d['tempo']), 'mode': mode, 'tb1': [], 'tb2': [], 'batterie': []}
     for p in d['patterns']:
         if p['machine'] in ('TB1', 'TB2') and p.get('pas') and len(p['pas']) == 16:
             steps = [step(x) for x in p['pas']]
@@ -34,7 +37,7 @@ for code, titre, num, partie, mode in META:
             b = {k: v for k, v in p['batterie'].items() if len(v) == 16}
             if b: t['batterie'].append({'machine': p['machine'], 'voix': b})
     res.append(t)
-    print(titre, d['tempo'], 'tb1', len(t['tb1']), 'tb2', len(t['tb2']), 'bat', len(t['batterie']))
+    print(titre, t['bpm'], 'tb1', len(t['tb1']), 'tb2', len(t['tb2']), 'bat', len(t['batterie']))
 js = '/* Patterns réels de Dr. John, extraits de l\'Atelier. Pas : 0 = silence, "~" = liaison, {n: note MIDI, a: accent, s: slide}. */\nwindow.DRJOHN_MORCEAUX = ' + json.dumps(res, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open(out, 'w').write(js)
 print(len(js), 'octets')

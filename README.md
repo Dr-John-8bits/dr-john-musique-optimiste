@@ -79,7 +79,7 @@ Dans les scènes, le chat se déguise aussi : rayé pour « Tigre », des cornes
 **Le déroulé du concert**, sans rien toucher :
 
 - avant le premier morceau, la séquence de démarrage : sur la façade, un panneau à volets dit « BONSOIR » (« BONJOUR » avant 18 h, à l'heure de l'ordinateur), « HELLO », « SALUT » ; les diodes s'allument une à une ; le chat dort roulé en boule ;
-- au START de la TR-6S, le chat se réveille et file ; la page reconnaît le morceau à son tempo (chaque banque de la TR-6S porte le sien) et affiche son titre, ou prend le suivant dans l'ordre du set ; chaque morceau change de couleurs ; les scènes tournent toutes seules, toutes les 16 mesures ;
+- au START de la TR-6S, le chat se réveille et file ; la page reconnaît le morceau au tempo du pattern sur lequel la TR-6S démarre (un pattern jamais réglé est à 125, le tempo de « Vibrations ») et affiche son titre, ou prend le suivant dans l'ordre du set ; chaque morceau change de couleurs ; les scènes tournent toutes seules, toutes les 16 mesures ;
 - au STOP, la façade revient, le chat s'y rendort ;
 - au STOP de « Stop ! », la fin du concert, l'écran de fin : le panneau à volets dit « MERCI », « AU REVOIR », « À BIENTÔT » ; les diodes s'éteignent une à une, sauf la diode de veille, qui respire ; le chat regarde la salle, puis se rendort ; une pluie de cœurs tombe et de grands cœurs s'envolent. Il revient au STOP de chaque rappel ;
 - pour « Diable », toute une bande de chats ;
@@ -107,4 +107,4 @@ Ensuite, la répétition, wifi coupé : ouvrir l'application depuis le menu, lan
 
 Comment ça marche : `sw.js` (un « service worker ») garde une copie de la projection et de ce qu'il lui faut ; à chaque ouverture, il demande d'abord la dernière version au site et, s'il n'a pas de réponse en deux secondes et demie, il sert la copie. Il ne s'occupe que de la projection, jamais du site. **Si la projection a un jour besoin d'un nouveau fichier, l'ajouter à la liste `FICHIERS` de `sw.js`.** Sur Ubuntu, Futura n'existe pas : la projection prend Jost, sa cousine libre, rangée dans `assets/`.
 
-Pour de nouveaux morceaux : `python3 outils/extraire-patterns.py "../Atelier" data/morceaux.js`.
+Pour de nouveaux morceaux : `python3 outils/extraire-patterns.py "../Atelier" data/morceaux.js`. Le script reprend le tempo de l'Atelier, sauf quand le pattern de départ de la TR-6S en a un autre, car c'est lui que la page reconnaît au START : « Tigre » démarre à 164 (liste `DEPART` du script).
