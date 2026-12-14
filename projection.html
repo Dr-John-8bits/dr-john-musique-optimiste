@@ -177,6 +177,7 @@
 
   /* ---------- les phrases qui surgissent de temps en temps ---------- */
   // À modifier librement : une phrase par ligne, entre apostrophes droites, suivie d'une virgule.
+  // Au « nous », jamais d'ordre : « DANSONS ! », pas « DANSEZ ! ».
   const PHRASES = [
     'EN 2027 ON FAIT LA FÊTE',
     'ON EN AURA BESOIN POUR 2027 ☀',
@@ -184,7 +185,7 @@
     'LE SOLEIL REVIENT',
     'ÇA VA BIEN SE PASSER',
     'MUSIQUE OPTIMISTE',
-    'DANSEZ !',
+    'DANSONS !',
     '303 ♡ 808',
     'MIAOU ✺',
     'LILLE ✺ 2027',
@@ -1413,10 +1414,13 @@
   // L'état du MIDI sur l'écran d'accueil : une diode et une phrase.
   function etatMidi(texte, niveau) { elMidi.dataset.niveau = niveau; elMidiTexte.textContent = texte; }
   let accesMidi = null;
-  const machineBranchee = () => !!(accesMidi && accesMidi.inputs.size);   // une machine ou une interface MIDI est branchée
+  // Linux ajoute toujours un port virtuel, « Midi Through » : la page l'écoute, mais ce n'est pas une machine.
+  const portVirtuel = e => /midi through/i.test(e.name || '');
+  const machines = () => accesMidi ? [...accesMidi.inputs.values()].filter(e => !portVirtuel(e)) : [];
+  const machineBranchee = () => machines().length > 0;   // une machine ou une interface MIDI est branchée
   function ecouterEntrees() {
-    const noms = [];
-    accesMidi.inputs.forEach(e => { e.onmidimessage = surMidi; noms.push(e.name); });
+    accesMidi.inputs.forEach(e => { e.onmidimessage = surMidi; });
+    const noms = machines().map(e => e.name);
     if (S.source !== 'midi') {
       if (noms.length) etatMidi(`En attente de l'horloge · ${noms.length > 1 ? 'entrées' : 'entrée'} : ${noms.join(', ')}`, 'attente');
       else etatMidi('Aucune entrée MIDI : branche la machine en USB, la page la verra toute seule.', 'attente');
