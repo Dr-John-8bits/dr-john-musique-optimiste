@@ -130,7 +130,7 @@
         <summary>Toutes les touches</summary>
         <table>
           <tr><td>← →</td><td>morceau précédent / suivant</td></tr>
-          <tr><td>1 2 3 4 5 6 7</td><td>scène : titre · pas · trame (la pochette) · soleil · ondes · mot · jeu (celui du morceau : le looping dans « Encore », le match dans « Amour », la course dans « Stop ! » et ailleurs ; dans son morceau, il revient de lui-même)</td></tr>
+          <tr><td>1 2 3 4 5 6 7</td><td>scène : titre · pas · trame (la pochette) · soleil · ondes · mot · jeu (celui du morceau : le looping dans « Encore », le match dans « Amour », la jungle dans « Tigre », la course dans « Stop ! » et ailleurs ; dans son morceau, il revient de lui-même)</td></tr>
           <tr><td>0</td><td>la façade (avant le premier morceau : l'accueil)</td></tr>
           <tr><td>9</td><td>l'écran de fin</td></tr>
           <tr><td>A</td><td>rotation automatique des scènes, toutes les 16 mesures</td></tr>
@@ -2148,6 +2148,580 @@
     }
   }
 
+  /* ---------- la jungle, dans « Tigre » : le chat tigré court, saute, glisse, et la Bête qui surgit finit en chaton ---------- */
+  // Vue de côté : le chat file vers la droite et la jungle défile. Les sauts partent et retombent sur les temps (un temps pour
+  // une bûche ou un rocher, deux pour un ravin) ; il glisse sous les lianes, grimpe sur les troncs couchés, et attrape un cœur
+  // à chaque obstacle. Tout va au tempo, et quand la TR-6S accélère (de 164 à 178, sur ses patterns 1 à 8), le décor file
+  // plus vite encore et la jauge du tableau de bord monte. Toutes les huit mesures, la Bête surgit derrière lui, une ombre
+  // géante aux yeux jaunes ; il se retourne et rugit avec la gueule de l'emblème, et la Bête rapetisse en chaton rayé, qui le
+  // suit. À la fin, on s'assoit tous et on rugit ensemble.
+  const JUNGLE = {
+    mesures: 32,
+    rencontres: [32, 64, 96],   // les temps où il se retourne et rugit ; la Bête surgit deux mesures avant
+    fin: 116,                   // on s'arrête et on s'assoit ; on rugit ensemble au temps suivant
+    sections: [[1, 6], [9, 14], [17, 22], [25, 27]],   // les mesures où il y a des obstacles
+    pas: 0.36,                  // la jungle avance de 0,36 hauteur d'écran par temps
+    taille: 0.16,               // le chat, en hauteur d'écran ; ses chatons font un peu plus de la moitié
+    betes: [0.5, 0.58, 0.66],   // les trois Bêtes, de plus en plus grandes
+  };
+  // Une mesure d'obstacles, en temps depuis son début ; chaque mesure en tire une au hasard, jamais deux fois la même de suite.
+  const MOTIFS_JUNGLE = [
+    [['haie', 0], ['haie', 2]],                 // deux sauts, sur le 1 et sur le 3
+    [['liane', 1], ['haie', 2]],                // une glissade sous une liane, puis un saut
+    [['ravin', 1]],                             // un grand saut, du 2 au 4
+    [['tronc', 0]],                             // un tronc couché : il y monte, y court, en redescend
+    [['haie', 0], ['haie', 1], ['haie', 2]],    // trois sauts d'affilée
+    [['liane', 1], ['liane', 3]],               // deux lianes
+  ];
+  const entre01 = v => Math.max(0, Math.min(1, v));
+  // Le chemin parcouru, en temps : il freine pendant un temps, reste arrêté, puis repart en un temps.
+  function perteArret(b, a, reprise) {
+    if (b <= a) return 0;
+    if (b <= a + 1) return (b - a) * (b - a) / 2;
+    if (b <= reprise) return 0.5 + (b - a - 1);
+    const v = Math.min(1, b - reprise);
+    return 0.5 + (reprise - a - 1) + v - v * v / 2;
+  }
+  function distJungle(b) {
+    let d = b - perteArret(b, JUNGLE.fin - 1, Infinity);
+    for (const E of JUNGLE.rencontres) d -= perteArret(b, E - 1, E + 2);
+    return d;
+  }
+  // Les obstacles d'un passage, tirés une fois pour toutes : les sauts (de la hauteur y0 à y1, en tailles de chat, avec une
+  // bosse h), les troncs où l'on court, les glissades, ce qu'on dessine, et les cœurs, là où passera la tête du chat.
+  let niveauJungle = null;
+  function niveauDeJungle(graine) {
+    if (niveauJungle && niveauJungle.graine === graine) return niveauJungle;
+    const N = { graine, sauts: [], plats: [], glisses: [], obstacles: [], coeurs: [] }, D = distJungle;
+    const avance = 0.43 * JUNGLE.taille / JUNGLE.pas;
+    let avant = -1;
+    for (const [m0, m1] of JUNGLE.sections) for (let m = m0; m <= m1; m++) {
+      let k = m === m0 ? 0 : Math.floor(fixe(m, graine) * MOTIFS_JUNGLE.length);
+      if (k === avant) k = (k + 1) % MOTIFS_JUNGLE.length;
+      avant = k;
+      for (const [type, dt] of MOTIFS_JUNGLE[k]) {
+        const t = 4 * m + dt, v = fixe(t, graine + 7);
+        if (type === 'haie') {
+          N.sauts.push({ d0: D(t), d1: D(t + 1), y0: 0, y1: 0, h: 0.55 });
+          N.obstacles.push({ type: v < 0.5 ? 'buche' : 'rocher', d: D(t + 0.5), v });
+          N.coeurs.push({ d: D(t + 0.5) + avance, y: 1.13 });
+        } else if (type === 'ravin') {
+          N.sauts.push({ d0: D(t), d1: D(t + 2), y0: 0, y1: 0, h: 1 });
+          N.obstacles.push({ type, d0: D(t + 0.3), d1: D(t + 1.7), v });
+          N.coeurs.push({ d: D(t + 1) + avance, y: 1.58 });
+        } else if (type === 'liane') {
+          N.glisses.push({ d0: D(t - 0.45), d1: D(t + 0.45) });
+          N.obstacles.push({ type, d: D(t), v });
+          N.coeurs.push({ d: D(t) + avance, y: 0.24 });
+        } else {
+          const h = 0.42;
+          N.sauts.push({ d0: D(t), d1: D(t + 1), y0: 0, y1: h, h: 0.45 }, { d0: D(t + 2), d1: D(t + 3), y0: h, y1: 0, h: 0.3 });
+          N.plats.push({ d0: D(t + 1), d1: D(t + 2), y: h });
+          N.obstacles.push({ type, d0: D(t + 0.6), d1: D(t + 2.4), h, v });
+          N.coeurs.push({ d: D(t + 1.5) + avance, y: h + 0.58 });
+        }
+      }
+    }
+    niveauJungle = N;
+    return N;
+  }
+  // À la distance d : la hauteur (en tailles de chat), en l'air ou non (et la pente du saut), et la glissade (0 → 1).
+  function allureJungle(N, d) {
+    for (const o of N.sauts) if (d >= o.d0 && d < o.d1) {
+      const v = (d - o.d0) / (o.d1 - o.d0);
+      return { y: o.y0 + (o.y1 - o.y0) * v + 4 * o.h * v * (1 - v), saut: true, pente: 1 - 2 * v, glisse: 0 };
+    }
+    for (const o of N.plats) if (d >= o.d0 && d < o.d1) return { y: o.y, saut: false, pente: 0, glisse: 0 };
+    for (const o of N.glisses) if (d > o.d0 - 0.15 && d < o.d1 + 0.15) return { y: 0, saut: false, pente: 0, glisse: lisse(entre01(Math.min(d - o.d0 + 0.15, o.d1 + 0.15 - d) / 0.15)) };
+    return { y: 0, saut: false, pente: 0, glisse: 0 };
+  }
+  // Le chat (ou un chaton) en mouvement : (x, sol) ; s sa taille ; al son allure ; foulee en temps ; penche : la vitesse ;
+  // hs : l'unité des hauteurs, celle du chat, pour que les chatons montent aussi haut que lui (sur un tronc, par-dessus un rocher).
+  function chatJungle(x, sol, s, al, dir, foulee, P, penche, hs = s) {
+    if (al.glisse > 0) {               // la glissade : ventre à terre, les pattes tendues
+      const e = al.glisse;
+      g.save(); g.translate(x, sol); g.scale(1 + 0.12 * e, 1 - 0.45 * e);
+      chat(0, 0.175 * s * e, s, 'saut', dir, foulee, P, 0);
+      g.restore();
+    } else if (al.saut) chat(x, sol - al.y * hs, s, 'saut', dir, foulee, P, al.pente);
+    else {
+      g.save(); g.translate(x, sol - al.y * hs); g.rotate(penche * dir);
+      chat(0, 0, s, 'course', dir, foulee, P);
+      g.restore();
+    }
+  }
+  // La Bête : une ombre géante, tournée vers la droite, aux yeux jaunes. (x, y) : le sol sous son poitrail ; h : sa hauteur ;
+  // a : elle sort de l'ombre ; yeux : ils s'allument avant tout le reste ; gueule : elle l'ouvre ; peur : ses yeux s'arrondissent.
+  function bete(x, y, h, P, a, yeux, gueule, peur) {
+    const contour = P.c[0] === P.trait ? P.trait : P.c[0], formes = [];
+    const ell = (cx, cy, rx, ry) => { const p = new Path2D(); p.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); formes.push(p); };
+    const poly = q => { const p = new Path2D(); p.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 2) p.lineTo(q[i], q[i + 1]); p.closePath(); formes.push(p); };
+    g.save(); g.translate(x, y); g.scale(h, h); g.lineJoin = 'round'; g.lineCap = 'round';
+    ell(-0.3, -0.24, 0.52, 0.32);                                  // le dos
+    ell(0.12, -0.58, 0.33, 0.3);                                   // la tête
+    poly([-0.13, -0.74, -0.07, -1.03, 0.08, -0.85]);               // les oreilles
+    poly([0.17, -0.87, 0.33, -1.01, 0.39, -0.71]);
+    const poil = [];                                               // le poil hérissé, sur le dos
+    for (let i = 0; i <= 12; i++) { const th = Math.PI * (1.02 + 0.42 * i / 12), r = i % 2 ? 1.2 : 0.96; poil.push(-0.3 + Math.cos(th) * 0.52 * r, -0.24 + Math.sin(th) * 0.32 * r); }
+    poly([...poil, -0.3, -0.24]);
+    ell(0.33, -0.045, 0.16, 0.065);                                // la patte, posée devant
+    if (a > 0) { g.strokeStyle = rgba(contour, 0.85 * a); g.lineWidth = 0.016; for (const p of formes) g.stroke(p); }
+    g.fillStyle = '#000';
+    for (const p of formes) g.fill(p);
+    if (a > 0) {
+      g.fillStyle = rgba('#ffffff', 0.9 * a);                      // les griffes
+      for (let k = 0; k < 3; k++) { const cx = 0.45 + k * 0.012, cy = -0.085 + k * 0.03; g.beginPath(); g.moveTo(cx, cy - 0.012); g.lineTo(cx + 0.045, cy); g.lineTo(cx, cy + 0.012); g.closePath(); g.fill(); }
+      // la gueule : un sourire en dents de scie, qui s'ouvre
+      const ym = -0.44, o = 0.015 + 0.1 * gueule;
+      g.fillStyle = '#3a0b0b'; g.beginPath(); g.ellipse(0.16, ym + o * 0.4, 0.17, o, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = rgba('#ffffff', 0.95 * a);
+      for (let k = 0; k < 5; k++) {
+        const cx = 0.03 + k * 0.065, L = (k === 0 || k === 4 ? 0.05 : 0.03) * (0.6 + 0.6 * gueule), yh = ym + o * 0.4 - o;
+        g.beginPath(); g.moveTo(cx - 0.018, yh); g.lineTo(cx + 0.018, yh); g.lineTo(cx, yh + L); g.closePath(); g.fill();
+      }
+      if (gueule > 0.2) for (let k = 0; k < 4; k++) {
+        const cx = 0.065 + k * 0.065, yb = ym + o * 1.4;
+        g.beginPath(); g.moveTo(cx - 0.015, yb); g.lineTo(cx + 0.015, yb); g.lineTo(cx, yb - 0.035 * gueule); g.closePath(); g.fill();
+      }
+    }
+    // les yeux : jaunes, plissés et méchants ; ronds, quand elle a peur
+    if (yeux > 0) {
+      g.save(); g.shadowColor = JAUNE; g.shadowBlur = h * 0.05; g.fillStyle = rgba(JAUNE, yeux);
+      for (const [ex, sens] of [[0.02, 1], [0.23, -1]]) {
+        g.beginPath();
+        if (peur > 0) g.ellipse(ex, -0.63, 0.06, 0.03 + 0.03 * peur, 0, 0, Math.PI * 2);
+        else g.ellipse(ex, -0.63, 0.065, 0.03, 0.28 * sens, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.restore();
+      g.fillStyle = '#000';
+      for (const ex of [0.02, 0.23]) {
+        g.beginPath();
+        if (peur > 0) g.arc(ex + 0.01, -0.63, 0.014, 0, Math.PI * 2);
+        else g.ellipse(ex + 0.008, -0.63, 0.011, 0.027, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.restore();
+  }
+  // Une bulle de bande dessinée : piquante pour un rugissement, ronde pour un miaulement. k : elle surgit.
+  function bulle(texte, x, y, taille, P, piquante, k) {
+    if (k <= 0.01) return;
+    g.save(); g.translate(x, y); g.scale(k, k); g.rotate(piquante ? -0.08 : 0.05);
+    g.font = POLICE(taille);
+    const lt = g.measureText(texte).width, rx = lt / 2 + taille * (piquante ? 0.95 : 0.5), ry = taille * (piquante ? 1.2 : 0.78);
+    if (piquante) {
+      g.beginPath();
+      for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = i % 2 ? 0.8 : 1.08; g.lineTo(Math.cos(a) * rx * r, Math.sin(a) * ry * r); }
+      g.closePath();
+    } else rond(-rx, -ry, rx * 2, ry * 2, ry * 0.8);
+    g.fillStyle = piquante ? JAUNE : P.trait; g.fill();
+    g.strokeStyle = '#000'; g.lineWidth = Math.max(1.5, taille * 0.07); g.stroke();
+    if (!piquante) { g.beginPath(); g.moveTo(-rx * 0.4, ry * 0.9); g.lineTo(-rx * 0.62, ry * 1.65); g.lineTo(-rx * 0.1, ry * 0.95); g.closePath(); g.fill(); }
+    g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(texte, 0, taille * 0.05);
+    g.restore(); g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+  }
+  // Le décor, en silhouettes noires au trait de couleur : des palmiers, des bananiers, des fougères.
+  function palmier(x, y, h, coul, lw, t, k) {
+    const tx = x + h * 0.2 * (fixe(k, 4) - 0.5), ty = y - h;
+    const tronc = new Path2D(); tronc.moveTo(x, y); tronc.quadraticCurveTo(x + h * 0.16 * (fixe(k, 3) - 0.5), y - h * 0.5, tx, ty);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = coul; g.lineWidth = h * 0.05 + 2 * lw; g.stroke(tronc);
+    g.strokeStyle = '#000'; g.lineWidth = h * 0.05; g.stroke(tronc);
+    const palmes = new Path2D();
+    for (let i = 0; i < 7; i++) {
+      const ang = -Math.PI / 2 + (i - 3) * 0.5 + 0.06 * Math.sin(t * 1.1 + i + k), L = h * (0.4 + 0.12 * fixe(k, 10 + i));
+      const ex = tx + Math.cos(ang) * L, ey = ty + Math.sin(ang) * L * 0.55 + L * 0.3;
+      const mx = tx + Math.cos(ang) * L * 0.55, my = ty + Math.sin(ang) * L * 0.55 - L * 0.06;
+      const nx = -Math.sin(ang) * h * 0.04, ny = Math.cos(ang) * h * 0.04;
+      palmes.moveTo(tx, ty); palmes.quadraticCurveTo(mx + nx, my + ny, ex, ey); palmes.quadraticCurveTo(mx - nx, my - ny, tx, ty);
+    }
+    g.strokeStyle = coul; g.lineWidth = 2 * lw; g.stroke(palmes);
+    g.fillStyle = '#000'; g.fill(palmes);
+  }
+  function bananier(x, y, h, coul, lw, t, k) {
+    const feuilles = new Path2D(), tiges = new Path2D();
+    for (let i = 0; i < 5; i++) {
+      const ang = -Math.PI / 2 + (i - 2) * 0.48 + 0.05 * Math.sin(t * 1.3 + i + k), L = h * (0.8 + 0.25 * fixe(k, 30 + i));
+      const bx = x + Math.cos(ang) * L * 0.38, by = y + Math.sin(ang) * L * 0.38;
+      const ex = x + Math.cos(ang) * L, ey = y + Math.sin(ang) * L + L * 0.22 * Math.abs(Math.cos(ang));
+      const mx = (bx + ex) / 2, my = (by + ey) / 2, nx = -Math.sin(ang) * h * 0.16, ny = Math.cos(ang) * h * 0.16;
+      feuilles.moveTo(bx, by); feuilles.quadraticCurveTo(mx + nx, my + ny, ex, ey); feuilles.quadraticCurveTo(mx - nx, my - ny, bx, by);
+      tiges.moveTo(x, y); tiges.lineTo(bx, by); tiges.quadraticCurveTo(mx, my, ex, ey);
+    }
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = coul; g.lineWidth = 2 * lw; g.stroke(feuilles);
+    g.fillStyle = '#000'; g.fill(feuilles);
+    g.lineWidth = lw; g.stroke(tiges);
+  }
+  function fougere(x, y, h, coul, lw, k) {
+    const p = new Path2D();
+    for (let i = 0; i < 6; i++) {
+      const ang = -Math.PI / 2 + (i - 2.5) * 0.36, L = h * (0.7 + 0.3 * fixe(k, 40 + i));
+      const ex = x + Math.cos(ang) * L, ey = y + Math.sin(ang) * L, mx = x + Math.cos(ang) * L * 0.5, my = y + Math.sin(ang) * L * 0.5;
+      const nx = -Math.sin(ang) * h * 0.07, ny = Math.cos(ang) * h * 0.07;
+      p.moveTo(x, y); p.quadraticCurveTo(mx + nx, my + ny, ex, ey); p.quadraticCurveTo(mx - nx, my - ny, x, y);
+    }
+    g.lineJoin = 'round'; g.strokeStyle = coul; g.lineWidth = 2 * lw; g.stroke(p);
+    g.fillStyle = '#000'; g.fill(p);
+  }
+  // Les obstacles : une bûche, un rocher, un tronc couché, posés sur le sol en (x, y) ; une liane, qui pend jusqu'en yBas.
+  function cernes(x, y, r, lw) {        // le bout scié d'un tronc, avec ses cernes
+    g.fillStyle = '#000'; g.lineWidth = lw; g.beginPath(); g.ellipse(x, y, r * 0.55, r, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.strokeStyle = rgba(ORANGE, 0.85);
+    for (const f of [0.62, 0.28]) { g.beginPath(); g.ellipse(x, y, r * 0.55 * f, r * f, 0, 0, Math.PI * 2); g.stroke(); }
+  }
+  function buche(x, y, w, h, P, lw) {
+    const r = h / 2;
+    g.lineJoin = 'round'; g.fillStyle = '#000'; g.strokeStyle = P.trait; g.lineWidth = lw;
+    rond(x - w / 2, y - h, w, h, r); g.fill(); g.stroke();
+    g.strokeStyle = rgba(P.trait, 0.35); g.beginPath();
+    g.moveTo(x - w * 0.3, y - h * 0.64); g.lineTo(x + w * 0.12, y - h * 0.64); g.moveTo(x - w * 0.12, y - h * 0.3); g.lineTo(x + w * 0.25, y - h * 0.3);
+    g.stroke();
+    g.strokeStyle = P.trait; cernes(x + w / 2 - r * 0.5, y - r, r, lw);
+    g.strokeStyle = P.trait; g.beginPath(); g.moveTo(x - w * 0.15, y - h); g.lineTo(x - w * 0.22, y - h * 1.45); g.stroke();   // une branche,
+    g.fillStyle = rgba(P.c[1] === P.trait ? P.trait : P.c[1], 0.9);                                                           // et sa feuille
+    g.beginPath(); g.ellipse(x - w * 0.12, y - h * 1.5, h * 0.3, h * 0.13, -0.5, 0, Math.PI * 2); g.fill();
+  }
+  function rocher(x, y, w, h, P, lw) {
+    g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - w / 2, y);
+    g.quadraticCurveTo(x - w * 0.54, y - h * 0.75, x - w * 0.18, y - h * 0.95);
+    g.quadraticCurveTo(x + w * 0.05, y - h * 1.08, x + w * 0.25, y - h * 0.86);
+    g.quadraticCurveTo(x + w * 0.54, y - h * 0.6, x + w / 2, y);
+    g.closePath();
+    g.fillStyle = '#000'; g.fill(); g.strokeStyle = P.trait; g.lineWidth = lw; g.stroke();
+    g.strokeStyle = rgba(P.trait, 0.4); g.beginPath();                                   // une fissure
+    g.moveTo(x - w * 0.04, y - h * 0.82); g.lineTo(x + w * 0.06, y - h * 0.52); g.lineTo(x - w * 0.01, y - h * 0.28); g.stroke();
+    g.strokeStyle = P.c[0] === P.trait ? P.trait : P.c[0]; g.lineWidth = lw * 1.3; g.beginPath();   // de la mousse, sur le dessus
+    for (let i = 0; i < 5; i++) { const mx = x - w * 0.24 + i * w * 0.11, my = y - h * (0.97 - Math.abs(i - 2) * 0.06); g.moveTo(mx, my); g.lineTo(mx + w * 0.015, my - h * 0.14); }
+    g.stroke();
+  }
+  function troncCouche(xa, xb, y, h, P, lw) {
+    const r = h / 2;
+    g.lineJoin = 'round'; g.fillStyle = '#000'; g.strokeStyle = P.trait; g.lineWidth = lw;
+    rond(xa, y - h, xb - xa, h, r); g.fill(); g.stroke();
+    g.strokeStyle = rgba(P.trait, 0.3); g.beginPath();                                   // l'écorce
+    for (let k = 0; k < 3; k++) { const yy = y - h * (0.26 + 0.24 * k); g.moveTo(xa + r * (1.6 + k), yy); g.lineTo(xb - r * (1.4 + k * 0.8), yy); }
+    g.stroke();
+    g.strokeStyle = P.trait; cernes(xa + r * 0.5, y - r, r, lw);
+    const cx = xb - r * 1.2;                                                             // un champignon, au bout
+    g.strokeStyle = P.trait; g.beginPath(); g.moveTo(cx, y - h); g.lineTo(cx, y - h * 1.5); g.stroke();
+    g.fillStyle = ROUGE; g.beginPath(); g.ellipse(cx, y - h * 1.5, h * 0.34, h * 0.24, 0, Math.PI, 0); g.closePath(); g.fill();
+    g.fillStyle = P.trait; for (const dx of [-0.14, 0.12]) { g.beginPath(); g.arc(cx + dx * h, y - h * 1.6, h * 0.05, 0, Math.PI * 2); g.fill(); }
+  }
+  function liane(x, yBas, P, lw, t, v) {
+    const sw = H * 0.012 * Math.sin(t * 2.2 + v * 6), coul = P.c[1] === P.trait ? P.trait : P.c[1];
+    const pts = bezPts([x - H * 0.03, -H * 0.02], [x + H * 0.04, yBas * 0.35], [x - H * 0.04 + sw * 0.5, yBas * 0.72], [x + sw, yBas], 24);
+    const tige = new Path2D();
+    pts.forEach(([px, py], i) => (i ? tige.lineTo(px, py) : tige.moveTo(px, py)));
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = coul; g.lineWidth = Math.max(2, H * 0.008); g.stroke(tige);
+    const feuilles = new Path2D();
+    for (let i = 3; i < pts.length; i += 3) {             // des feuilles, de part et d'autre ; une grappe au bout
+      const [px, py] = pts[i], c = (i / 3) % 2 ? 1 : -1, L = H * (i === 24 ? 0.04 : 0.028);
+      feuilles.moveTo(px, py); feuilles.quadraticCurveTo(px + c * L * 0.6, py - L * 0.5, px + c * L, py + L * 0.2); feuilles.quadraticCurveTo(px + c * L * 0.35, py + L * 0.35, px, py);
+      if (i === 24) { feuilles.moveTo(px, py); feuilles.quadraticCurveTo(px - c * L * 0.6, py - L * 0.5, px - c * L, py + L * 0.2); feuilles.quadraticCurveTo(px - c * L * 0.35, py + L * 0.35, px, py); }
+    }
+    g.fillStyle = '#000'; g.fill(feuilles); g.strokeStyle = coul; g.lineWidth = lw; g.stroke(feuilles);
+    const [bx, by] = pts[pts.length - 1];                // et une fleur
+    g.fillStyle = ROSE;
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + v * 3; g.beginPath(); g.arc(bx + Math.cos(a) * H * 0.009, by - H * 0.006 + Math.sin(a) * H * 0.009, H * 0.007, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = JAUNE; g.beginPath(); g.arc(bx, by - H * 0.006, H * 0.0045, 0, Math.PI * 2); g.fill();
+  }
+  const decorJungle = { d: null, x: 0, y: 0 };   // le décor défile au tempo, et plus vite encore quand la TR-6S accélère
+  function sceneJungle(P, pasF) {
+    const C = JUNGLE, longue = C.mesures * 16;
+    const u = Math.max(0, pasF - S.sceneDepuis * 16), ui = u % longue, b = ui / 4, tps = Math.floor(b), fb = b - tps;
+    const passage = S.sceneDepuis + 7 * Math.floor(u / longue), N = niveauDeJungle(passage);
+    const s = H * C.taille, sc = s * 0.56, sol = H * 0.78, D0 = H * C.pas, lw = Math.max(1.5, H * 0.0035), t = performance.now() / 1000;
+    const xC = Math.max(W * 0.42, H * 0.66), avance = 0.43 * C.taille / C.pas;
+    const dC = distJungle(b), vitesse = entre01((distJungle(b + 0.01) - distJungle(b - 0.01)) / 0.02);
+    const vit = Math.max(0, Math.min(1.2, (S.bpm - 164) / 14)), penche = 0.08 * Math.min(1, vit) * vitesse;
+    const X = d => xC + (d - dC) * D0;
+    const gain = 1 + 1.1 * vit, gainProche = 1 + 0.4 * vit;   // les fougères, juste derrière le chemin, ne le dépassent jamais
+    if (decorJungle.d === null || dC < decorJungle.d - 0.01 || dC - decorJungle.d > 3) { decorJungle.x = dC * gain; decorJungle.y = dC * gainProche; }
+    else { decorJungle.x += (dC - decorJungle.d) * gain; decorJungle.y += (dC - decorJungle.d) * gainProche; }
+    decorJungle.d = dC;
+    const fx = decorJungle.x * D0, fy = decorJungle.y * D0;
+    let j = -1;                                          // la Bête du moment
+    C.rencontres.forEach((E, k) => { if (b >= E - 8 && b < E + 2) j = k; });
+    const E = j >= 0 ? C.rencontres[j] : -99;
+    if (j >= 0 && uneFois('jungle-bete', passage * 4 + j) && S.glitch) S.rafale = S.pos + 1;
+    // quand il rugit, tout tremble
+    const secousse = j >= 0 && b >= E && b < E + 0.7 ? H * 0.008 * (1 - (b - E) / 0.7) : b >= C.fin + 1 && b < C.fin + 1.7 ? H * 0.006 : 0;
+    g.save();
+    if (secousse) g.translate(hasard(-1, 1) * secousse, hasard(-1, 1) * secousse);
+
+    // le fond : un grand soleil derrière la jungle, qui monte doucement, et se lève pour de bon à la fin
+    const leve = lisse(entre01((b - C.fin) / 8));
+    g.fillStyle = P.c[2]; g.beginPath(); g.arc(W * 0.7, H * (0.5 - 0.08 * b / 128 - 0.16 * leve), H * 0.19 * (1 + 0.03 * S.kick), 0, Math.PI * 2); g.fill();
+    // la canopée, au loin
+    const sp1 = H * 0.1, o1 = fx * 0.12, couronnes = new Path2D();
+    for (let i = Math.floor((o1 - H * 0.2) / sp1); i <= Math.ceil((o1 + W + H * 0.2) / sp1); i++) {
+      const cx = i * sp1 - o1 + (fixe(i, 11) - 0.5) * sp1 * 0.6, cy = H * (0.46 + 0.07 * fixe(i, 12)), r = H * (0.05 + 0.05 * fixe(i, 13));
+      couronnes.moveTo(cx + r, cy); couronnes.arc(cx, cy, r, 0, Math.PI * 2);
+    }
+    g.strokeStyle = rgba(P.c[0], 0.45); g.lineWidth = lw * 2; g.stroke(couronnes);
+    g.fillStyle = '#000'; g.fill(couronnes); g.fillRect(-10, H * 0.5, W + 20, sol - H * 0.5 + 2);
+    // les palmiers et les bananiers ; des lianes qui pendent du haut
+    const coul2 = rgba(P.c[1], 0.55), sp2 = H * 0.62, o2 = fx * 0.38;
+    for (let i = Math.floor((o2 - H * 0.5) / sp2); i <= Math.ceil((o2 + W + H * 0.5) / sp2); i++) {
+      const x = i * sp2 - o2 + (fixe(i, 21) - 0.5) * sp2 * 0.45;
+      if (fixe(i, 22) < 0.55) palmier(x, sol, H * (0.34 + 0.12 * fixe(i, 23)), coul2, lw, t, i);
+      else bananier(x, sol, H * (0.17 + 0.06 * fixe(i, 24)), coul2, lw, t, i);
+    }
+    const sp3 = H * 0.47, rideau = new Path2D();
+    for (let i = Math.floor((o2 - H * 0.2) / sp3); i <= Math.ceil((o2 + W + H * 0.2) / sp3); i++) {
+      const x = i * sp3 - o2 + fixe(i, 31) * sp3 * 0.5, L = H * (0.1 + 0.2 * fixe(i, 32)), sw = H * 0.01 * Math.sin(t * 1.4 + i);
+      rideau.moveTo(x, -2); rideau.quadraticCurveTo(x + H * 0.03, L * 0.5, x + sw, L);
+    }
+    g.strokeStyle = rgba(P.c[1], 0.4); g.lineWidth = lw; g.stroke(rideau);
+    // les lucioles : chacune clignote sur sa croche, une fois tous les deux temps
+    for (let k = 0; k < 22; k++) {
+      const span = W * 1.4, x = (((fixe(k, 41) * span - fx * 0.3) % span) + span) % span - W * 0.2 + Math.sin(t * 0.8 + k) * H * 0.02;
+      const y = H * (0.2 + 0.45 * fixe(k, 42)) + Math.cos(t * 0.9 + k * 1.3) * H * 0.02;
+      const e = (((b * 2 - Math.floor(fixe(k, 43) * 4)) % 4) + 4) % 4, flash = Math.max(0, 1 - e * 1.5);
+      g.fillStyle = rgba(JAUNE, 0.12 * flash); g.beginPath(); g.arc(x, y, H * 0.016, 0, Math.PI * 2); g.fill();
+      g.fillStyle = rgba(JAUNE, 0.3 + 0.7 * flash); g.beginPath(); g.arc(x, y, H * (0.0025 + 0.002 * flash), 0, Math.PI * 2); g.fill();
+    }
+    // des fougères, juste derrière le chemin
+    const sp4 = H * 0.34, o4 = fy * 0.7;
+    for (let i = Math.floor((o4 - H * 0.2) / sp4); i <= Math.ceil((o4 + W + H * 0.2) / sp4); i++) {
+      fougere(i * sp4 - o4 + fixe(i, 51) * sp4 * 0.6, sol, H * (0.05 + 0.06 * fixe(i, 52)), rgba(P.trait, 0.28), lw, i);
+    }
+    // la vitesse : des traits qui filent, d'autant plus que la TR-6S accélère
+    if (vit > 0.02 && vitesse > 0.05) {
+      g.strokeStyle = rgba(P.trait, 0.25 * Math.min(1, vit) * vitesse); g.lineWidth = Math.max(1, H * 0.0022); g.lineCap = 'round'; g.beginPath();
+      for (let k = 0; k < 16; k++) {
+        const L = W * (0.05 + 0.1 * fixe(k, 61)) * (0.5 + vit), y = H * (0.12 + 0.6 * fixe(k, 62)), span = W * 1.6;
+        const x = W * 1.2 - (((fx * (1.6 + fixe(k, 63)) + fixe(k, 64) * span) % span) + span) % span;
+        g.moveTo(x, y); g.lineTo(x + L, y);
+      }
+      g.stroke();
+    }
+
+    // la Bête : d'abord ses yeux, dans l'ombre ; puis elle en sort, s'approche, ouvre la gueule. Au rugissement du chat, elle
+    // a peur, recule, puis rapetisse jusqu'à n'être plus qu'un chaton.
+    if (j >= 0) {
+      const hB = H * C.betes[j], a = lisse(entre01((b - (E - 6)) / 3)), yeux = entre01((b - (E - 8)) * 2);
+      const gueule = lisse(entre01((b - (E - 2)) / 1.5)) * (1 - entre01((b - E) / 0.3));
+      const peur = entre01((b - E) / 0.2), fond = entre01((b - E - 1) / 0.4), k = 1 - lisse(fond);
+      const recul = H * 0.07 * lisse(entre01((b - E) / 0.5));
+      const x0 = H * 0.52 - 0.45 * hB - (1 - a) * H * 0.12 - recul;
+      const ombre = g.createLinearGradient(0, 0, W * 0.6, 0);
+      ombre.addColorStop(0, `rgba(0,0,0,${0.85 * yeux * k})`); ombre.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = ombre; g.fillRect(-10, -10, W * 0.6 + 10, sol + 10);
+      if (k > 0.02) {
+        const souffle = 1 + 0.03 * pic((b / 2) % 1) * (1 - peur), tremble = peur > 0 && fond === 0 ? H * 0.006 : 0;
+        bete(x0 + hasard(-1, 1) * tremble, sol, hB * k * souffle, P, a, yeux, gueule, peur);
+      }
+      if (fond > 0 && b < E + 2) {                       // pouf
+        const v = entre01((b - E - 1) / 1);
+        forme('eclat', x0, sol - H * 0.06, H * 0.06 * (0.4 + v), v * 2, P.trait, null, 1 - v);
+        for (let i = 0; i < 6; i++) {
+          const ang = i / 6 * Math.PI * 2 + 0.4, dd = H * (0.04 + 0.1 * v);
+          forme('scintille', x0 + Math.cos(ang) * dd, sol - H * 0.06 + Math.sin(ang) * dd, H * 0.018 * (1 - v), 0, [JAUNE, P.c[0], GLITCH[1]][i % 3], null, 1 - v);
+        }
+      }
+    }
+
+    // le sol : noir sous la ligne ; les ravins la coupent, avec de l'eau au fond ; des brins d'herbe
+    const trous = N.obstacles.filter(o => o.type === 'ravin').map(o => [X(o.d0), X(o.d1)]).filter(([a, z]) => z > -20 && a < W + 20);
+    const dansTrou = x => trous.some(([a, z]) => x > a && x < z);
+    g.fillStyle = '#000'; g.fillRect(-10, sol, W + 20, H - sol + 10);
+    g.strokeStyle = P.trait; g.lineWidth = lw; g.lineCap = 'butt'; g.beginPath();
+    let xs = -10;
+    for (const [a, z] of trous) { if (a > xs) { g.moveTo(xs, sol); g.lineTo(a, sol); } xs = Math.max(xs, z); }
+    if (xs < W + 10) { g.moveTo(xs, sol); g.lineTo(W + 10, sol); }
+    g.stroke();
+    for (const [a, z] of trous) {
+      g.strokeStyle = rgba(P.trait, 0.6); g.beginPath();
+      g.moveTo(a, sol); g.lineTo(a + H * 0.012, sol + H * 0.12); g.moveTo(z, sol); g.lineTo(z - H * 0.012, sol + H * 0.12); g.stroke();
+      g.strokeStyle = rgba(P.c[0] === P.trait ? P.trait : P.c[0], 0.75); g.beginPath();
+      for (let r = 0; r < 2; r++) {
+        const yy = sol + H * (0.08 + 0.025 * r);
+        for (let x = a + H * 0.02, premier = true; x < z - H * 0.02; x += H * 0.01, premier = false) {
+          const yv = yy + Math.sin(x / (H * 0.02) + t * 4 + r * 2) * H * 0.004;
+          if (premier) g.moveTo(x, yv); else g.lineTo(x, yv);
+        }
+      }
+      g.stroke();
+    }
+    g.strokeStyle = rgba(P.trait, 0.45); g.lineWidth = Math.max(1, lw * 0.6); g.beginPath();
+    for (let i = Math.floor((dC - xC / D0) / 0.07) - 1; i <= Math.ceil((dC + (W - xC) / D0) / 0.07) + 1; i++) {
+      const x = X(i * 0.07);
+      if (dansTrou(x)) continue;
+      g.moveTo(x, sol); g.lineTo(x + H * 0.005 * (fixe(i, 72) - 0.3), sol - H * (0.006 + 0.014 * fixe(i, 71)));
+    }
+    g.stroke();
+    // les obstacles
+    for (const o of N.obstacles) {
+      if (o.type === 'ravin') continue;
+      if (o.type === 'tronc') { const xa = X(o.d0), xb = X(o.d1); if (xb > -50 && xa < W + 50) troncCouche(xa, xb, sol, o.h * s, P, lw); continue; }
+      const x = X(o.d);
+      if (x < -H * 0.3 || x > W + H * 0.3) continue;
+      if (o.type === 'buche') buche(x, sol, D0 * 0.3, H * 0.05, P, lw);
+      else if (o.type === 'rocher') rocher(x, sol, D0 * 0.28, H * 0.06, P, lw);
+      else liane(x, sol - H * 0.085, P, lw, t, o.v);
+    }
+    // les cœurs : un par obstacle, là où passe sa tête ; attrapé, il éclate en petits cœurs
+    let attrapes = 0;
+    N.coeurs.forEach((c, k) => {
+      const prise = c.d - avance;
+      if (dC >= prise) {
+        attrapes++;
+        const v = (dC - prise) / 0.6;
+        if (v < 1 && S.chat) for (let i = 0; i < 7; i++) {
+          const ang = -Math.PI / 2 + (i - 3) * 0.5, dd = s * (0.25 + 0.6 * v);
+          forme('coeur', xC + avance * D0 + Math.cos(ang) * dd, sol - c.y * s + Math.sin(ang) * dd, s * 0.08 * (1 - v) + 1, 0, [P.c[0], P.c[2], GLITCH[0]][i % 3], null, 1 - v);
+        }
+        return;
+      }
+      const x = X(c.d), y = sol - c.y * s + Math.sin(t * 3 + k) * H * 0.006, r = H * 0.024;
+      if (x < -50 || x > W + 50) return;
+      if (S.glitch) {
+        g.globalCompositeOperation = 'screen';
+        forme('coeur', x + r * 0.12, y, r, 0, GLITCH[0], GLITCH[0], 0.6);
+        forme('coeur', x - r * 0.12, y, r, 0, GLITCH[1], GLITCH[1], 0.6);
+        g.globalCompositeOperation = 'source-over';
+      }
+      forme('coeur', x, y, r, 0, P.c[0], P.c[0], 1);
+    });
+    // la poussière : une bouffée par croche sous ses pattes ; trois quand il freine ou qu'il glisse
+    if (S.chat) {
+      const e8 = Math.floor(b * 2);
+      g.fillStyle = P.trait;
+      for (let e = e8 - 6; e <= e8; e++) {
+        const be = e / 2, age = b - be;
+        if (be < 3 || age < 0 || age > 1.6) continue;
+        const db = distJungle(be), ve = entre01((distJungle(be + 0.01) - distJungle(be - 0.01)) / 0.02), al = allureJungle(N, db);
+        if (ve < 0.05 || al.saut || al.y > 0) continue;
+        const freine = ve < 0.98, nb = freine || al.glisse > 0 ? 3 : 1;
+        for (let i = 0; i < nb; i++) {
+          const r = H * (0.006 + 0.016 * age) * (1 + 0.3 * i);
+          g.globalAlpha = 0.28 * (1 - age / 1.6) * (freine ? 1 : 0.5 + 0.5 * Math.min(1, vit));
+          g.beginPath(); g.arc(xC - 0.32 * s - (dC - db) * D0 - i * s * 0.14, sol - r - age * H * 0.02, r, 0, Math.PI * 2); g.fill();
+        }
+      }
+      g.globalAlpha = 1;
+    }
+
+    // les chatons : chacun sort d'une Bête, miaule, puis prend sa place derrière le chat ; ils sautent les mêmes obstacles,
+    // un peu après lui ; aux rencontres suivantes, ils se retournent aussi et sautillent ; à la fin, ils s'assoient
+    if (S.chat) C.rencontres.forEach((E2, k) => {
+      const ne = E2 + 1.4;
+      if (b < ne) return;
+      const place = xC - H * 0.12 * (k + 1), depart = H * 0.52 - 0.45 * H * C.betes[k] - H * 0.07;
+      let x = place, al = allureJungle(N, -1), dir = 1, assis = false, hop = 0, foulee = 2 * b + k * 0.37;
+      if (b < ne + 0.8) { x = depart; assis = true; }
+      else if (b < ne + 2) x = depart + (place - depart) * lisse((b - ne - 0.8) / 1.2);
+      else {
+        const d = dC - (xC - place) / D0;
+        al = allureJungle(N, d); foulee = 2 * d + k * 0.37;
+        for (const E3 of C.rencontres) if (E3 > E2 && b >= E3 - 0.3 && b < E3 + 2) { dir = -1; if (b >= E3) hop = 0.35 * 4 * fb * (1 - fb); }
+        if (b >= C.fin + 0.5) { assis = true; if (b >= C.fin + 2 && (tps + k) % 2 === 0) hop = 0.5 * 4 * fb * (1 - fb); }
+      }
+      if (assis) chat(x, sol - hop * sc, sc * (b < ne + 0.3 ? rebond((b - ne) / 0.3) : 1), 'assis', dir, 0, P);
+      else chatJungle(x, sol - hop * sc, sc, al, dir, foulee, P, penche, s);
+      if (b >= ne + 0.15 && b < ne + 1.3) bulle('MIAOU !', x + sc * 0.8, sol - sc * 1.7, H * 0.028, P, false, b < ne + 0.4 ? rebond((b - ne - 0.15) / 0.25) : 1);
+    });
+    // le chat : il arrive en courant, file, se retourne face à la Bête ; à la fin, il s'assoit
+    if (S.chat) {
+      const enFace = C.rencontres.some(E2 => b >= E2 - 0.3 && b < E2 + 2);
+      const x = b < 3 ? -W * 0.12 + (xC + W * 0.12) * lisse(b / 3) : xC;
+      if (b >= C.fin + 0.5) chat(x, sol, s, 'assis', 1, 0, P);
+      else chatJungle(x, sol, s, allureJungle(N, dC), enFace ? -1 : 1, 2 * dC, P, penche);
+    }
+    // il rugit avec la gueule de l'emblème : la tête du tigre, grande ouverte, puis les yeux en cœurs (ou en étoiles), et il sourit ;
+    // le rugissement part en ondes, une par croche ; à la fin, face à la salle, il rugit de tous les côtés
+    if (S.chat) for (const [T, k, sens] of [...C.rencontres.map((E2, k) => [E2, k, -1]), [C.fin + 1, 4, 1]]) {
+      const v = b - T;
+      if (v < 0 || v >= 2.25) continue;
+      const R = s * 0.34 * (v < 0.25 ? rebond(v / 0.25) : v > 2 ? 1 - lisse((v - 2) / 0.25) : 1);
+      const xh = sens > 0 ? xC + 0.14 * s : xC - 0.43 * s, yh = sol - (sens > 0 ? 0.77 : 0.58) * s;
+      if (v < 1) {
+        g.lineCap = 'round';
+        for (let w = 0; w < 3; w++) {
+          const e = (v * 2 + w / 3) % 1, rr = R * (1.2 + 3.4 * e);
+          g.strokeStyle = rgba(w === 1 ? ORANGE : JAUNE, 0.95 * (1 - e)); g.lineWidth = R * 0.2 * (1 - e) + 1.5;
+          g.beginPath();
+          if (sens > 0) g.arc(xh, yh + R * 0.5, rr, 0, Math.PI * 2);
+          else g.arc(xh, yh + R * 0.5, rr, Math.PI - 0.9, Math.PI + 0.9);
+          g.stroke();
+        }
+      }
+      const n = 1000 + 8 * passage + k;              // n pair : des cœurs ; impair : des étoiles
+      if (R > 1) embTigre(xh, yh - 0.08 * R, R, P, 64 * n + (v < 1 ? 16 + 4 * v : 32 + 4 * Math.min(1, v - 1)), true);
+      if (v < 1.15) bulle('GRAOU !', xh + sens * R * 2.3, yh - R * 2, H * 0.045, P, true, v < 0.3 ? rebond(v / 0.3) : 1);
+    }
+    // à la fin, il pleut des cœurs et des étoiles
+    if (b >= C.fin + 2) {
+      const v = b - C.fin - 2, couleurs = [ROUGE, ROSE, JAUNE, P.trait, ...GLITCH];
+      for (let k = 0; k < 28; k++) {
+        const age = (v + 3 * fixe(k, 81)) % 3;
+        if (age > v) continue;
+        forme(k % 3 ? 'coeur' : 'etoile', W * (0.05 + 0.9 * fixe(k, 82)) + Math.sin(age * 2 + k) * H * 0.02, H * (-0.04 + 0.33 * age), H * (0.01 + 0.012 * fixe(k, 83)),
+          Math.sin(age * 3 + k) * 0.3, couleurs[k % couleurs.length], null, 0.85);
+      }
+    }
+    g.restore();
+
+    // le panneau, qui pend à deux lianes
+    let texte = 'ON FONCE !', depuis = 0;
+    for (const E2 of C.rencontres) {
+      if (b >= E2 - 8) { texte = 'LA BÊTE !'; depuis = E2 - 8; }
+      if (b >= E2 + 1) { texte = 'MÊME PAS PEUR !'; depuis = E2 + 1; }
+    }
+    if (b >= C.fin + 1) { texte = 'GRAOU !'; depuis = C.fin + 1; }
+    const ch = Math.min(H * 0.068, W * 0.42 / (15 * 0.82)), cw = ch * 0.74, esp = ch * 0.08, pad = ch * 0.2, yP = H * 0.03;
+    const larg = 15 * (cw + esp) - esp, xP = W / 2 - larg / 2;
+    g.strokeStyle = rgba(P.c[1], 0.7); g.lineWidth = lw; g.lineCap = 'round'; g.beginPath();
+    for (const v of [0.1, 0.9]) { const x = xP + larg * v; g.moveTo(x - H * 0.01, -2); g.quadraticCurveTo(x + H * 0.012, (yP - pad) / 2, x, yP - pad); }
+    g.stroke();
+    g.fillStyle = '#0b0b0d'; rond(xP - pad, yP - pad, larg + 2 * pad, ch + 2 * pad, pad * 0.8); g.fill();
+    g.strokeStyle = rgba(P.trait, 0.4); g.stroke();
+    const lt = [...texte].length * (cw + esp) - esp;
+    tableau(texte, W / 2 - lt / 2, yP, cw, ch, esp, performance.now() - (b - depuis) * 60000 / Math.max(40, S.bpm), depuis, P);
+
+    // le tableau de bord : les cœurs attrapés ; le tempo, en BPM, qui monte avec la TR-6S (il ne tombe pas quand la jungle
+    // s'arrête : le morceau, lui, continue) ; la jauge, une diode tous les deux BPM, de 164 à 178 ; tout en haut, « À FOND »
+    const hh = H * 0.055, yh = H - hh * 2.1;
+    forme('coeur', W * 0.045, yh + hh * 0.5, hh * 0.42, 0, P.c[0], P.c[0], 1);
+    const pris = String(attrapes % 1000).padStart(3, '0');
+    for (let k = 0; k < 3; k++) chiffre7(pris[k], W * 0.075 + k * hh * 0.75, yh, hh);
+    const tempo = String(Math.round(S.bpm) % 1000).padStart(3, '0'), xv = W * 0.965 - hh * 3.85;
+    for (let k = 0; k < 3; k++) chiffre7(tempo[k], xv + k * hh * 0.75, yh, hh);
+    g.font = POLICE(hh * 0.42); g.fillStyle = P.trait; g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+    g.fillText('BPM', xv + hh * 2.45, yh + hh);
+    const allumees = Math.max(1, Math.min(8, 1 + Math.round((S.bpm - 164) / 2)));
+    for (let k = 0; k < 8; k++) {
+      g.fillStyle = rgba(P.c[3 - Math.floor(k / 2)], k < allumees ? 1 : 0.13);
+      g.fillRect(xv + k * hh * 0.43, yh - hh * 0.55, hh * 0.32, hh * 0.3);
+    }
+    if (S.bpm >= 175.5) {
+      const kk = 1 + 0.12 * pic((b * 2) % 1);
+      g.font = POLICE(hh * 0.5); const la = g.measureText('À FOND').width;
+      g.save(); g.translate(xv - hh * 0.55 - la / 2, yh + hh * 0.5); g.rotate(-0.08); g.scale(kk, kk);
+      g.fillStyle = P.c[0]; g.fillRect(-la / 2 - hh * 0.25, -hh * 0.42, la + hh * 0.5, hh * 0.84);
+      g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('À FOND', 0, hh * 0.03);
+      g.restore(); g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+    }
+
+    // on est des tigres
+    if (b >= C.fin + 2.5) {
+      const age = (b - C.fin - 2.5) * 4, k = age < 2 ? rebond(age / 2) : 1 + 0.03 * S.kick, mot = 'ON EST DES TIGRES !';
+      let taille = H * 0.085;
+      g.font = POLICE(taille);
+      let lm = g.measureText(mot).width;
+      if (lm > W * 0.8) { taille *= W * 0.8 / lm; g.font = POLICE(taille); lm = g.measureText(mot).width; }
+      const bx = lm / 2 + taille * 0.45, bh = taille * 1.15;
+      g.save(); g.translate(W / 2, H * 0.36); g.rotate(-0.04); g.scale(k, k);
+      g.fillStyle = P.c[0]; g.fillRect(-bx, -bh / 2, bx * 2, bh);
+      g.fillStyle = '#000'; g.textAlign = 'center'; g.fillText(mot, 0, taille * 0.36);
+      g.restore(); g.textAlign = 'start';
+    }
+  }
+
   /* ---------- le jeu de chaque morceau ---------- */
   // Rangé par titre, comme les emblèmes : dans son morceau, le jeu revient de lui-même, après trois autres scènes, et la
   // touche 7 le lance quand on veut. Un morceau sans jeu n'en a pas dans la rotation ; la touche 7 y lance la course.
@@ -2155,11 +2729,12 @@
     stop: { nom: 'course', dessin: sceneCourse, mesures: COURSE.mesures },
     encore: { nom: 'looping', dessin: sceneLooping, mesures: LOOPING.mesures },
     amour: { nom: 'match', dessin: sceneMatch, mesures: MATCH.mesures },
+    tigre: { nom: 'jungle', dessin: sceneJungle, mesures: JUNGLE.mesures },
   };
   const jeu = () => JEUX[morceauCle()] || JEUX.stop;
   const enJeu = v => v === 'jeu' || Object.values(JEUX).some(j => j.nom === v);
 
-  const DESSIN = { titre: sceneTitre, pas: scenePas, trame: sceneTrame, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, jeu: (P, pasF) => jeu().dessin(P, pasF), course: sceneCourse, looping: sceneLooping, match: sceneMatch, facade: sceneFacade, accueil: sceneFacade, fin: sceneFacade };
+  const DESSIN = { titre: sceneTitre, pas: scenePas, trame: sceneTrame, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, jeu: (P, pasF) => jeu().dessin(P, pasF), course: sceneCourse, looping: sceneLooping, match: sceneMatch, jungle: sceneJungle, facade: sceneFacade, accueil: sceneFacade, fin: sceneFacade };
 
   /* ---------- le morceau en cours, en haut à gauche ---------- */
   // Le numéro en sept segments rouges, comme sur les machines, puis le titre en capitales.
