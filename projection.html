@@ -130,7 +130,7 @@
         <summary>Toutes les touches</summary>
         <table>
           <tr><td>← →</td><td>morceau précédent / suivant</td></tr>
-          <tr><td>1 2 3 4 5 6 7</td><td>scène : titre · pas · trame (la pochette) · soleil · ondes · mot · jeu (celui du morceau : la course dans « Stop ! », le looping dans « Encore », la course ailleurs ; dans son morceau, il revient de lui-même)</td></tr>
+          <tr><td>1 2 3 4 5 6 7</td><td>scène : titre · pas · trame (la pochette) · soleil · ondes · mot · jeu (celui du morceau : le looping dans « Encore », le match dans « Amour », la course dans « Stop ! » et ailleurs ; dans son morceau, il revient de lui-même)</td></tr>
           <tr><td>0</td><td>la façade (avant le premier morceau : l'accueil)</td></tr>
           <tr><td>9</td><td>l'écran de fin</td></tr>
           <tr><td>A</td><td>rotation automatique des scènes, toutes les 16 mesures</td></tr>
@@ -1684,17 +1684,482 @@
     }
   }
 
+  /* ---------- le match, dans « Amour » : deux chats jouent au tennis sur une piste de danse, sous une boule à facettes ---------- */
+  // Trente-deux mesures, au tempo du disco : chaque frappe tombe sur le temps, avec la grosse caisse ; chaque rebond sur le
+  // contretemps, avec la charleston ouverte, et la dalle où la balle rebondit s'allume. Deux mesures pour entrer sur le court,
+  // puis six points de quatre mesures ; le public suit la balle des yeux et hoche la tête sur 2 et 4. Au panneau, zéro se dit
+  // « AMOUR », comme « love » en anglais. À égalité, les chats montent au filet et volleyent au double temps ; la dernière balle
+  // monte jusqu'à la boule, qui devient un cœur : jeu, set et amour.
+  const MATCH = {
+    mesures: 32,
+    entree: 8,                       // deux mesures : la boule descend, les chats entrent, le panneau dit « ON JOUE ! »
+    point: 16,                       // un point en quatre mesures : le lancer sur le premier temps, le service sur le deuxième
+    gagnants: [9, 6, 7, 10, 9, 8],   // le temps du coup gagnant de chaque point : impair, le chat de gauche ; pair, celui de droite
+    finale: 104,                     // le dernier échange, qui monte au filet…
+    volees: 112,                     // … une volée par croche, pendant une mesure…
+    chandelle: 116,                  // … puis la chandelle, qui monte jusqu'à la boule…
+    coeur: 118,                      // … et la boule devient un cœur
+  };
+  const SCORES = ['AMOUR PARTOUT', '15 – AMOUR', '15 PARTOUT', '30 – 15', '30 PARTOUT', '40 – 30', 'ÉGALITÉ'];
+  // Le geste de chaque coup : l'angle de la raquette (0 vers le filet, négatif vers le haut), avant et après la frappe, en temps.
+  // Au repos, elle pointe vers le filet, un peu vers le bas, pour ne pas cacher la tête du chat.
+  const PRETE = 0.25;
+  const GESTES = {
+    coup: [[-0.5, PRETE], [-0.16, -2.3], [0, -0.35], [0.12, 0.6], [0.5, PRETE]],
+    service: [[-0.8, PRETE], [-0.22, -2.5], [0, -1.75], [0.14, 0.9], [0.7, PRETE]],
+    volee: [[-0.2, PRETE], [-0.07, -1], [0, -0.35], [0.05, 0.3], [0.2, PRETE]],
+    chandelle: [[-0.5, PRETE], [-0.16, 0.8], [0, -0.6], [0.14, -2], [0.6, PRETE]],
+  };
+  GESTES.gagnant = GESTES.coup;
+  const FRAPPE = { coup: -0.35, gagnant: -0.35, volee: -0.35, service: -1.75, chandelle: -0.6 };
+  function geste(genre, dt) {
+    const k = GESTES[genre];
+    if (dt <= k[0][0] || dt >= k[4][0]) return null;
+    let i = 1;
+    while (dt > k[i][0]) i++;
+    const v = (dt - k[i - 1][0]) / (k[i][0] - k[i - 1][0]);
+    return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * (i === 2 ? v * v : i === 3 ? 1 - (1 - v) * (1 - v) : lisse(v));
+  }
+  // le centre du tamis, depuis le sol sous le chat tourné vers la droite, pour un angle de raquette a
+  const tamis = (a, s) => [(0.3 + 0.37 * Math.cos(a)) * s, (-0.36 + 0.37 * Math.sin(a)) * s];
+
+  // Le déroulé, une fois pour toutes : les coups (le temps, le chat, où il frappe : de 0 au filet à 1 au fond du court), le
+  // chemin de chaque chat d'un repère au suivant, et ce qu'il fait après un point (il saute trop tard et boude, ou saute de joie).
+  const COUPS = [], CHEMINS = [[], []], ATTITUDES = [[], []];
+  {
+    const frapper = (t, qui, loin, genre, n) => {
+      COUPS.push({ t, qui, loin, genre, n });
+      CHEMINS[qui].push({ t, ou: genre === 'service' ? 'fond' : 'coup', loin, genre });
+    };
+    const servir = t0 => { CHEMINS[1].push({ t: t0 + 1, ou: 'reste' }); frapper(t0 + 1, 0, 1, 'service', 1); };
+    for (const q of [0, 1]) CHEMINS[q].push({ t: 0, ou: 'hors' }, { t: 5, ou: 'fond' });
+    MATCH.gagnants.forEach((w, p) => {
+      const t0 = MATCH.entree + p * MATCH.point, gagnant = w % 2 ? 0 : 1, perdant = 1 - gagnant;
+      servir(t0);
+      for (let k = 2; k <= w; k++) frapper(t0 + k, (k - 1) % 2, 0.25 + 0.65 * fixe(p * 17 + k, 3), k === w ? 'gagnant' : 'coup', k);
+      CHEMINS[perdant].push({ t: t0 + w + 0.7, ou: 'coup', loin: 0.95 });
+      ATTITUDES[perdant].push({ de: t0 + w + 0.7, a: t0 + w + 1.3, pose: 'saut' }, { de: t0 + w + 1.3, a: t0 + 12.5, pose: 'assis' });
+      ATTITUDES[gagnant].push({ de: t0 + w + 1, a: t0 + 12.5, pose: 'joie' });
+      for (const q of [0, 1]) CHEMINS[q].push({ t: t0 + 12.5, ou: 'reste' }, { t: t0 + 14, ou: 'fond' });
+    });
+    servir(MATCH.finale);
+    for (let k = 2; k <= 7; k++) frapper(MATCH.finale + k, (k - 1) % 2, Math.max(0, 0.95 - 0.16 * k), 'coup', k);
+    for (let k = 0; k < 8; k++) frapper(MATCH.volees + k / 2, (k + 1) % 2, 0, 'volee', 8 + k);
+    frapper(MATCH.chandelle, 1, 0, 'chandelle', 16);
+    for (const q of [0, 1]) {
+      CHEMINS[q].push({ t: MATCH.chandelle + 0.5, ou: 'reste' }, { t: MATCH.coeur + 1, ou: 'filet' });
+      ATTITUDES[q].push({ de: MATCH.coeur + 1, a: Infinity, pose: 'assis' });
+      CHEMINS[q].sort((x, y) => x.t - y.t);
+    }
+    COUPS.sort((x, y) => x.t - y.t);
+  }
+  const SERVICES = COUPS.filter(c => c.genre === 'service');
+
+  // où se tient un chat (le sol sous lui) à un repère de son chemin ; q : 0 à gauche, 1 à droite
+  function placeDe(q, r, s, avant) {
+    const cote = q ? 1 : -1;
+    if (r.ou === 'reste') return avant;
+    if (r.ou === 'hors') return W * (0.5 + 0.66 * cote);
+    if (r.ou === 'fond') return W * (0.5 + 0.36 * cote);
+    if (r.ou === 'filet') return W * 0.5 + cote * (W * 0.05 + 0.32 * s);
+    return W * (0.5 + cote * (0.12 + 0.2 * r.loin)) + cote * tamis(FRAPPE[r.genre || 'coup'], s)[0];
+  }
+  let cheminsMatch = null;
+  // Où est le chat q au temps b, et sa foulée : d'un repère au suivant, un nombre pair de demi-foulées, pour s'arrêter d'aplomb.
+  function allure(q, b, s) {
+    if (!cheminsMatch || cheminsMatch.W !== W || cheminsMatch.H !== H) {
+      cheminsMatch = { W, H, x: [0, 1].map(k => { let x = 0; return CHEMINS[k].map(r => (x = placeDe(k, r, s, x))); }) };
+    }
+    const ch = CHEMINS[q], xs = cheminsMatch.x[q];
+    let i = 0;
+    while (i < ch.length - 1 && ch[i + 1].t <= b) i++;
+    if (i === ch.length - 1) return { x: xs[i], foulee: 0 };
+    const v = lisse(Math.max(0, Math.min(1, (b - ch[i].t) / (ch[i + 1].t - ch[i].t)))), dx = xs[i + 1] - xs[i];
+    return { x: xs[i] + dx * v, foulee: Math.sign(dx) * (q ? -1 : 1) * 2 * Math.round(Math.abs(dx) / (0.76 * s)) * v };
+  }
+  // le centre du tamis au moment d'un coup
+  function contactDuCoup(c, s, sol) {
+    const a = tamis(FRAPPE[c.genre], s);
+    return [allure(c.qui, c.t, s).x + (c.qui ? -1 : 1) * a[0], sol + a[1]];
+  }
+  // La balle au temps b, et son dernier rebond (pour la dalle qui s'allume) ; null quand elle n'est pas en jeu.
+  function balleDuMatch(b, s, sol, yBoule) {
+    const filet = sol - H * 0.065;
+    const parDessus = (A, B, v, h) => {   // d'un point à l'autre, au-dessus du filet
+      const vn = (W / 2 - A[0]) / (B[0] - A[0]);
+      if (vn > 0.02 && vn < 0.98) h = Math.max(h, (A[1] + (B[1] - A[1]) * vn - filet + H * 0.025) / (4 * vn * (1 - vn)));
+      return { x: A[0] + (B[0] - A[0]) * v, y: A[1] + (B[1] - A[1]) * v - 4 * h * v * (1 - v), rebondi: null };
+    };
+    let i = -1;
+    while (i + 1 < COUPS.length && COUPS[i + 1].t <= b) i++;
+    const c = COUPS[i], d = COUPS[i + 1];
+    // le coup gagnant rebondit chez l'autre, puis file, trop haut pour lui
+    if (c && c.genre === 'gagnant' && b < c.t + 1.5) {
+      const A = contactDuCoup(c, s, sol), cote = c.qui ? -1 : 1, xb = W * (0.5 + 0.2 * cote), tb = c.t + 0.5;
+      if (b < tb) return parDessus(A, [xb, sol], (b - c.t) / 0.5, H * 0.12);
+      const v = b - tb;
+      return { x: xb + cote * W * 0.45 * v, y: sol - H * 0.3 * (1 - (2 * v - 1) * (2 * v - 1)), rebondi: [tb, xb] };
+    }
+    // la chandelle monte jusqu'à la boule
+    if (c && c.genre === 'chandelle') {
+      if (b >= MATCH.coeur) return null;
+      const A = contactDuCoup(c, s, sol), e = 1 - Math.pow(1 - (b - c.t) / (MATCH.coeur - c.t), 2);
+      return { x: A[0] + (W / 2 - A[0]) * e, y: A[1] + (yBoule - A[1]) * e, rebondi: null };
+    }
+    // avant chaque service : deux rebonds au sol, sur les contretemps, puis le lancer
+    for (const sv of SERVICES) {
+      if (b < sv.t - 3 || b >= sv.t) continue;
+      const x = allure(0, b, s).x + 0.42 * s, yp = sol - 0.32 * s;
+      if (b < sv.t - 1) {
+        const f = (b - sv.t + 3) % 1, k = Math.floor(b - sv.t + 2.5);
+        return { x, y: sol - (sol - yp) * (2 * f - 1) * (2 * f - 1), rebondi: k >= 0 ? [sv.t - 2.5 + k, x] : null };
+      }
+      const A = contactDuCoup(sv, s, sol), v = b - sv.t + 1;
+      return { x: x + (A[0] - x) * v, y: yp + (A[1] - yp) * v - 4 * H * 0.13 * v * (1 - v), rebondi: null };
+    }
+    // un échange : la balle passe le filet, rebondit sur le contretemps et remonte jusqu'à la raquette d'en face, qui la
+    // frappe au sommet ; une volée la prend avant le rebond
+    if (!c || !d || d.t - c.t > 1) return null;
+    const A = contactDuCoup(c, s, sol), B = contactDuCoup(d, s, sol), v = (b - c.t) / (d.t - c.t);
+    if (d.genre === 'volee' || d.genre === 'chandelle') return parDessus(A, B, v, H * 0.035);
+    const cote = d.qui ? 1 : -1, tb = (c.t + d.t) / 2;
+    let xb = c.genre === 'service' ? W * (0.5 + 0.14 * cote) : A[0] + (B[0] - A[0]) * 0.72;
+    xb = cote > 0 ? Math.max(xb, W * 0.56) : Math.min(xb, W * 0.44);
+    if (b < tb) return parDessus(A, [xb, sol], (b - c.t) / (tb - c.t), H * (0.08 + 0.1 * fixe(i, 9)));
+    const w = (b - tb) / (d.t - tb);
+    return { x: xb + (B[0] - xb) * w, y: sol - (sol - B[1]) * (1 - (1 - w) * (1 - w)), rebondi: [tb, xb] };
+  }
+  // Ce que fait le chat q au temps b : il court, frappe, saute trop tard, boude assis, ou saute de joie, la raquette en l'air.
+  function etatChat(q, b, s, sol) {
+    const { x, foulee } = allure(q, b, s), at = ATTITUDES[q].find(a => b >= a.de && b < a.a);
+    const e = { x, y: sol, dir: q ? -1 : 1, pose: 'course', phase: foulee, pente: 0, angle: PRETE, avant: null, posee: false };
+    if (at && at.pose === 'saut') {
+      const v = (b - at.de) / (at.a - at.de);
+      Object.assign(e, { y: sol - H * 0.09 * Math.sin(Math.PI * v), pose: 'saut', pente: 1 - 2 * v, angle: -1.45 });
+    } else if (at && at.pose === 'assis') {
+      Object.assign(e, { pose: 'assis', posee: true });
+    } else if (at && at.pose === 'joie') {
+      const h = Math.abs(Math.sin(Math.PI * (b - at.de)));
+      Object.assign(e, { y: sol - H * 0.045 * h, pose: h > 0.25 ? 'saut' : 'course', phase: 0, angle: -1.95 + 0.35 * Math.sin(2 * Math.PI * (b - at.de)) });
+    } else {
+      for (const c of COUPS) {
+        if (c.t > b + 1) break;
+        if (c.qui !== q) continue;
+        const a = geste(c.genre, b - c.t);
+        if (a !== null) { e.angle = a; e.avant = geste(c.genre, b - c.t - 0.05); break; }
+      }
+    }
+    return e;
+  }
+  // La raquette, tenue à l'épaule : un manche crème, un tamis cordé ; a : son angle ; avant : l'angle d'un instant plus tôt,
+  // pour la traînée du geste. aplat : posée par terre, devant le chat assis.
+  function raquette(x, y, s, dir, a, avant, coul, P, aplat = false) {
+    const L = 0.22 * s, rx = 0.15 * s, ry = 0.105 * s;
+    g.save(); g.translate(x, y);
+    if (aplat) g.scale(dir, 0.3); else { g.scale(dir, 1); g.translate(0.3 * s, -0.36 * s); }
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    if (avant !== null && Math.abs(a - avant) > 0.12) {
+      g.fillStyle = rgba(P.trait, 0.25);
+      g.beginPath(); g.arc(0, 0, L + 2 * rx, avant, a, a < avant); g.arc(0, 0, L, a, avant, a >= avant); g.closePath(); g.fill();
+    }
+    g.rotate(a);
+    g.strokeStyle = P.trait; g.lineWidth = 0.04 * s; g.beginPath(); g.moveTo(0, 0); g.lineTo(L, 0); g.stroke();
+    const t = new Path2D(); t.ellipse(L + rx, 0, rx, ry, 0, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(0, 0, 0, 0.6)'; g.fill(t);
+    g.save(); g.clip(t);
+    g.strokeStyle = rgba(P.trait, 0.6); g.lineWidth = Math.max(1, 0.01 * s); g.beginPath();
+    for (let k = -3; k <= 3; k++) {
+      g.moveTo(L + rx + k * rx / 3.5, -ry); g.lineTo(L + rx + k * rx / 3.5, ry);
+      g.moveTo(L, k * ry / 3.5); g.lineTo(L + 2 * rx, k * ry / 3.5);
+    }
+    g.stroke(); g.restore();
+    g.strokeStyle = coul; g.lineWidth = 0.04 * s; g.stroke(t);
+    g.restore();
+  }
+  // La boule à facettes : des rangs de petits miroirs qui tournent ; quelques-uns brillent sur chaque temps.
+  // coeur, de 0 à 1 : la balle la touche, un éclair, et elle devient un cœur à facettes.
+  function bouleAFacettes(x, y, R, tour, b, P, coeur) {
+    const fb = b - Math.floor(b), n = Math.floor(b), enCoeur = coeur >= 0.35;
+    const k = coeur <= 0 ? 1 : enCoeur ? rebond(Math.min(1, (coeur - 0.35) / 0.65)) : 1 - 0.6 * coeur / 0.35;
+    const r = enCoeur ? R * 1.5 : R, contour = new Path2D();
+    if (enCoeur) {
+      contour.moveTo(0, r * 0.75);
+      contour.bezierCurveTo(-r * 1.1, 0, -r * 0.6, -r * 0.95, 0, -r * 0.35);
+      contour.bezierCurveTo(r * 0.6, -r * 0.95, r * 1.1, 0, 0, r * 0.75);
+      contour.closePath();
+    } else contour.arc(0, 0, r, 0, Math.PI * 2);
+    g.save(); g.translate(x, y); g.scale(k, k);
+    g.fillStyle = enCoeur ? '#2a0509' : '#18181b'; g.fill(contour);
+    g.save(); g.clip(contour);
+    const rangs = 9, dphi = Math.PI / rangs, brillants = [JAUNE, P.trait, ...GLITCH];
+    for (let j = 0; j < rangs; j++) {
+      const phi = -Math.PI / 2 + (j + 0.5) * dphi, cr = Math.cos(phi), yy = r * Math.sin(phi), hh = r * cr * dphi * 0.84 + 0.5;
+      const nb = Math.max(4, Math.round(24 * cr));
+      for (let i = 0; i < nb; i++) {
+        const lam = tour + (i + 0.5) / nb * Math.PI * 2 + j * 0.37, c = Math.cos(lam);
+        if (c <= 0.04) continue;
+        const ww = Math.PI * 2 * r * cr / nb * c * 0.84, xx = r * cr * Math.sin(lam);
+        const lum = 0.16 + 0.55 * Math.max(0, 0.6 * c - 0.4 * Math.sin(phi)) + 0.15 * fixe(j * 41 + i, 5);
+        const brille = fixe(j * 41 + i, n) > 0.9 ? pic(fb) : 0;
+        g.fillStyle = brille ? rgba(enCoeur ? '#ffffff' : brillants[(i + j) % brillants.length], 0.5 + 0.5 * brille)
+          : rgba(enCoeur ? ((i + j) % 3 ? ROUGE : ROSE) : P.trait, Math.min(1, lum));
+        g.fillRect(xx - ww / 2, yy - hh / 2, ww, hh);
+      }
+    }
+    g.restore();
+    g.strokeStyle = enCoeur ? ROSE : rgba(P.trait, 0.7); g.lineWidth = Math.max(1, R * 0.04); g.stroke(contour);
+    g.fillStyle = 'rgba(255, 255, 255, 0.5)'; g.beginPath(); g.ellipse(-r * 0.35, -r * 0.4, r * 0.16, r * 0.09, -0.6, 0, Math.PI * 2); g.fill();
+    g.restore();
+    const e = pic(fb);   // les éclats, sur chaque temps
+    if (e > 0) for (let j = 0; j < 3; j++) {
+      const ang = fixe(j, n) * Math.PI * 2, d = R * k * (0.75 + 0.35 * fixe(j + 3, n));
+      forme('scintille', x + Math.cos(ang) * d, y + Math.sin(ang) * d, R * 0.45 * e, 0, j ? P.trait : JAUNE, null, e);
+    }
+    if (coeur > 0 && coeur < 0.7) {
+      const f = 1 - Math.abs(coeur - 0.35) / 0.35;
+      g.fillStyle = rgba('#ffffff', 0.7 * f); g.beginPath(); g.arc(x, y, R * (1 + f), 0, Math.PI * 2); g.fill();
+    }
+  }
+  function sceneMatch(P, pasF) {
+    const C = MATCH, longue = C.mesures * 16;
+    const u = Math.max(0, pasF - S.sceneDepuis * 16), ui = u % longue, b = ui / 4, tps = Math.floor(b), fb = b - tps;
+    const s = H * 0.17, sol = H * 0.775, lw = Math.max(1.5, H * 0.0035);
+    const enVolees = b >= C.volees && b < C.chandelle, enCoeur = b >= C.coeur, coeur = Math.max(0, Math.min(1, (b - C.coeur) * 2));
+    const tour = Math.PI / 8 * (b + Math.max(0, Math.min(b, C.chandelle) - C.volees) + 2 * Math.max(0, b - C.coeur));
+    if (enCoeur && uneFois('match', Math.floor(u / longue)) && S.glitch) S.rafale = S.pos + 1.5;
+
+    // le panneau du score, suspendu au plafond ; la boule à facettes descend dessous pendant la première mesure
+    const ch = Math.min(H * 0.062, W * 0.4 / (13 * 0.82)), cw = ch * 0.74, esp = ch * 0.08, pad = ch * 0.2, yP = H * 0.022;
+    const largP = 13 * (cw + esp) - esp, basP = yP + ch + pad, R = H * 0.055;
+    const yBoule = basP - R + (H * 0.03 + 2 * R) * lisse(Math.min(1, b / 4));
+
+    const balle = balleDuMatch(b, s, sol, yBoule), etats = [0, 1].map(q => etatChat(q, b, s, sol));
+    let liesse = enCoeur ? C.coeur : -1, vainqueur = -1;   // la fin d'un point, pendant trois temps : on fête ça
+    C.gagnants.forEach((w, p) => { const t = C.entree + p * C.point + w + 1; if (b >= t && b < t + 3) { liesse = t; vainqueur = w % 2 ? 0 : 1; } });
+    const cible = balle ? balle.x : vainqueur >= 0 ? etats[vainqueur].x : W / 2;
+
+    // le public, sur trois rangs de gradins : des chats qui suivent la balle des yeux, hochent la tête sur 2 et 4, et sautent
+    // quand un point se termine
+    g.fillStyle = '#000'; g.fillRect(0, H * 0.45, W, H * 0.55);
+    g.strokeStyle = rgba(P.trait, 0.3); g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(0, H * 0.45); g.lineTo(W, H * 0.45); g.stroke();
+    const hoche = tps % 2 === 1 ? H * 0.006 * pic(fb) : 0;
+    [[0.5, 0.019], [0.56, 0.022], [0.62, 0.025]].forEach(([yr, rr], j) => {
+      const r = H * rr, y = H * yr, pas = r * 2.7, tetes = new Path2D(), yeux = new Path2D();
+      for (let k = 0, x = (j % 2 ? pas / 2 : 0) - pas / 2; x < W + pas; k++, x += pas) {
+        const id = j * 101 + k, ne = b - 3 * fixe(id, 7);
+        if (ne < 0) continue;
+        const rk = r * (ne < 0.5 ? rebond(ne / 0.5) : 1);
+        const saut = liesse >= 0 ? H * 0.018 * Math.abs(Math.sin(Math.PI * (b - liesse) + fixe(id, 8) * 3)) : hoche;
+        const hy = y - saut, regard = Math.max(-1, Math.min(1, (cible - x) / (W * 0.25)));
+        tetes.moveTo(x + rk, hy); tetes.arc(x, hy, rk, 0, Math.PI * 2);
+        for (const c of [-1, 1]) {
+          tetes.moveTo(x + c * 0.9 * rk, hy - 0.25 * rk); tetes.lineTo(x + c * 0.66 * rk, hy - 1.3 * rk); tetes.lineTo(x + c * 0.12 * rk, hy - 0.88 * rk); tetes.closePath();
+          const ex = x + (c * 0.36 + regard * 0.2) * rk;
+          yeux.moveTo(ex + rk * 0.15, hy); yeux.arc(ex, hy, rk * 0.15, 0, Math.PI * 2);
+        }
+      }
+      g.strokeStyle = rgba(P.trait, 0.45); g.lineWidth = Math.max(1, r * 0.14); g.lineJoin = 'round'; g.stroke(tetes);
+      g.fillStyle = '#000'; g.fill(tetes);
+      g.fillStyle = JAUNE; g.fill(yeux);
+    });
+    // la bâche, au bord du court
+    const yB = H * 0.645, hB = H * 0.028;
+    g.fillStyle = '#000'; g.fillRect(0, yB, W, hB);
+    g.strokeStyle = rgba(P.trait, 0.5); g.lineWidth = lw * 0.6; g.strokeRect(-lw, yB, W + 2 * lw, hB);
+    g.save(); g.beginPath(); g.rect(0, yB, W, hB); g.clip();
+    g.font = POLICE(hB * 0.6); g.textBaseline = 'middle'; g.textAlign = 'start';
+    g.fillStyle = rgba(P.c[0] === P.trait ? P.trait : P.c[0], 0.85);
+    const motif = 'MUSIQUE OPTIMISTE ♥ ', lm = g.measureText(motif).width, dm = (b * W * 0.01) % lm;
+    for (let x = -dm; x < W; x += lm) g.fillText(motif, x, yB + hB * 0.55);
+    g.restore(); g.textBaseline = 'alphabetic';
+
+    // la piste : seize dalles sur trois rangs ; sur chaque temps, quelques-unes s'allument ; celle où la balle rebondit, en jaune
+    const court = (cx, d) => [W / 2 + cx * W * (0.4 + 0.06 * d) + (0.5 - d) * W * 0.08, H * (0.68 + 0.19 * d)];
+    const quad = (p1, p2, p3, p4) => { g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.lineTo(p4[0], p4[1]); g.closePath(); };
+    const rb = balle && balle.rebondi && b - balle.rebondi[0] < 0.75 ? balle.rebondi : null;
+    const colRb = rb ? Math.floor(((rb[1] - W / 2) / (W * 0.43) + 1) * 8) : -1;
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 16; i++) {
+      let a = fixe(i * 3 + j, tps) > (enCoeur ? 0.55 : 0.8) ? 0.2 * (1 - 0.6 * fb) : 0;
+      let coul = enCoeur ? [ROUGE, ROSE, P.c[2], P.trait][(i + j + tps) % 4] : P.c[(i + j + tps) % 4];
+      if (rb && j === 1 && i === colRb) { const f = 0.6 * (1 - (b - rb[0]) / 0.75); if (f > a) { a = f; coul = JAUNE; } }
+      if (a <= 0.01) continue;
+      quad(court(-1 + i / 8, j / 3), court(-1 + (i + 1) / 8, j / 3), court(-1 + (i + 1) / 8, (j + 1) / 3), court(-1 + i / 8, (j + 1) / 3));
+      g.fillStyle = rgba(coul, a); g.fill();
+    }
+    g.strokeStyle = rgba(P.trait, 0.8); g.lineWidth = lw; g.lineCap = 'butt'; g.beginPath();
+    for (const [a, z] of [[[-1, 0], [1, 0]], [[-1, 1], [1, 1]], [[-1, 0], [-1, 1]], [[1, 0], [1, 1]], [[-0.54, 0], [-0.54, 1]],
+      [[0.54, 0], [0.54, 1]], [[-0.54, 0.5], [0.54, 0.5]], [[-1, 0.5], [-0.96, 0.5]], [[1, 0.5], [0.96, 0.5]]]) {
+      const p = court(...a), q = court(...z); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]);
+    }
+    g.stroke();
+
+    // les reflets de la boule, qui balaient la salle ; sur chaque temps, ils s'allument plus fort et des rayons partent d'elle
+    g.globalCompositeOperation = 'lighter';
+    const eclat = pic(fb);
+    if (b >= 3) for (let k = 0; k < 16; k++) {
+      const lam = tour + k / 16 * Math.PI * 2 + fixe(k, 1) * 0.4, face = Math.cos(lam);
+      if (face <= 0) continue;
+      const x = W / 2 + Math.sin(lam) * W * 0.62, y = H * (0.12 + 0.56 * fixe(k, 2)), r = H * (0.028 + 0.022 * fixe(k, 3));
+      const a = (0.09 + 0.16 * eclat) * Math.sqrt(face);
+      if (enCoeur) forme('coeur', x, y, r * 1.3, 0, k % 2 ? ROSE : ROUGE, null, Math.min(1, a * 1.8));
+      else { g.fillStyle = rgba(k % 2 ? GLITCH[k % 3] : P.c[k % 4], a); g.beginPath(); g.ellipse(x, y, r * (0.45 + 0.55 * face), r, 0, 0, Math.PI * 2); g.fill(); }
+    }
+    if (eclat > 0 && b >= 4) {
+      g.lineWidth = Math.max(1, H * 0.004);
+      for (let k = 0; k < 7; k++) {
+        const ang = Math.PI * (0.12 + 0.76 * (k + 0.5) / 7) + 0.25 * Math.sin(tour * 2 + k);
+        g.strokeStyle = rgba(enCoeur ? ROSE : k % 2 ? P.trait : P.c[k % 4], 0.2 * eclat);
+        g.beginPath(); g.moveTo(W / 2, yBoule); g.lineTo(W / 2 + Math.cos(ang) * H * 1.3, yBoule + Math.sin(ang) * H * 1.3); g.stroke();
+      }
+    }
+    g.globalCompositeOperation = 'source-over';
+
+    // le filet, presque de profil : deux poteaux, les mailles, la bande blanche
+    const [fx, fy] = court(0, 0), [nx, ny] = court(0, 1), hf = H * 0.058, hn = H * 0.072;
+    quad([fx, fy], [fx, fy - hf], [nx, ny - hn], [nx, ny]);
+    g.fillStyle = rgba(P.trait, 0.07); g.fill();
+    g.save(); g.clip();
+    g.strokeStyle = rgba(P.trait, 0.3); g.lineWidth = Math.max(1, lw * 0.35); g.beginPath();
+    for (let k = 1; k < 12; k++) { const v = k / 12; g.moveTo(fx + (nx - fx) * v, fy + (ny - fy) * v); g.lineTo(fx + (nx - fx) * v, fy - hf + (ny - hn - fy + hf) * v); }
+    for (let k = 1; k < 4; k++) { const v = k / 4; g.moveTo(fx, fy - hf * v); g.lineTo(nx, ny - hn * v); }
+    g.stroke(); g.restore();
+    g.strokeStyle = P.trait; g.lineCap = 'round';
+    g.lineWidth = lw * 1.5; g.beginPath(); g.moveTo(fx, fy - hf); g.lineTo(nx, ny - hn); g.stroke();
+    g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(fx, fy + lw); g.lineTo(fx, fy - hf - lw); g.moveTo(nx, ny + lw); g.lineTo(nx, ny - hn - lw); g.stroke();
+
+    // la boule, au bout de son fil
+    g.strokeStyle = rgba(P.trait, 0.6); g.lineWidth = Math.max(1, lw * 0.5);
+    g.beginPath(); g.moveTo(W / 2, basP); g.lineTo(W / 2, Math.max(basP, yBoule - R)); g.stroke();
+    bouleAFacettes(W / 2, yBoule, R, tour, b, P, coeur);
+
+    // le rebond, sur le contretemps : un petit cercle au sol ; et la trace de la balle, sous elle
+    if (rb && b - rb[0] < 0.45) {
+      const v = (b - rb[0]) / 0.45;
+      g.strokeStyle = rgba(JAUNE, 0.8 * (1 - v)); g.lineWidth = Math.max(1, lw * 0.8);
+      g.beginPath(); g.ellipse(rb[1], sol, H * (0.012 + 0.05 * v), H * (0.004 + 0.014 * v), 0, 0, Math.PI * 2); g.stroke();
+    }
+    if (balle) {
+      const k = Math.max(0, 1 - (sol - balle.y) / (H * 0.45));
+      g.fillStyle = rgba(P.trait, 0.2 * k); g.beginPath(); g.ellipse(balle.x, sol, H * 0.02 * (0.5 + 0.5 * k), H * 0.006, 0, 0, Math.PI * 2); g.fill();
+    }
+
+    // les deux chats : celui de Dr. John à gauche, au trait crème, la raquette rouge ; en face, l'autre, au trait de couleur
+    const autre = [P.c[0], P.c[1]].find(c => c !== P.trait && c !== ROUGE) || ROSE;
+    const robes = [P, { ...P, trait: autre }], cadres = [ROUGE, autre];
+    etats.forEach((e, q) => {
+      if (S.chat) chat(e.x, e.y, s, e.pose, e.dir, e.phase, robes[q], e.pente);
+      if (e.posee) raquette(e.x + e.dir * 0.3 * s, sol, s, e.dir, 0, null, cadres[q], P, true);
+      else raquette(e.x, e.y, s, e.dir, e.angle, e.avant, cadres[q], P);
+    });
+
+    // la balle et sa traînée ; l'éclat de chaque frappe, sur le temps
+    const rB = H * 0.015;
+    if (balle) {
+      for (let k = 4; k >= 1; k--) {
+        const t = balleDuMatch(b - 0.03 * k, s, sol, yBoule);
+        if (!t) continue;
+        g.fillStyle = rgba(JAUNE, 0.3 * (1 - k / 5)); g.beginPath(); g.arc(t.x, t.y, rB * (1 - k * 0.12), 0, Math.PI * 2); g.fill();
+      }
+      g.fillStyle = JAUNE; g.beginPath(); g.arc(balle.x, balle.y, rB, 0, Math.PI * 2); g.fill();
+      g.save(); g.clip();
+      g.strokeStyle = 'rgba(255, 255, 255, 0.85)'; g.lineWidth = Math.max(1, rB * 0.2);
+      for (const c of [-1, 1]) { g.beginPath(); g.arc(balle.x + c * Math.cos(b * 7) * rB * 1.35, balle.y + c * Math.sin(b * 7) * rB * 1.35, rB, 0, Math.PI * 2); g.stroke(); }
+      g.restore();
+    }
+    for (const c of COUPS) {
+      if (c.t > b) break;
+      const v = (b - c.t) / 0.3;
+      if (v >= 1) continue;
+      const A = contactDuCoup(c, s, sol);
+      forme('eclat', A[0], A[1], H * 0.03 * (0.6 + 0.7 * v) * (c.genre === 'service' ? 1.4 : 1), v * 2, c.genre === 'volee' ? P.trait : JAUNE, null, 1 - v);
+    }
+
+    // les cœurs : une gerbe pour le gagnant de chaque point ; à la fin, la boule devenue cœur en éclate, puis il en pleut
+    if (vainqueur >= 0 && b - liesse < 1.5) {
+      const e = etats[vainqueur], v = (b - liesse) / 1.5;
+      for (let j = 0; j < 9; j++) {
+        const ang = -Math.PI / 2 + (j - 4) * 0.42, d = s * (0.35 + 0.9 * v);
+        forme('coeur', e.x + Math.cos(ang) * d, e.y - s * 0.75 + Math.sin(ang) * d, s * 0.11 * (1 - v) + 1, 0, [ROUGE, P.c[2], ROSE][j % 3], null, 1 - v);
+      }
+    }
+    if (enCoeur) {
+      const v = b - C.coeur, couleurs = [ROUGE, ROSE, JAUNE, P.trait, ...GLITCH];
+      if (v < 2) for (let k = 0; k < 40; k++) {
+        const ang = fixe(k, 31) * Math.PI * 2, d = H * (0.08 + 0.45 * fixe(k, 32)) * v / 2;
+        forme('coeur', W / 2 + Math.cos(ang) * d, yBoule + Math.sin(ang) * d + H * 0.2 * (v / 2) * (v / 2), H * (0.012 + 0.018 * fixe(k, 33)),
+          Math.sin(ang + v * 3) * 0.4, couleurs[k % couleurs.length], null, 1 - v / 2);
+      }
+      for (let k = 0; k < 30; k++) {
+        const age = (v + 3 * fixe(k, 34)) % 3;
+        if (age > v) continue;
+        forme('coeur', W * (0.06 + 0.88 * fixe(k, 35)) + Math.sin(age * 2 + k) * H * 0.02, H * (-0.04 + 0.36 * age), H * (0.01 + 0.012 * fixe(k, 36)),
+          Math.sin(age * 3 + k) * 0.3, couleurs[k % couleurs.length], null, 0.85);
+      }
+    }
+
+    // le panneau : deux câbles, un cadre, et le score en volets
+    let texte = b < 4 ? 'ON JOUE !' : SCORES[0], depuis = b < 4 ? 0 : 4;
+    C.gagnants.forEach((w, p) => { const t = C.entree + p * C.point + w + 1; if (b >= t) { texte = SCORES[p + 1]; depuis = t; } });
+    if (enCoeur) { texte = SCORES[0]; depuis = C.coeur; }
+    const xP = W / 2 - largP / 2;
+    g.strokeStyle = rgba(P.trait, 0.5); g.lineWidth = Math.max(1, lw * 0.5); g.beginPath();
+    for (const v of [0.12, 0.88]) { g.moveTo(xP + largP * v, 0); g.lineTo(xP + largP * v, yP - pad); }
+    g.stroke();
+    g.fillStyle = '#0b0b0d'; rond(xP - pad, yP - pad, largP + 2 * pad, ch + 2 * pad, pad * 0.8); g.fill();
+    g.strokeStyle = rgba(P.trait, 0.4); g.stroke();
+    const lt = [...texte].length * (cw + esp) - esp;
+    tableau(texte, W / 2 - lt / 2, yP, cw, ch, esp, performance.now() - (b - depuis) * 60000 / Math.max(40, S.bpm), depuis, P);
+
+    // le tableau de bord : la balle et les coups de l'échange ; la vitesse de la balle, qui est le tempo, et qui double au filet
+    const hh = H * 0.055, yh = H - hh * 2.1;
+    g.fillStyle = JAUNE; g.beginPath(); g.arc(W * 0.045, yh + hh * 0.5, hh * 0.36, 0, Math.PI * 2); g.fill();
+    g.save(); g.clip(); g.strokeStyle = 'rgba(255, 255, 255, 0.85)'; g.lineWidth = hh * 0.06;
+    for (const c of [-1, 1]) { g.beginPath(); g.arc(W * 0.045 + c * hh * 0.5, yh + hh * 0.5, hh * 0.36, 0, Math.PI * 2); g.stroke(); }
+    g.restore();
+    let n = 0;
+    for (const c of COUPS) { if (c.t > b) break; n = c.n; }
+    const coups = String(n).padStart(2, '0');
+    for (let j = 0; j < 2; j++) chiffre7(coups[j], W * 0.075 + j * hh * 0.75, yh, hh);
+    const vitesse = String(Math.round(S.bpm * (enVolees ? 2 : 1)) % 1000).padStart(3, '0'), xv = W * 0.965 - hh * 4.2;
+    for (let j = 0; j < 3; j++) chiffre7(vitesse[j], xv + j * hh * 0.75, yh, hh);
+    g.font = POLICE(hh * 0.42); g.fillStyle = P.trait; g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+    g.fillText('KM/H', xv + hh * 2.45, yh + hh);
+    if (enVolees) {
+      const k = 1 + 0.12 * Math.max(0, 1 - (b * 2 % 1) * 2.5);
+      g.save(); g.translate(xv - hh * 0.95, yh + hh * 0.5); g.rotate(-0.08); g.scale(k, k);
+      g.fillStyle = P.c[0]; g.fillRect(-hh * 0.6, -hh * 0.42, hh * 1.2, hh * 0.84);
+      g.font = POLICE(hh * 0.6); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('×2', 0, hh * 0.03);
+      g.restore(); g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+    }
+
+    // jeu, set et amour
+    if (b >= C.coeur + 0.5) {
+      const age = (b - C.coeur - 0.5) * 4, k = age < 2 ? rebond(age / 2) : 1 + 0.03 * S.kick, mot = 'JEU, SET ET AMOUR !';
+      let taille = H * 0.085;
+      g.font = POLICE(taille);
+      let larg = g.measureText(mot).width;
+      if (larg > W * 0.8) { taille *= W * 0.8 / larg; g.font = POLICE(taille); larg = g.measureText(mot).width; }
+      const bx = larg / 2 + taille * 0.45, bh = taille * 1.15;
+      g.save(); g.translate(W / 2, H * 0.4); g.rotate(-0.04); g.scale(k, k);
+      g.fillStyle = P.c[0]; g.fillRect(-bx, -bh / 2, bx * 2, bh);
+      g.fillStyle = '#000'; g.textAlign = 'center'; g.fillText(mot, 0, taille * 0.36);
+      g.restore(); g.textAlign = 'start';
+    }
+  }
+
   /* ---------- le jeu de chaque morceau ---------- */
   // Rangé par titre, comme les emblèmes : dans son morceau, le jeu revient de lui-même, après trois autres scènes, et la
   // touche 7 le lance quand on veut. Un morceau sans jeu n'en a pas dans la rotation ; la touche 7 y lance la course.
   const JEUX = {
     stop: { nom: 'course', dessin: sceneCourse, mesures: COURSE.mesures },
     encore: { nom: 'looping', dessin: sceneLooping, mesures: LOOPING.mesures },
+    amour: { nom: 'match', dessin: sceneMatch, mesures: MATCH.mesures },
   };
   const jeu = () => JEUX[morceauCle()] || JEUX.stop;
   const enJeu = v => v === 'jeu' || Object.values(JEUX).some(j => j.nom === v);
 
-  const DESSIN = { titre: sceneTitre, pas: scenePas, trame: sceneTrame, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, jeu: (P, pasF) => jeu().dessin(P, pasF), course: sceneCourse, looping: sceneLooping, facade: sceneFacade, accueil: sceneFacade, fin: sceneFacade };
+  const DESSIN = { titre: sceneTitre, pas: scenePas, trame: sceneTrame, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, jeu: (P, pasF) => jeu().dessin(P, pasF), course: sceneCourse, looping: sceneLooping, match: sceneMatch, facade: sceneFacade, accueil: sceneFacade, fin: sceneFacade };
 
   /* ---------- le morceau en cours, en haut à gauche ---------- */
   // Le numéro en sept segments rouges, comme sur les machines, puis le titre en capitales.
