@@ -130,7 +130,7 @@
         <summary>Toutes les touches</summary>
         <table>
           <tr><td>← →</td><td>morceau précédent / suivant</td></tr>
-          <tr><td>1 2 3 4 5 6 7</td><td>scène : titre · pas · trame (la pochette) · soleil · ondes · mot · course (elle revient d'elle-même dans « Stop ! »)</td></tr>
+          <tr><td>1 2 3 4 5 6 7</td><td>scène : titre · pas · trame (la pochette) · soleil · ondes · mot · jeu (celui du morceau : la course dans « Stop ! », le looping dans « Encore », la course ailleurs ; dans son morceau, il revient de lui-même)</td></tr>
           <tr><td>0</td><td>la façade (avant le premier morceau : l'accueil)</td></tr>
           <tr><td>9</td><td>l'écran de fin</td></tr>
           <tr><td>A</td><td>rotation automatique des scènes, toutes les 16 mesures</td></tr>
@@ -210,7 +210,7 @@
   const parmi = liste => liste[Math.floor(Math.random() * liste.length)];
 
   /* ---------- état ---------- */
-  const SCENES = ['titre', 'pas', 'trame', 'soleil', 'ondes', 'mot', 'course'];
+  const SCENES = ['titre', 'pas', 'trame', 'soleil', 'ondes', 'mot', 'jeu'];   // 'jeu' : celui du morceau (voir JEUX)
   const q = new URLSearchParams(location.search);
   const S = {
     morceau: Math.max(0, Math.min(M.length - 1, (parseInt(q.get('morceau'), 10) || 1) - 1)),
@@ -259,7 +259,7 @@
     finVue: false, finDepuis: 0, finT0: 0,   // l'écran de fin : depuis quand (en pas, et en millisecondes)
     stopJoue: false,       // « Stop ! » a été joué : la fin viendra toute seule
     coeurs: [], coeursAcc: [0, 0],           // les cœurs de la fin
-    scenesSansCourse: 3, avantCourse: null,  // dans « Stop ! », la course revient après trois autres scènes
+    scenesSansJeu: 3, avantJeu: null,        // le jeu d'un morceau revient après trois autres scènes
   };
   let W = 0, H = 0;
 
@@ -1385,7 +1385,316 @@
     }
   }
 
-  const DESSIN = { titre: sceneTitre, pas: scenePas, trame: sceneTrame, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, course: sceneCourse, facade: sceneFacade, accueil: sceneFacade, fin: sceneFacade };
+  /* ---------- le looping, dans « Encore » : le chat aviateur écrit « ENCORE ! » dans le ciel, puis l'efface ---------- */
+  // Seize mesures, en miroir, comme le morceau, qui s'endort dans l'ordre où il s'est réveillé : l'avion décolle, écrit une
+  // lettre par mesure (le O est un looping), enchaîne huit loopings, puis repasse sur le mot, qui s'envole dans l'ordre inverse,
+  // et repart par où il est venu. Les grands gestes vont au temps ; les petits, au double temps, le ressenti du morceau quand
+  // la grosse caisse tombe sur toutes les croches : les perles de fumée, l'hélice, les loopings (un quart de tour par croche),
+  // les cœurs, la vague des lettres, le « ×2 » du tempo. La TR-6S, elle, envoie toujours le même tempo.
+  const LOOPING = {
+    mesures: 16,
+    trace: 12,      // une lettre s'écrit sur trois temps ; sur le quatrième, l'avion file vers la suivante
+    boucles: 128,   // les huit loopings, en double temps, de la mesure 8…
+    retour: 192,    // … à la mesure 12 ; l'avion repasse alors sur le mot
+    vol: 60,        // le retour, en doubles croches : l'avion est sorti de l'écran un temps avant la fin
+  };
+  // des tracés échantillonnés, en points [x, y]
+  const arcPts = (cx, cy, rx, ry, a0, a1, n = 48) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+  const lignePts = (a, b, n = 16) => Array.from({ length: n + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]);
+  const bezPts = (p0, c1, c2, p3, n = 40) => Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n, s = 1 - t, a = s * s * s, b = 3 * s * s * t, c = 3 * s * t * t, d = t * t * t;
+    return [a * p0[0] + b * c1[0] + c * c2[0] + d * p3[0], a * p0[1] + b * c1[1] + c * c2[1] + d * p3[1]];
+  });
+  // une ligne brisée aux coins arrondis, comme les virages d'un avion
+  function coinsRonds(s, r) {
+    const pts = [];
+    let depart = s[0];
+    for (let i = 1; i < s.length; i++) {
+      const a = s[i - 1], b = s[i], c = s[i + 1];
+      if (!c) { pts.push(...lignePts(depart, b)); break; }
+      const la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), ra = Math.min(r, la / 2) / la, rc = Math.min(r, lc / 2) / lc;
+      const p = [b[0] + (a[0] - b[0]) * ra, b[1] + (a[1] - b[1]) * ra], q = [b[0] + (c[0] - b[0]) * rc, b[1] + (c[1] - b[1]) * rc];
+      pts.push(...lignePts(depart, p));
+      for (let k = 1; k <= 10; k++) { const t = k / 10, u = 1 - t; pts.push([u * u * p[0] + 2 * u * t * b[0] + t * t * q[0], u * u * p[1] + 2 * u * t * b[1] + t * t * q[1]]); }
+      depart = q;
+    }
+    return pts;
+  }
+  // Les lettres du ciel, chacune d'un seul trait de fumée, dans une boîte de hauteur 1 : [largeur, tracés] ; un tracé : [fumée, points].
+  const LETTRES_CIEL = (() => {
+    const PI = Math.PI;
+    const E = [0.76, [[true, [...arcPts(0.42, 0.25, 0.36, 0.25, -0.6, -1.5 * PI), ...arcPts(0.42, 0.55, 0.05, 0.05, -0.5 * PI, 0.5 * PI, 12), ...arcPts(0.42, 0.8, 0.38, 0.2, -0.5 * PI, -1.5 * PI - 0.6)]]]];
+    const N = [0.8, [[true, coinsRonds([[0.05, 1], [0.05, 0], [0.75, 1], [0.75, 0]], 0.1)]]];
+    const C = [0.88, [[true, arcPts(0.47, 0.5, 0.42, 0.5, -0.75, -2 * PI + 0.75)]]];
+    const O = [0.9, [[true, arcPts(0.45, 0.5, 0.42, 0.5, 0.5 * PI, -1.5 * PI - 0.25, 72)]]];   // le O : un looping
+    const R = [0.8, [[true, [...coinsRonds([[0.06, 1], [0.06, 0], [0.4, 0]], 0.1), ...arcPts(0.4, 0.26, 0.34, 0.26, -0.5 * PI, 0.5 * PI, 32), ...coinsRonds([[0.4, 0.52], [0.18, 0.52], [0.78, 1]], 0.08)]]]];
+    const EXCL = [0.3, [[true, lignePts([0.15, 0], [0.15, 0.64])], [false, lignePts([0.15, 0.64], [0.15, 0.84], 6)], [true, lignePts([0.15, 0.84], [0.15, 0.98], 6)]]];
+    return [E, N, C, O, R, E, EXCL];
+  })();
+  // un trajet : des points {x, y, p} (p : la fumée), et la distance parcourue jusqu'à chacun
+  function trajet(pts) {
+    const cum = new Float64Array(pts.length);
+    for (let i = 1; i < pts.length; i++) cum[i] = cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    return { pts, cum, L: cum[pts.length - 1] };
+  }
+  // le point du trajet à la distance l : la position, le cap (en radians) et la fumée
+  function surTrajet(tr, l) {
+    const { pts, cum } = tr, n = pts.length - 1;
+    l = Math.max(0, Math.min(tr.L, l));
+    let a = 0, b = n;
+    while (b - a > 1) { const m = (a + b) >> 1; if (cum[m] <= l) a = m; else b = m; }
+    const d = cum[b] - cum[a], t = d > 0 ? (l - cum[a]) / d : 0, i0 = Math.max(0, a - 2), i1 = Math.min(n, b + 2);
+    return { x: pts[a].x + (pts[b].x - pts[a].x) * t, y: pts[a].y + (pts[b].y - pts[a].y) * t, cap: Math.atan2(pts[i1].y - pts[i0].y, pts[i1].x - pts[i0].x), p: pts[b].p };
+  }
+  // La géométrie du looping, à l'échelle de l'écran : les lettres, les trajets de l'une à l'autre, la boucle, le retour.
+  // Le retour part vite et ralentit sur le mot : à la distance 1,4 τ − 0,4 τ² (τ, le temps du retour, de 0 à 1).
+  let geoLooping = null;
+  const tauRetour = x => (1.4 - Math.sqrt(1.96 - 1.6 * x)) / 0.8;
+  function geometrieLooping() {
+    if (geoLooping && geoLooping.cle === W + 'x' + H) return geoLooping;
+    const larg = LETTRES_CIEL.reduce((s, l) => s + l[0], 0) + 0.26 * (LETTRES_CIEL.length - 1) + 0.22;
+    const gh = Math.min(H * 0.23, W * 0.86 / larg), y0 = H * 0.2, xL = W / 2, yL = H * 0.66, rL = H * 0.13;
+    let x = (W - larg * gh) / 2;
+    const lettres = LETTRES_CIEL.map(([lg, traces], k) => {
+      if (k === LETTRES_CIEL.length - 1) x += 0.22 * gh;   // l'espace avant le point d'exclamation
+      const ox = x; x += (lg + 0.26) * gh;
+      const pts = [];
+      for (const [p, liste] of traces) for (const [px, py] of liste) pts.push({ x: ox + px * gh, y: y0 + py * gh, p });
+      return Object.assign(trajet(pts), { cx: ox + lg * gh / 2 });
+    });
+    const sens = (tr, fin) => { const q = surTrajet(tr, fin ? tr.L : 0); return [Math.cos(q.cap), Math.sin(q.cap)]; };
+    const bout = (tr, fin) => tr.pts[fin ? tr.pts.length - 1 : 0];
+    const relier = (a, ha, b, hb) => {
+      const d = Math.max(H * 0.08, 0.4 * Math.hypot(b.x - a.x, b.y - a.y));
+      return trajet(bezPts([a.x, a.y], [a.x + ha[0] * d, a.y + ha[1] * d], [b.x - hb[0] * d, b.y - hb[1] * d], [b.x, b.y]).map(([x, y]) => ({ x, y, p: false })));
+    };
+    const boucle = { x: xL, y: yL + rL }, der = lettres.length - 1;
+    const decollage = relier({ x: -W * 0.08, y: H * 1.02 }, [0.55, -0.83], bout(lettres[0], false), sens(lettres[0], false));
+    const approches = lettres.map((l, k) => relier(bout(l, true), sens(l, true), k < der ? bout(lettres[k + 1], false) : boucle, k < der ? sens(lettres[k + 1], false) : [1, 0]));
+    // le retour : la sortie de la boucle, un demi-looping vers le haut, puis le vol vers la gauche, au milieu du mot
+    const yMot = y0 + gh / 2, rI = (yL + rL - yMot) / 2, xI = Math.min(W * 0.84, W * 0.97 - rI);
+    const retour = trajet([...lignePts([xL, yL + rL], [xI, yL + rL], 24), ...arcPts(xI, yL + rL - rI, rI, rI, 0.5 * Math.PI, -0.5 * Math.PI), ...lignePts([xI, yMot], [-W * 0.12, yMot], 60)].map(([x, y]) => ({ x, y, p: false })));
+    const demiTour = (xI - xL) + Math.PI * rI;
+    // chaque lettre s'envole sur la croche qui suit le passage de l'avion : « ! » d'abord, puis E, R, O, C, N, E
+    const envol = lettres.map(l => 2 * Math.ceil((LOOPING.retour + LOOPING.vol * tauRetour(Math.max(0, Math.min(1, (demiTour + xI - l.cx) / retour.L)))) / 2));
+    geoLooping = { cle: W + 'x' + H, lettres, decollage, approches, retour, demiTour, envol, xL, yL, rL };
+    return geoLooping;
+  }
+  // L'avion au pas ui du looping : où est sa queue (d'où sort la fumée), son cap, et s'il vole retourné (sy = -1)
+  function avionLooping(G, ui) {
+    const C = LOOPING;
+    if (ui < 16) return { ...surTrajet(G.decollage, G.decollage.L * ui / 16), sy: 1 };
+    if (ui < C.boucles) {
+      const k = Math.floor((ui - 16) / 16), v = ui - 16 - 16 * k, l = G.lettres[k], tr = k === 6 ? 8 : C.trace;
+      if (v < tr) return { ...surTrajet(l, l.L * v / tr), sy: 1 };
+      const a = G.approches[k];
+      return { ...surTrajet(a, a.L * (v - tr) / (16 - tr)), sy: 1 };
+    }
+    if (ui < C.retour) {   // un looping par demi-mesure : en bas, à droite, en haut, à gauche, une croche chacun
+      const ang = Math.PI / 2 - 2 * Math.PI * (ui - C.boucles) / 8;
+      return { x: G.xL + G.rL * Math.cos(ang), y: G.yL + G.rL * Math.sin(ang), cap: Math.atan2(-Math.cos(ang), Math.sin(ang)), sy: 1 };
+    }
+    if (ui < C.retour + C.vol) {   // après le demi-looping, il vole sur le dos ; un demi-tonneau le remet à l'endroit
+      const tau = (ui - C.retour) / C.vol, l = G.retour.L * (1.4 * tau - 0.4 * tau * tau);
+      return { ...surTrajet(G.retour, l), sy: 1 - 2 * lisse(Math.max(0, Math.min(1, (l - G.demiTour) / (H * 0.2)))), retour: true };
+    }
+    return null;
+  }
+  // Le biplan du chat, vu de côté, noir au trait crème, dans un repère où il mesure 1 : la queue en -0,5, le nez en +0,5.
+  const ellP = (cx, cy, rx, ry) => { const p = new Path2D(); p.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); return p; };
+  const AVION = {
+    fuselage: P2('M0.44 -0.075 C0.57 -0.07 0.57 0.07 0.44 0.075 L-0.3 0.05 L-0.5 0.012 L-0.5 -0.03 L-0.3 -0.06 Z'),
+    derive: P2('M-0.49 -0.02 L-0.47 -0.2 Q-0.44 -0.235 -0.4 -0.195 L-0.3 -0.055 Z'),
+    stab: ellP(-0.42, 0.005, 0.1, 0.022),
+    aileHaut: ellP(0.2, -0.215, 0.2, 0.045), aileBas: ellP(0.15, 0.08, 0.18, 0.038),
+    roue: ellP(0.17, 0.195, 0.042, 0.042),
+    tete: ellP(-0.13, -0.15, 0.11, 0.1), museau: ellP(-0.035, -0.12, 0.045, 0.035),
+    oreilles: [P2('M-0.22 -0.2 L-0.21 -0.32 L-0.15 -0.24 Z'), P2('M-0.11 -0.245 L-0.06 -0.33 L-0.04 -0.21 Z')],
+    coeur: P2('M-0.42 -0.09 C-0.47 -0.125 -0.445 -0.16 -0.42 -0.14 C-0.395 -0.16 -0.37 -0.125 -0.42 -0.09 Z'),
+  };
+  // (x, y) : la queue, d'où sort la fumée ; s : la longueur ; cap : où pointe le nez ; sy : 1 à l'endroit (sur le dos quand
+  // il file vers la gauche), -1 retourné ; bat : l'éclat de la croche. Le chat est aux commandes, lunettes sur le front,
+  // l'écharpe rouge de la course au vent.
+  function avion(x, y, s, cap, sy, P, pilote, bat) {
+    const c = Math.max(1.2, s * 0.022) / s, tt = performance.now() / 1000;
+    g.save(); g.translate(x, y); g.rotate(cap); g.scale(s, s * sy); g.translate(0.5, 0);
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    const pieces = [AVION.fuselage, AVION.derive, AVION.stab, AVION.aileHaut, AVION.aileBas, AVION.roue];
+    if (pilote) pieces.unshift(AVION.tete, AVION.museau, ...AVION.oreilles);
+    g.strokeStyle = P.trait; g.lineWidth = c * 2;
+    for (const p of pieces) g.stroke(p);
+    g.beginPath(); g.moveTo(0.1, -0.19); g.lineTo(0.09, 0.06); g.moveTo(0.3, -0.19); g.lineTo(0.26, 0.06); g.moveTo(0.14, 0.09); g.lineTo(0.17, 0.17); g.stroke();
+    g.fillStyle = '#000';
+    for (const p of pieces) g.fill(p);
+    g.fillStyle = ROUGE; g.fill(AVION.coeur);
+    if (pilote) {   // l'écharpe, qui flotte derrière lui ; l'œil jaune, qui cligne de temps en temps ; les lunettes d'aviateur
+      const vent = Math.sin(tt * 11) * 0.014 + Math.sin(tt * 17) * 0.009;
+      g.strokeStyle = ROUGE; g.lineWidth = 0.038;
+      for (const [oy, lg] of [[0, 0], [0.045, 0.07]]) {
+        g.beginPath(); g.moveTo(-0.17, -0.09 + oy * 0.3);
+        g.quadraticCurveTo(-0.31, -0.2 + oy + vent, -0.48 - lg, -0.17 + oy - vent * 2); g.stroke();
+      }
+      const ouvert = (tt % 3.3) < 0.12 ? 0.15 : 1;
+      g.fillStyle = JAUNE; g.beginPath(); g.ellipse(-0.07, -0.16, 0.022, 0.028 * ouvert, 0, 0, Math.PI * 2); g.fill();
+      if (ouvert === 1) { g.fillStyle = '#000'; g.beginPath(); g.ellipse(-0.064, -0.16, 0.007, 0.022, 0, 0, Math.PI * 2); g.fill(); }
+      g.strokeStyle = P.trait; g.lineWidth = c * 1.6;
+      g.beginPath(); g.arc(-0.1, -0.232, 0.028, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(-0.128, -0.236); g.quadraticCurveTo(-0.2, -0.24, -0.235, -0.17); g.stroke();
+    }
+    // l'hélice : un disque flou qui s'allume sur chaque croche, une pale qui tourne, le moyeu rouge
+    g.fillStyle = rgba(P.trait, 0.2 + 0.35 * bat); g.beginPath(); g.ellipse(0.555, 0, 0.014, 0.17, 0, 0, Math.PI * 2); g.fill();
+    const pale = Math.cos(tt * 37) * 0.17;
+    g.strokeStyle = P.trait; g.lineWidth = c * 2.2; g.beginPath(); g.moveTo(0.555, -pale); g.lineTo(0.555, pale); g.stroke();
+    g.fillStyle = ROUGE; g.beginPath(); g.arc(0.56, 0, 0.026, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+  // un nuage, noir au trait crème, comme le reste
+  function nuage(x, y, r, P) {
+    const p = new Path2D();
+    for (const [bx, by, br] of [[0, 0, 1], [-0.95, 0.3, 0.62], [0.95, 0.25, 0.7], [-0.4, -0.35, 0.7], [0.45, -0.3, 0.62]]) {
+      p.moveTo(x + (bx + br) * r, y + by * r); p.arc(x + bx * r, y + by * r, br * r, 0, Math.PI * 2);
+    }
+    g.strokeStyle = rgba(P.trait, 0.55); g.lineWidth = Math.max(2, r * 0.12); g.stroke(p);
+    g.fillStyle = '#000'; g.fill(p);
+  }
+  // La fumée d'une lettre, jusqu'à la distance lmax : un trait, des bouffées qui s'étalent en vieillissant, et une perle sur
+  // chaque croche, là où passait l'avion (la dernière éclate). envol : de 0 à 1, la lettre monte et s'efface ; hop : elle saute.
+  function fumeeLettre(l, lmax, coul, envol, hop, k, age, tr) {
+    const { pts, cum } = l, w = H * 0.018, a = 1 - envol;
+    g.save(); g.translate(0, -hop); g.lineCap = 'round'; g.lineJoin = 'round';
+    if (envol < 0.5) {
+      const p = new Path2D();
+      let ouvert = false;
+      for (let i = 1; i < pts.length && cum[i - 1] < lmax; i++) {
+        if (!pts[i].p) { ouvert = false; continue; }
+        let x = pts[i].x, y = pts[i].y;
+        if (cum[i] > lmax) { const t = (lmax - cum[i - 1]) / (cum[i] - cum[i - 1]); x = pts[i - 1].x + (x - pts[i - 1].x) * t; y = pts[i - 1].y + (y - pts[i - 1].y) * t; }
+        if (!ouvert) { p.moveTo(pts[i - 1].x, pts[i - 1].y); ouvert = true; }
+        p.lineTo(x, y);
+      }
+      g.strokeStyle = rgba(coul, 0.85 * (1 - envol * 2)); g.lineWidth = w; g.stroke(p);
+    }
+    const etale = 1 + 0.25 * Math.min(1, age / 32) + 1.6 * envol;
+    g.fillStyle = rgba(coul, 0.5 * a);
+    for (let d = 0, j = 0; d < lmax; d += w * 0.8, j++) {
+      const q = surTrajet(l, d);
+      if (!q.p) continue;
+      const f = fixe(k * 7 + 3, j);
+      g.beginPath(); g.arc(q.x - envol * H * 0.03 * f, q.y - envol * H * 0.08 * (0.5 + f), w * (0.5 + 0.3 * f) * etale, 0, Math.PI * 2); g.fill();
+    }
+    const nb = tr / 2;
+    for (let j = 0; j <= nb; j++) {
+      const d = l.L * j / nb;
+      if (d > lmax + 1e-6) break;
+      const q = surTrajet(l, d);
+      if (!q.p) continue;
+      const e = age - 2 * j, eclat = e >= 0 && e < 2 ? 1 - e / 2 : 0;
+      g.fillStyle = rgba(coul, (0.75 + 0.25 * eclat) * a);
+      g.beginPath(); g.arc(q.x, q.y - envol * H * 0.06, w * (0.95 + 0.7 * eclat) * (1 + envol), 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  }
+  function sceneLooping(P, pasF) {
+    const C = LOOPING, G = geometrieLooping(), longue = C.mesures * 16;
+    const u = Math.max(0, pasF - S.sceneDepuis * 16), ui = u % longue;
+    const bat = Math.max(0, 1 - (ui / 2 - Math.floor(ui / 2)) * 2.5);   // un éclat sur chaque croche : le double temps
+    const enBoucles = ui >= C.boucles && ui < C.retour, w = H * 0.018, s = H * 0.13;
+
+    // le fond : le soleil se lève derrière les collines, en seize mesures ; des nuages passent, une planète
+    g.fillStyle = P.c[2]; g.beginPath(); g.arc(W / 2, H * (1.07 - 0.12 * ui / longue), H * 0.17 * (1 + 0.02 * bat), 0, Math.PI * 2); g.fill();
+    forme('planete', W * (0.9 - 0.04 * ui / longue), H * 0.11, H * 0.05, -0.25, P.c[1], P.trait, 0.9);
+    for (let j = 0; j < 3; j++) {
+      const x = W * 1.25 - ((u * W * 0.006 * (0.6 + 0.3 * j) + W * 0.5 * j) % (W * 1.5));
+      nuage(x, H * [0.56, 0.13, 0.48][j], H * [0.05, 0.034, 0.04][j], P);
+    }
+    const crete = new Path2D(), pasX = W / 60, hy = H * 0.9;
+    for (let xx = 0; xx <= W + pasX; xx += pasX) {
+      const v = xx / W, h = H * (0.015 + 0.03 * Math.abs(Math.sin(v * 7.3 + 0.4)) + 0.015 * Math.abs(Math.sin(v * 19.1 + 2)));
+      if (xx) crete.lineTo(xx, hy - h); else crete.moveTo(xx, hy - h);
+    }
+    const massif = new Path2D(crete); massif.lineTo(W + pasX, H + 2); massif.lineTo(0, H + 2); massif.closePath();
+    g.fillStyle = '#000'; g.fill(massif);
+    g.strokeStyle = rgba(P.c[0], 0.75); g.lineWidth = Math.max(1.5, H * 0.003); g.lineJoin = 'round'; g.stroke(crete);
+
+    // les lettres : un trait de fumée par mesure, une perle sur chaque croche ; pendant les loopings, elles sautent l'une après
+    // l'autre, une par croche ; au retour de l'avion, elles s'envolent
+    G.lettres.forEach((l, k) => {
+      const debut = 16 + 16 * k, tr = k === 6 ? 8 : C.trace;
+      if (ui < debut) return;
+      const envol = Math.max(0, Math.min(1, (ui - G.envol[k]) / 6));
+      if (envol >= 1) return;
+      const e = enBoucles ? ((ui - C.boucles) % 16 - 2 * k) / 2 : -1, hop = e >= 0 && e < 1 ? H * 0.035 * Math.sin(Math.PI * e) : 0;
+      fumeeLettre(l, l.L * Math.min(1, (ui - debut) / tr), P.c[k % 4], envol, hop, k, ui - debut, tr);
+    });
+
+    // les loopings : la fumée tourne derrière l'avion, comme la boucle de l'emblème ; un écho à chaque tour bouclé
+    if (ui >= C.boucles && ui < C.retour + 8) {
+      const v = Math.min(ui, C.retour) - C.boucles, fondu = ui < C.retour ? 1 : 1 - (ui - C.retour) / 8;
+      const tete = Math.PI / 2 - 2 * Math.PI * v / 8, queue = Math.min(v / 8, 0.85) * 2 * Math.PI;
+      for (let j = 0; j < 40; j++) {
+        const d = j / 40, ang = tete + d * queue;
+        g.fillStyle = rgba(P.trait, 0.8 * Math.pow(1 - d, 1.5) * fondu);
+        g.beginPath(); g.arc(G.xL + G.rL * Math.cos(ang), G.yL + G.rL * Math.sin(ang), w * (0.7 + 0.6 * d), 0, Math.PI * 2); g.fill();
+      }
+      const vv = ui - C.boucles, tours = Math.min(8, Math.floor(vv / 8)), e = (vv - tours * 8) / 8;
+      if (tours >= 1 && e < 1) {
+        g.strokeStyle = rgba(P.trait, 0.45 * (1 - e)); g.lineWidth = w * 0.4;
+        g.beginPath(); g.arc(G.xL, G.yL, G.rL * (1 + 0.7 * e), 0, Math.PI * 2); g.stroke();
+      }
+    }
+
+    // l'avion ; pendant les loopings, une gerbe de cœurs sur chaque croche ; au retour, il danse en double temps
+    const A = avionLooping(G, ui);
+    if (A) {
+      avion(A.x, A.y + (A.retour ? H * 0.006 * Math.sin(Math.PI * ui) : 0), s, A.cap, A.sy, P, S.chat, bat);
+      if (enBoucles) {
+        const e = (ui - C.boucles) % 2, a = 1 - e / 2, cx = A.x + Math.cos(A.cap) * s * 0.5, cy = A.y + Math.sin(A.cap) * s * 0.5;
+        for (let j = 0; j < 6; j++) {
+          const ang = j / 6 * 2 * Math.PI + Math.floor(ui / 2) * 0.5, dist = s * (0.35 + e * 0.4);
+          forme('coeur', cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist, s * 0.15 * a + 1, 0, [P.c[0], P.c[2], GLITCH[0]][j % 3], P.trait, a);
+        }
+      }
+    }
+
+    // le tableau de bord : la boucle de l'emblème (un tour par mesure, deux pendant les loopings), les loopings bouclés,
+    // et le tempo, qui double pendant les loopings
+    const hh = H * 0.055, yh = H - hh * 2.1;
+    g.save(); g.translate(W * 0.045, yh + hh * 0.5); g.rotate(2 * Math.PI * (pasF + Math.max(0, Math.min(64, ui - C.boucles))) / 16);
+    repere(0, 0, hh * 0.85); g.strokeStyle = JAUNE; g.fillStyle = JAUNE; g.lineWidth = 6; g.stroke(BOUCLE.arc); g.fill(BOUCLE.fleche); g.restore();
+    g.restore();
+    const faits = String((ui >= 16 + 16 * 3 + C.trace ? 1 : 0) + Math.max(0, Math.min(8, Math.floor((ui - C.boucles) / 8)))).padStart(2, '0');
+    for (let j = 0; j < 2; j++) chiffre7(faits[j], W * 0.075 + j * hh * 0.75, yh, hh);
+    const tempo = String(Math.round(S.bpm * (enBoucles ? 2 : 1)) % 1000).padStart(3, '0'), xv = W * 0.965 - hh * 3.85;
+    for (let j = 0; j < 3; j++) chiffre7(tempo[j], xv + j * hh * 0.75, yh, hh);
+    g.font = POLICE(hh * 0.42); g.fillStyle = P.trait; g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+    g.fillText('BPM', xv + hh * 2.45, yh + hh);
+    if (enBoucles) {
+      const k = 1 + 0.12 * bat;
+      g.save(); g.translate(xv - hh * 0.95, yh + hh * 0.5); g.rotate(-0.08); g.scale(k, k);
+      g.fillStyle = P.c[0]; g.fillRect(-hh * 0.6, -hh * 0.42, hh * 1.2, hh * 0.84);
+      g.font = POLICE(hh * 0.6); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('×2', 0, hh * 0.03);
+      g.restore(); g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+    }
+
+    // au décollage, sur le panneau à volets
+    if (u > 0 && ui < 32) {
+      const ch = H * 0.075, cw = ch * 0.74, esp = ch * 0.08, texte = 'ON DÉCOLLE !', larg = texte.length * (cw + esp) - esp;
+      tableau(texte, W / 2 - larg / 2, H * 0.025, cw, ch, esp, performance.now() - ui * 60000 / (Math.max(40, S.bpm) * 4), 11, P);
+    }
+  }
+
+  /* ---------- le jeu de chaque morceau ---------- */
+  // Rangé par titre, comme les emblèmes : dans son morceau, le jeu revient de lui-même, après trois autres scènes, et la
+  // touche 7 le lance quand on veut. Un morceau sans jeu n'en a pas dans la rotation ; la touche 7 y lance la course.
+  const JEUX = {
+    stop: { nom: 'course', dessin: sceneCourse, mesures: COURSE.mesures },
+    encore: { nom: 'looping', dessin: sceneLooping, mesures: LOOPING.mesures },
+  };
+  const jeu = () => JEUX[morceauCle()] || JEUX.stop;
+  const enJeu = v => v === 'jeu' || Object.values(JEUX).some(j => j.nom === v);
+
+  const DESSIN = { titre: sceneTitre, pas: scenePas, trame: sceneTrame, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, jeu: (P, pasF) => jeu().dessin(P, pasF), course: sceneCourse, looping: sceneLooping, facade: sceneFacade, accueil: sceneFacade, fin: sceneFacade };
 
   /* ---------- le morceau en cours, en haut à gauche ---------- */
   // Le numéro en sept segments rouges, comme sur les machines, puis le titre en capitales.
@@ -1620,8 +1929,8 @@
       if (i % 16 === 0 && Math.random() < 0.12) S.mosaique = S.pos + 2;
     }
     if (v === 'fin') return;   // à la fin, les cœurs prennent toute la place
-    if (S.phrases && v !== 'course' && i % 16 === 0 && !S.phrase && mesure() - S.dernierePhrase >= 6 && Math.random() < 0.15) lancerPhrase();
-    if (S.pops && v !== 'course') {
+    if (S.phrases && !enJeu(v) && i % 16 === 0 && !S.phrase && mesure() - S.dernierePhrase >= 6 && Math.random() < 0.15) lancerPhrase();
+    if (S.pops && !enJeu(v)) {
       const debutMesure = i % 16 === 0;
       let n = Math.random() < (debutMesure ? 0.7 : 0.35) * (facade ? 0.4 : 1) ? 1 : 0;
       if (n && Math.random() < 0.3) n++;
@@ -1702,20 +2011,20 @@
     if (S.entracte) return finAuto() ? 'fin' : 'facade';
     return S.scene;
   }
-  // Dans « Stop ! », la course revient d'elle-même, après trois autres scènes ; ailleurs, elle ne vient qu'à la main (touche 7).
+  // Le jeu du morceau revient de lui-même, après trois autres scènes ; un morceau sans jeu n'en a pas dans la rotation (touche 7).
   function sceneSuivante() {
-    if (S.scene !== 'course' && morceauCle() === 'stop' && S.scenesSansCourse >= 3) {
-      S.scenesSansCourse = 0; S.avantCourse = S.scene;
-      return 'course';
+    if (S.scene !== 'jeu' && JEUX[morceauCle()] && S.scenesSansJeu >= 3) {
+      S.scenesSansJeu = 0; S.avantJeu = S.scene;
+      return 'jeu';
     }
-    let i = SCENES.indexOf(S.scene === 'course' ? (S.avantCourse || 'mot') : S.scene);
-    do { i = (i + 1) % SCENES.length; } while ((SCENES[i] === 'trame' && !pochetteOK) || SCENES[i] === 'course');
-    S.scenesSansCourse++;
+    let i = SCENES.indexOf(S.scene === 'jeu' ? (S.avantJeu || 'mot') : S.scene);
+    do { i = (i + 1) % SCENES.length; } while ((SCENES[i] === 'trame' && !pochetteOK) || SCENES[i] === 'jeu');
+    S.scenesSansJeu++;
     return SCENES[i];
   }
   function changerScene(nom) {
     S.scene = nom; S.sceneDepuis = mesure();
-    if (nom === 'course' && S.pos - 16 * S.sceneDepuis >= 2) S.sceneDepuis++;   // la course part sur une mesure entière : le « 3 » attend la suivante
+    if (nom === 'jeu' && S.pos - 16 * S.sceneDepuis >= 2) S.sceneDepuis++;   // un jeu part sur une mesure entière : il attend la suivante
     if (SCENES.includes(S.forcage)) S.forcage = nom;   // une scène choisie à la main reste à l'écran, même machine arrêtée
     if (S.glitch) S.rafale = S.pos + 2;     // un changement de scène passe par un glitch
     dire();
@@ -1745,7 +2054,7 @@
     if (S.source === 'midi' && !machineJoue) { S.source = 'interne'; sourceHorloge = null; }   // machine arrêtée : la page part seule, au tempo du morceau
     if (!premier && (i !== S.morceau || facadeAvant)) S.pal = (S.pal + 1) % PALETTES.length;
     const autreScene = !premier && facadeAvant && S.auto;
-    S.scenesSansCourse = autreScene ? 2 : 3;               // dans « Stop ! », la première course vient au bout d'une scène
+    S.scenesSansJeu = autreScene ? 2 : 3;                  // le premier jeu du morceau vient au bout d'une scène
     if (autreScene) S.scene = sceneSuivante();
     S.morceauConnu = true; S.autoMorceau = false; noterPlace(i);
     S.avantSet = false; S.entracte = false; S.forcage = null; S.dejaStart = true; S.marche = true;
@@ -1786,13 +2095,13 @@
     if (pasEntier !== S.dernierPas) {
       S.dernierPas = pasEntier;
       if (kicks()[pasEntier % 16] === 'x') { S.kick = 1; S.anneaux.push({ t: 0 }); }
-      if (S.auto && SCENES.includes(ecranVisible()) && pasEntier % 16 === 0 && mesure() - S.sceneDepuis >= (ecranVisible() === 'course' ? COURSE.mesures : 16)) {
+      if (S.auto && SCENES.includes(ecranVisible()) && pasEntier % 16 === 0 && mesure() - S.sceneDepuis >= (ecranVisible() === 'jeu' ? jeu().mesures : 16)) {
         changerScene(sceneSuivante());
       }
       // sans horloge ni machine MIDI branchée, la séquence de démarrage s'arrête d'elle-même au bout de 16 mesures,
       // et le chat se réveille ; une machine branchée, la façade attend son START
       if (S.avantSet && S.source === 'interne' && !S.forcage && !machineBranchee() && !elAide.classList.contains('vu') && ++S.pasDemarrage >= 256) {
-        S.avantSet = false; S.reveil = S.chat ? pasEntier + 4 : -1; S.sceneDepuis = mesure(); S.scenesSansCourse = 3;
+        S.avantSet = false; S.reveil = S.chat ? pasEntier + 4 : -1; S.sceneDepuis = mesure(); S.scenesSansJeu = 3;
       }
       if (S.pops && ecranVisible() !== 'mot') {
         const cy = cymbales();
@@ -1843,7 +2152,7 @@
   let minuterie;
   function dire(extra) {
     const m = M[S.morceau];
-    elEtat.textContent = `${m.num} ${m.titre} · ${Math.round(S.bpm)} bpm · ${S.scene}${S.auto ? ' (auto)' : ''} · horloge ${S.source}${S.marche ? '' : ' à l\'arrêt'}${extra ? ' · ' + extra : ''}`;
+    elEtat.textContent = `${m.num} ${m.titre} · ${Math.round(S.bpm)} bpm · ${S.scene === 'jeu' ? jeu().nom : S.scene}${S.auto ? ' (auto)' : ''} · horloge ${S.source}${S.marche ? '' : ' à l\'arrêt'}${extra ? ' · ' + extra : ''}`;
     if (extra) {                            // dans la barre, quelques secondes
       elMessage.textContent = extra; clearTimeout(minuterieMessage);
       minuterieMessage = setTimeout(() => { elMessage.textContent = AIDE_BARRE; }, 4000);
@@ -1894,7 +2203,7 @@
     if (!elBarre.classList.contains('vu')) return;
     const v = ecranVisible(), m = M[S.morceau], pas16 = ((pasEntier % 16) + 16) % 16;
     const horloge = S.source === 'midi' ? (S.entracte ? 'midi · stop' : 'midi') : 'interne';
-    const details = `${Math.round(S.bpm)} bpm · ${horloge}${S.marche ? '' : ' · arrêt'} · ${NOMS[v] || v}${S.auto && SCENES.includes(v) ? ' (auto)' : ''}`;
+    const details = `${Math.round(S.bpm)} bpm · ${horloge}${S.marche ? '' : ' · arrêt'} · ${v === 'jeu' ? jeu().nom : NOMS[v] || v}${S.auto && SCENES.includes(v) ? ' (auto)' : ''}`;
     const actifs = PAS.map(p => (p.actif(v) ? 1 : 0)).join('');
     const sig = [S.morceauConnu ? S.morceau : -1, details, pasEntier % 4 === 0, actifs, pas16].join('|');
     if (sig === signature) return;
@@ -1973,7 +2282,7 @@
       S.reveil = facadeAvant && S.chat ? 4 : -1;  // le chat se réveille pendant le premier temps
       S.avantSet = false; S.dejaStart = true;
       if (!premier) S.pal = (S.pal + 1) % PALETTES.length;        // une palette par morceau
-      S.scenesSansCourse = apresEntracte && S.auto ? 2 : 3;       // dans « Stop ! », la première course vient au bout d'une scène
+      S.scenesSansJeu = apresEntracte && S.auto ? 2 : 3;          // le premier jeu du morceau vient au bout d'une scène
       if (apresEntracte && S.auto) S.scene = sceneSuivante();      // une autre scène pour le nouveau morceau
       elAide.classList.remove('vu');        // le concert commence : l'écran d'accueil s'efface s'il était resté ouvert
       dire('start');
