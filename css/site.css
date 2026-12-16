@@ -538,7 +538,7 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 .impression-fiche .fiche-nom { margin: 0; font-size: 58px; font-weight: 500; line-height: .95; letter-spacing: .035em; }
 .impression-fiche .fiche-nom small { font-size: .76em; }
 .impression-fiche .fiche-chapo { margin-top: 10px; font-size: 13px; color: #3f3f46; }
-.impression-fiche .chiffres { gap: 16px; }
+.impression-fiche .chiffres { gap: 12px; }
 .impression-fiche .chiffre .afficheur { padding: 7px 10px; }
 .impression-fiche .chiffre .afficheur svg { height: 30px; }
 .impression-fiche .plan { margin-top: 18px; }
