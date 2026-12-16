@@ -223,14 +223,16 @@
   // À l'ouverture, les lettres de « Musique optimiste by » défilent puis se posent, de gauche à droite,
   // comme les phrases de la projection.
   const BROUILLE = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*'];
+  let brouillage = null;   // un seul à la fois : sinon le second prendrait les lettres brouillées pour les vraies
   function brouiller() {
     const sur = $('.surtitre'), lettres = $$('.surtitre span');
     if (!sur || !lettres.length || calme()) return Promise.resolve();
+    if (brouillage) return brouillage;
     const vraies = lettres.map(s => s.textContent);
     sur.style.height = sur.offsetHeight + 'px';   // la ligne ne bouge pas pendant que les lettres défilent
     lettres.forEach(s => { s.style.width = s.getBoundingClientRect().width + 'px'; s.style.textAlign = 'center'; });
     const t0 = performance.now();
-    return new Promise(fini => {
+    return brouillage = new Promise(fini => {
       const pas = () => {
         const t = performance.now() - t0;
         let reste = false;
@@ -240,6 +242,7 @@
         if (reste) { setTimeout(pas, 50); return; }
         lettres.forEach(s => { s.style.width = ''; s.style.textAlign = ''; });
         sur.style.height = '';
+        brouillage = null;
         fini();
       };
       pas();
@@ -445,4 +448,84 @@
     }, { threshold: 0.35 });
     io3.observe(dates);
   }
+
+  // Le secret « miaou » : on tape « miaou » au clavier, ou on touche trois fois de suite le chat du haut.
+  // Les yeux de tous les chats deviennent des cœurs, DR.JOHN glitche, la bande VHS passe et il pleut des cœurs,
+  // comme sur l'écran de fin de la projection. Sans animation, seuls les yeux des chats changent.
+  let miaouJusqua = 0;
+  function miaou() {
+    const t = performance.now();
+    if (t < miaouJusqua) return;
+    miaouJusqua = t + 4200;
+    racine.classList.add('miaou');
+    setTimeout(() => racine.classList.remove('miaou'), 4200);
+    if (calme()) return;
+    sauter(); vhs(); brouiller(); glitch();
+    setTimeout(glitch, 1100); setTimeout(glitch, 2200);   // trois glitchs, à plus d'une seconde d'écart
+    pluieDeCoeurs();
+  }
+  function coeurDePluie(classe) {
+    const c = svgEl('svg', { viewBox: '0 0 24 24', class: 'coeur-vol coeur-pluie' + (classe ? ' ' + classe : ''), 'aria-hidden': 'true' });
+    document.body.append(c);
+    return c;
+  }
+  function pluieDeCoeurs() {
+    const L = innerWidth, H = innerHeight, couleurs = [...ROSES, ...GLITCH];
+    // une averse qui tombe en se balançant
+    const n = Math.round(Math.min(44, 14 + L / 32));
+    for (let k = 0; k < n; k++) {
+      const c = coeurDePluie();
+      c.append(svgEl('path', { d: COEUR }));
+      c.style.fill = parmi(couleurs);
+      c.style.left = hasard(0, L).toFixed(0) + 'px';
+      c.style.top = '-24px';
+      const taille = hasard(0.5, 1.3).toFixed(2), large = hasard(12, 34), ph = hasard(0, 6.3), sens = parmi([-1, 1]);
+      const images = [];
+      for (let i = 0; i <= 6; i++) {
+        const a = ph + i * 1.25;
+        images.push({ transform: `translate(${(Math.sin(a) * large).toFixed(1)}px, ${((H + 70) * i / 6).toFixed(0)}px) rotate(${(Math.sin(a) * 28 * sens).toFixed(0)}deg) scale(${taille})` });
+      }
+      c.animate(images, { duration: hasard(2000, 3400), delay: hasard(0, 1300), fill: 'backwards' }).onfinish = () => c.remove();
+    }
+    // et trois grands cœurs qui montent en battant ; deux se dédoublent en magenta et en cyan
+    for (let k = 0; k < 3; k++) {
+      const c = coeurDePluie('grand');
+      if (k < 2) GLITCH.slice(0, 2).forEach((g, i) => {
+        const p = svgEl('path', { d: COEUR, transform: `translate(${i ? -1.2 : 1.2} 0)` });
+        p.style.fill = g;
+        p.style.opacity = 0.6;
+        c.append(p);
+      });
+      const p = svgEl('path', { d: COEUR });
+      p.style.fill = parmi(['#ff4f8b', 'var(--pas-1)', 'var(--lilas)']);
+      c.append(p);
+      c.style.left = (L * (0.18 + k * 0.32) + hasard(-30, 30)).toFixed(0) + 'px';
+      c.style.top = (H + 40) + 'px';
+      const monte = H * hasard(0.55, 0.75);
+      c.animate([
+        { transform: 'none', opacity: 0 },
+        { transform: `translateY(${-monte * 0.25}px) scale(1.08)`, opacity: 1, offset: 0.2 },
+        { transform: `translateY(${-monte * 0.5}px)`, opacity: 1, offset: 0.45 },
+        { transform: `translateY(${-monte * 0.75}px) scale(1.08)`, opacity: 0.7, offset: 0.7 },
+        { transform: `translateY(${-monte}px)`, opacity: 0 },
+      ], { duration: hasard(2600, 3200), delay: 250 + k * 380, fill: 'backwards' }).onfinish = () => c.remove();
+    }
+  }
+  let frappe = '';
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    frappe = (frappe + e.key.toLowerCase()).slice(-5);
+    if (frappe === 'miaou') { frappe = ''; miaou(); }
+  });
+  // Chaque toucher le fait plier sur ses pattes, sur place (il reste sous le doigt) ; au troisième, c'est le secret.
+  let touches = [];
+  if (chat) chat.addEventListener('click', () => {
+    const t = performance.now();
+    touches = touches.filter(x => t - x < 1600).concat(t);
+    if (touches.length >= 3) { touches = []; miaou(); return; }
+    if (!calme()) chat.animate([
+      { transform: 'none' }, { transform: 'scale(1.1, .86)', offset: 0.35 }, { transform: 'scale(.97, 1.03)', offset: 0.7 }, { transform: 'none' },
+    ], { duration: 280, easing: 'ease-out' });
+  });
 })();

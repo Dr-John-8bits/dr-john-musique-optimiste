@@ -76,12 +76,13 @@ Des clins d'œil à la projection, à petites doses :
 - **Les dates en panneau à volets** : en arrivant aux concerts, les chiffres des dates défilent comme sur un tableau de gare, puis se figent de gauche à droite. Les lecteurs d'écran lisent directement la vraie date.
 - **Les deux chats d'« Amour »**, l'emblème du morceau dans la projection, sont assis sur le filet du bas de page, au-dessus de « Made in Lille » : leurs queues dessinent un cœur qui bat. La nuit, on voit surtout leurs yeux et le cœur.
 - **La tête de tigre** de « Tigre » est sur la page 404 : elle guette, rugit, puis ses yeux deviennent des cœurs et elle sourit. Un clic sur elle, et ça recommence. La page 404 suit aussi le thème de l'appareil.
+- **Le secret « miaou »**, que rien n'annonce sur le site : on tape « miaou » au clavier, ou on touche trois fois de suite le chat du haut (à chaque toucher, il plie sur ses pattes). Les yeux de tous les chats deviennent des cœurs, DR.JOHN glitche, la bande VHS passe et il pleut des cœurs, comme sur l'écran de fin de la projection. Au bout de quatre secondes, tout redevient comme avant.
 
 Les règles :
 
 - rien par-dessus un texte à lire ;
 - des glitchs courts et rares, jamais plus de trois éclairs par seconde ;
-- si l'appareil demande moins d'animations (réglage d'accessibilité), tout s'arrête : le soleil reste levé, les autocollants restent collés, les chats restent assis, les dates s'affichent tout de suite, le tigre sourit d'emblée, plus de glitch ni de cœurs ;
+- si l'appareil demande moins d'animations (réglage d'accessibilité), tout s'arrête : le soleil reste levé, les autocollants restent collés, les chats restent assis, les dates s'affichent tout de suite, le tigre sourit d'emblée, le secret « miaou » change seulement les yeux des chats, plus de glitch ni de cœurs ;
 - rien de tout ça n'apparaît dans la fiche PDF ni à l'impression ;
 - tout est dessiné en SVG et en CSS : pas d'image en plus, et le site ne charge rien de la projection.
 

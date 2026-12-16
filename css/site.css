@@ -189,6 +189,14 @@ img { max-width: 100%; }
 .amoureux .yeux circle { fill: #ffd21f; transform-box: fill-box; transform-origin: center; animation: cligne 4.3s infinite; }
 [data-onde="carre"] .amoureux .corps { fill: #111113; }
 [data-onde="carre"] .amoureux .yeux { filter: url(#lueur-yeux); }
+/* le secret « miaou » : les yeux des chats deviennent des cœurs, et il pleut des cœurs, comme à la fin de la projection */
+.tete .chat { pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }   /* on peut le toucher, sans que la page zoome */
+.chat .paupieres .coeur-oeil { display: none; fill: #ff3b2f; stroke: none; transform-box: fill-box; transform-origin: center; }
+.miaou .chat .paupieres ellipse { display: none; }
+.miaou .chat .paupieres .coeur-oeil { display: inline; animation: oeil-coeur .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes oeil-coeur { from { transform: scale(0); } }
+.coeur-pluie { position: fixed; opacity: .92; }
+.coeur-pluie.grand { width: 54px; height: 54px; margin: -27px 0 0 -27px; opacity: 1; }
 
 /* ---------- les glitchs, à petites doses ---------- */
 /* DR.JOHN se dédouble : le script pose des calques magenta et cyan derrière le nom, et une bande décalée devant */
@@ -499,7 +507,7 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
   .schema .horloge, .schema .son, .schema .curseur { display: none; }
   .schema .led, .schema .vu rect, .schema .hp-cone { animation: none !important; }
   .soleil, .etoiles i, .chat .queue, .chat .paupieres, .pochette:hover img, .js .autocollant.colle { animation: none !important; }
-  .amoureux .coeur, .amoureux .yeux circle { animation: none !important; }
+  .amoureux .coeur, .amoureux .yeux circle, .miaou .chat .paupieres .coeur-oeil { animation: none !important; }
   .js .autocollant { scale: 1; }
   *, *::before, *::after { transition: none !important; }
 }
