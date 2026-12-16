@@ -130,7 +130,7 @@
         <summary>Toutes les touches</summary>
         <table>
           <tr><td>← →</td><td>morceau précédent / suivant</td></tr>
-          <tr><td>1 2 3 4 5 6 7</td><td>scène : titre · pas · trame (la pochette) · soleil · ondes · mot · jeu (celui du morceau : le looping dans « Encore », le match dans « Amour », la jungle dans « Tigre », la course dans « Stop ! » et ailleurs ; dans son morceau, il revient de lui-même)</td></tr>
+          <tr><td>1 2 3 4 5 6 7</td><td>scène : titre · pas · trame (la pochette) · soleil · ondes · mot · jeu (celui du morceau : le looping dans « Encore », le match dans « Amour », la jungle dans « Tigre », le surf dans « Vibrations », la course dans « Stop ! » et ailleurs ; dans son morceau, il revient de lui-même)</td></tr>
           <tr><td>0</td><td>la façade (avant le premier morceau : l'accueil)</td></tr>
           <tr><td>9</td><td>l'écran de fin</td></tr>
           <tr><td>A</td><td>rotation automatique des scènes, toutes les 16 mesures</td></tr>
@@ -2731,6 +2731,350 @@
     }
   }
 
+  /* ---------- le surf, dans « Vibrations » : le chat au casque surfe sur les notes qui sortent du haut-parleur ---------- */
+  // Vue de côté. Le haut-parleur de l'emblème, à gauche, envoie la mer vers la droite, et la vague, ce sont les vraies notes
+  // de la TB-03 LEAD : une crête par note, d'autant plus haute que la note est aiguë, avec son front raide à
+  // l'attaque ; un slide glisse d'une note à l'autre, un accent mousse, un silence laisse l'eau calme. Derrière, plus
+  // petite, la houle de la BASS. Le chat, au milieu, est soulevé par chaque note pile quand elle sonne : à sa gauche, les
+  // notes qui arrivent ; à sa droite, celles qui sont passées. Les TB-03 enchaînent leurs huit patterns en 1+8, un par
+  // mesure depuis le START : la boucle fait huit mesures, et le jeu quatre boucles, calées sur elle (lancé en cours de
+  // boucle, il attend la suivante, le chat assis sur sa planche). Première boucle : on attend la vague, il se lève sur
+  // l'antara. À chaque tihai, la même phrase trois fois avant le 1 : trois sauts, et il retombe sur le 1. À la troisième
+  // boucle, la vague grossit, et au tihai elle s'enroule au-dessus de lui : il ressort du tube sur le 1. La quatrième,
+  // c'est le tour d'honneur.
+  const SURF = {
+    mesures: 32,               // quatre tours de la boucle 1+8 des TB-03
+    pas: 0.09,                 // la mer avance de 0,09 hauteur d'écran par double croche
+    taille: 0.13,              // le chat, en hauteur d'écran
+    calme: 0.72,               // le niveau de la mer calme
+    creste: 0.33,              // la plus haute crête : la note la plus aiguë, quand la vague est au plus fort
+    debout: 16,                // en temps depuis le début du jeu : il se lève sur l'antara de la première boucle
+    tube: 88,                  // le tihai de la troisième boucle : la vague s'enroule au-dessus de lui…
+    sortie: 96,                // … et il ressort du tube sur le 1
+    tihai: [[24, 26.5], [26.75, 29.25], [29.5, 32]],   // dans chaque boucle, en temps : trois fois la même phrase, puis le 1
+    sauts: [0.05, 0.09, 0, 0.12],                      // la hauteur des sauts du tihai, boucle par boucle (à la troisième, le tube)
+  };
+  // Le jeu commence au premier 1 de la boucle (une mesure multiple de huit depuis le START) ; le temps dans le jeu est
+  // négatif tant qu'on l'attend.
+  const departSurf = () => Math.ceil(S.sceneDepuis / 8) * 8;
+  function tempsSurf(pas) {
+    const B = pas / 4 - departSurf() * 4;
+    return B < 0 ? B : B % (SURF.mesures * 4);
+  }
+  // La force de la vague : elle grossit de boucle en boucle, et pendant chaque boucle ; elle retombe au tour d'honneur.
+  const forceSurf = B => (B < 0 ? 0.35 : B < 32 ? 0.35 + 0.2 * B / 32 : B < 64 ? 0.55 + 0.25 * (B - 32) / 32 : B < 96 ? 0.8 + 0.2 * (B - 64) / 32 : 1 - 0.4 * (B - 96) / 32);
+  // Les notes d'une TB-03, des mesures m0 à m1, en pas depuis le START (h : de 0 à 1 dans sa tessiture), et la mer qu'elles
+  // font : une crête par note, le calme entre deux.
+  function houleSurf(liste, m0, m1) {
+    const toutes = liste.flat().filter(p => p && p.n).map(p => p.n), bas = Math.min(...toutes), haut = Math.max(...toutes);
+    const N = [], segs = [];
+    for (let k = m0; k <= m1; k++) for (const nt of notes(patternTB(liste, k))) {
+      N.push({ a: k * 16 + nt.i, b: k * 16 + nt.i + nt.long, h: (nt.n - bas) / Math.max(1, haut - bas), acc: nt.a, sl: nt.s });
+    }
+    let fin = m0 * 16;
+    N.forEach((e, j) => {
+      if (e.a > fin) segs.push({ a: fin, b: e.a });
+      e.lie = j > 0 && N[j - 1].sl && N[j - 1].b >= e.a;   // une note où l'on arrive en glissant : pas de nouvelle attaque
+      e.suiv = N[j + 1];
+      segs.push({ a: e.a, b: e.b, e });
+      fin = e.b;
+    });
+    if (fin < (m1 + 1) * 16) segs.push({ a: fin, b: (m1 + 1) * 16 });
+    return { N, segs };
+  }
+  // La hauteur d'un segment au pas t : la note, qui pointe à l'attaque (un accent, davantage) et s'affaisse un peu jusqu'à la
+  // fin ; avec un slide, elle glisse jusqu'à la suivante. Le calme : zéro.
+  function valeurSurf(sg, t) {
+    const e = sg.e;
+    if (!e) return 0;
+    const L = e.b - e.a, tau = Math.max(0, Math.min(L, t - e.a));
+    let v = (0.12 + 0.88 * e.h) * (1 - 0.12 * tau / L) + (e.lie ? 0 : (e.acc ? 0.1 : 0.04) * Math.exp(-2.2 * tau));
+    if (e.sl && e.suiv && e.suiv.a <= e.b) v += (0.12 + 0.88 * e.suiv.h - v) * lisse(entre01((tau - 0.35 * L) / (0.65 * L)));
+    return v;
+  }
+  // d'un segment au suivant, en pas : une attaque monte vite (le front de la vague), le calme revient doucement
+  const largeurSurf = sg => (!sg.e ? 0.9 : sg.e.lie ? 0.12 : 0.45);
+  // Le niveau de la mer au pas t : 0, le calme ; 1, la note la plus aiguë (un peu plus avec un accent).
+  function niveauSurf(houle, t) {
+    const sg = houle.segs;
+    let lo = 0, hi = sg.length - 1;
+    while (lo < hi) { const mi = (lo + hi + 1) >> 1; if (sg[mi].a <= t) lo = mi; else hi = mi - 1; }
+    const c = sg[lo];
+    let v = valeurSurf(c, t);
+    if (lo > 0) { const w = largeurSurf(c); if (t < c.a + w / 2) v += (valeurSurf(sg[lo - 1], c.a) - v) * (1 - lisse(entre01((t - c.a) / w + 0.5))); }
+    if (lo < sg.length - 1) { const n = sg[lo + 1], w = largeurSurf(n); if (t > c.b - w / 2) v += (valeurSurf(n, c.b) - v) * lisse(entre01((t - c.b) / w + 0.5)); }
+    return v;
+  }
+  // les notes de la LEAD jouées entre deux instants (en pas depuis le START)
+  function notesSurfees(liste, de, a) {
+    let n = 0;
+    for (let k = Math.floor(de / 16); k <= Math.floor(a / 16); k++) for (const nt of notes(patternTB(liste, k))) { const p = k * 16 + nt.i; if (p >= de && p <= a) n++; }
+    return n;
+  }
+  // La planche, centrée sur l'origine, le nez à droite : de la couleur du morceau, avec une bande.
+  function plancheDeSurf(s, P) {
+    const L0 = -0.8 * s, L1 = 0.86 * s, e = 0.045 * s, p = new Path2D();
+    p.moveTo(L0, -e * 0.7);
+    p.quadraticCurveTo(0, -e * 1.3, L1 * 0.78, -e);
+    p.quadraticCurveTo(L1 * 1.02, -e * 1.2, L1, -e * 2.8);   // le nez relevé
+    p.quadraticCurveTo(L1 * 0.88, e * 1.1, 0, e);
+    p.quadraticCurveTo(L0 * 0.96, e * 0.95, L0, e * 0.15);
+    p.closePath();
+    g.fillStyle = P.c[0]; g.fill(p);
+    g.save(); g.clip(p); g.fillStyle = P.c[0] === P.trait ? '#000' : JAUNE; g.fillRect(L0, -e * 0.25, L1 - L0, e * 0.5); g.restore();
+    g.strokeStyle = '#000'; g.lineWidth = Math.max(1, s * 0.012); g.lineJoin = 'round'; g.stroke(p);
+  }
+  // Le tube : la lèvre de la vague, une spirale qui sort de l'eau derrière le chat, passe au-dessus de lui et retombe devant
+  // (p : de 0 à 1, refermée) ; épaisse au pied, fine à la pointe. arc(f) : une ligne dans la lèvre (0 dedans, 1 dehors).
+  function tubeSurf(cx, cy, rx, ry, p) {
+    const th0 = Math.PI * 0.72, thMax = Math.PI * 2.3, tip = th0 + (thMax - th0) * Math.max(0.03, p), n = 56;
+    const fr = th => (th - th0) / (thMax - th0), ep = th => H * (0.1 - 0.075 * fr(th));
+    const pt = (th, e) => { const k = 1 - 0.2 * fr(th); return [cx + (rx * k + e) * Math.cos(th), cy + (ry * k + e) * Math.sin(th)]; };
+    const arc = f => { const ps = []; for (let j = 0; j <= n; j++) { const th = th0 + (tip - th0) * j / n; ps.push(pt(th, ep(th) * f)); } return ps; };
+    return { tip, n, ep, pt, arc, th: j => th0 + (tip - th0) * j / n };
+  }
+  // Le creux du tube, sous la lèvre et au-dessus de l'eau : un voile de couleur, et le rouleau, des arcs qui tournent.
+  function creuxDuTube(T, cx, cy, rx, ry, p, B, P, lw, horsDeLEau) {
+    g.save(); g.clip(horsDeLEau);
+    g.beginPath(); g.moveTo(cx, cy); for (const [x, y] of T.arc(0)) g.lineTo(x, y); g.closePath(); g.clip();
+    g.fillStyle = rgba(P.c[0], 0.14 * p); g.fillRect(cx - rx * 1.5, cy - ry * 1.5, rx * 3, ry * 3);
+    g.strokeStyle = rgba(P.c[1], 0.3 * p); g.lineWidth = lw * 0.8; g.lineCap = 'round';
+    for (let k = 0; k < 3; k++) { const a = -B * 1.6 + k * 2.1, f = 0.8 - 0.17 * k; g.beginPath(); g.ellipse(cx, cy, rx * f, ry * f, 0, a, a + 1.3); g.stroke(); }
+    g.restore();
+  }
+  // La lèvre : l'eau y file, en tirets, du pied vers la pointe. À la sortie, elle s'effondre en écume (f : de 0 à 1).
+  function levreDuTube(T, p, f, B, P, lw, horsDeLEau) {
+    const { n, ep, pt, arc, tip } = T;
+    const trace = ps => { g.beginPath(); ps.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); };
+    g.save(); g.clip(horsDeLEau);
+    if (f > 0) {   // l'écume : la lèvre tombe en morceaux
+      arc(0.5).forEach(([x, y], j) => {
+        if (fixe(j, 64) < 0.4) return;
+        const r = ep(T.th(j)) * (0.16 + 0.22 * fixe(j, 65)) * (1 - 0.5 * f);
+        g.fillStyle = rgba(j % 5 ? P.trait : P.c[1], 0.9 * (1 - f));
+        g.beginPath(); g.arc(x + (fixe(j, 61) - 0.5) * H * 0.1 * f, y + H * 0.22 * f * f * (0.4 + fixe(j, 62)), r, 0, Math.PI * 2); g.fill();
+      });
+      g.restore();
+      return;
+    }
+    const dedans = arc(0), dehors = arc(1), bande = new Path2D();
+    dehors.forEach(([x, y], k) => (k ? bande.lineTo(x, y) : bande.moveTo(x, y)));
+    for (let k = n; k >= 0; k--) bande.lineTo(dedans[k][0], dedans[k][1]);
+    bande.closePath();
+    g.fillStyle = '#000'; g.fill(bande);
+    g.save(); g.clip(bande);
+    g.setLineDash([H * 0.03, H * 0.022]); g.lineDashOffset = -B * H * 0.12; g.lineCap = 'round';
+    for (const [fr, a] of [[0.3, 0.6], [0.66, 0.38]]) { trace(arc(fr)); g.strokeStyle = rgba(P.c[1], a); g.lineWidth = lw; g.stroke(); }
+    g.setLineDash([]); g.restore();
+    trace(dehors); g.strokeStyle = P.trait; g.lineWidth = lw * 1.6; g.lineJoin = 'round'; g.stroke();
+    trace(dedans); g.lineWidth = lw; g.stroke();
+    const [xt, yt] = pt(tip, ep(tip) * 0.5);   // la pointe, qui bouillonne
+    for (let j = 0; j < 6; j++) {
+      const a = j * 1.05 + B * 5, r = H * (0.006 + 0.006 * fixe(j, 63));
+      g.fillStyle = j % 3 ? P.trait : JAUNE; g.beginPath(); g.arc(xt + Math.cos(a) * H * 0.013, yt + Math.sin(a) * H * 0.013, r, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  }
+  // une croche, pour le tableau de bord
+  function iconeNote(x, y, h, coul) {
+    g.save(); g.fillStyle = coul; g.strokeStyle = coul; g.lineWidth = h * 0.08; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.ellipse(x - h * 0.1, y + h * 0.24, h * 0.17, h * 0.12, -0.45, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(x + h * 0.05, y + h * 0.22); g.lineTo(x + h * 0.05, y - h * 0.4);
+    g.quadraticCurveTo(x + h * 0.12, y - h * 0.12, x + h * 0.32, y - h * 0.06); g.stroke();
+    g.restore();
+  }
+  function sceneSurf(P, pasF) {
+    const C = SURF, m = M[S.morceau], s0 = departSurf(), B = tempsSurf(pasF), b0 = (S.sceneDepuis - s0) * 4;
+    const tour = B < 0 ? -1 : Math.floor((pasF / 16 - s0) / C.mesures);
+    const s = H * C.taille, v = H * C.pas, yc = H * C.calme, hc = H * C.creste, lw = Math.max(1.5, H * 0.0035), t = performance.now() / 1000;
+    const xK = W * 0.025, wK = H * 0.2, xE = xK + wK, xC = Math.min(W * 0.62, Math.max(W * 0.55, xE + H * 0.3));
+    const mA = Math.floor((pasF - (W - xC) / v - 16) / 16), mB = Math.floor((pasF + xC / v + 16) / 16);
+    const lead = houleSurf(m.tb2, mA, mB), basse = houleSurf(m.tb1, mA, mB);
+    const entree = x => lisse(entre01((x - xE) / (H * 0.14)));            // la vague sort du haut-parleur
+    const force = tt => forceSurf(Math.min(127.99, B + (tt - pasF) / 4));
+    // la mer en x, au pas tau : elle y porte la note du pas tau, plus le chemin qui lui reste jusqu'au chat
+    const surface = (x, tau, houle = lead, y0 = yc, h0 = hc) => { const tt = tau + (xC - x) / v; return y0 - h0 * force(tt) * entree(x) * niveauSurf(houle, tt); };
+    // la planche posée sur l'eau, centrée en x, au pas tau : sa hauteur et sa pente
+    const planche = (x, tau) => {
+      const yt = surface(x - 0.62 * s, tau), yn = surface(x + 0.62 * s, tau), ym = surface(x, tau);
+      return { y: Math.min(ym, (yt + yn) / 2), a: Math.max(-0.5, Math.min(0.5, Math.atan2(yn - yt, 1.24 * s))) };
+    };
+    if (B >= C.sortie && uneFois('surf', tour) && S.glitch) S.rafale = S.pos + 1.5;
+    // quand le tube se referme, tout tremble ; à la sortie, plus fort
+    const secousse = B >= C.sortie - 2.5 && B < C.sortie ? H * 0.0025 : B >= C.sortie && B < C.sortie + 0.7 ? H * 0.008 * (1 - (B - C.sortie) / 0.7) : 0;
+    g.save();
+    if (secousse) g.translate(hasard(-1, 1) * secousse, hasard(-1, 1) * secousse);
+
+    // le soleil couchant, rayé, sur l'horizon : ses rayures descendent, une par mesure ; sous lui, ses reflets
+    const yH = H * 0.56, xs = W * 0.76, R = H * 0.2 * (1 + 0.02 * S.kick), ph = (pasF / 16) % 1;
+    g.save(); g.beginPath(); g.rect(0, 0, W, yH); g.clip();
+    g.fillStyle = P.c[2]; g.beginPath(); g.arc(xs, yH, R, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#000';
+    for (let k = 0; k < 6; k++) { const f = (k + 1 - ph) / 6 * 0.75, e = 0.09 * (1 - f / 0.82); g.fillRect(xs - R, yH - R * f - R * e / 2, 2 * R, R * e); }
+    g.restore();
+    for (let k = 1; k <= 6; k++) {
+      const hw = R * (0.85 - 0.1 * k) * (0.85 + 0.15 * Math.sin(t * 2.3 + k * 1.7));
+      g.fillStyle = rgba(P.c[2], 0.32 * (1 - k / 7)); g.fillRect(xs - hw, yH + H * 0.012 * k, 2 * hw, Math.max(1, H * 0.004));
+    }
+    g.strokeStyle = rgba(P.trait, 0.35); g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(0, yH); g.lineTo(W, yH); g.stroke();
+
+    // la mer : un point tous les quelques pixels ; derrière, la houle de la BASS
+    const pasX = Math.max(3, W / 480), xs0 = [];
+    for (let x = -pasX; x <= W + pasX; x += pasX) xs0.push(x);
+    const ligne = (ys, dy = 0, f = 1) => { g.beginPath(); xs0.forEach((x, k) => { const y = yc + (ys[k] - yc) * f + dy; k ? g.lineTo(x, y) : g.moveTo(x, y); }); };
+    const remplir = ys => { ligne(ys); g.lineTo(W + pasX, H); g.lineTo(-pasX, H); g.closePath(); g.fillStyle = '#000'; g.fill(); };
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    const fond = xs0.map(x => surface(x, pasF, basse, yc - H * 0.075, H * 0.1));
+    remplir(fond); ligne(fond); g.strokeStyle = rgba(P.c[0], 0.55); g.lineWidth = lw; g.stroke();
+
+    // le haut-parleur, les pieds dans l'eau : un tweeter, sa diode, et le boomer de l'emblème, qui pompe et lance ses ondes
+    const yK = H * 0.3, cxK = xK + wK / 2;
+    g.fillStyle = '#121214'; rond(xK, yK, wK, yc + H * 0.1 - yK, wK * 0.07); g.fill();
+    g.strokeStyle = rgba(P.trait, 0.85); g.lineWidth = lw; g.stroke();
+    g.fillStyle = '#1c1b19'; g.strokeStyle = P.trait;
+    g.beginPath(); g.arc(cxK, yK + H * 0.06, H * 0.024, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = P.trait; g.beginPath(); g.arc(cxK, yK + H * 0.06, H * 0.009 * (1 + 0.3 * S.kick), 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ff3a2a'; g.shadowColor = '#ff2a1f'; g.shadowBlur = H * 0.012;
+    g.beginPath(); g.arc(xK + wK * 0.86, yK + H * 0.022, H * 0.005, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0;
+    embVibrations(cxK, yK + H * 0.19, H * 0.11, P, pasF, true);
+
+    // la vague de la LEAD : l'eau noire, deux lignes de houle dedans, la crête crème
+    const avant = xs0.map(x => surface(x, pasF));
+    remplir(avant);
+    for (const [dy, f, a] of [[0.035, 0.7, 0.32], [0.075, 0.45, 0.18]]) { ligne(avant, H * dy, f); g.strokeStyle = rgba(P.c[1], a); g.lineWidth = lw * 0.8; g.stroke(); }
+    ligne(avant); g.strokeStyle = P.trait; g.lineWidth = lw * 1.6; g.stroke();
+    const horsDeLEau = new Path2D();
+    horsDeLEau.moveTo(-pasX, -H); xs0.forEach((x, k) => horsDeLEau.lineTo(x, avant[k])); horsDeLEau.lineTo(W + pasX, -H); horsDeLEau.closePath();
+    // les notes, des perles sur les crêtes ; les accents moussent ; quand une note arrive au chat, elle s'allume
+    for (const e of lead.N) {
+      if (e.lie) continue;
+      const age = pasF - e.a, x = xC + v * (age - 0.3);
+      if (x < xE - 4 || x > W + 10) continue;
+      const y = surface(x, pasF), r = H * (e.acc ? 0.0095 : 0.0065) * (0.4 + 0.6 * entree(x)), sonne = age >= 0 && age < 1;
+      g.fillStyle = sonne || e.acc ? JAUNE : P.trait; g.beginPath(); g.arc(x, y - r * 1.4, r, 0, Math.PI * 2); g.fill();
+      if (e.acc) { g.strokeStyle = P.trait; g.lineWidth = Math.max(1, r * 0.35); g.beginPath(); g.arc(x + r * 0.9, y - r * 2.6, r * 1.7, Math.PI * 0.95, Math.PI * 2.25); g.stroke(); }
+      if (sonne) { g.strokeStyle = rgba(JAUNE, 0.9 * (1 - age)); g.lineWidth = Math.max(1, lw * 0.8); g.beginPath(); g.arc(x, y - r * 1.4, r + H * 0.04 * age, 0, Math.PI * 2); g.stroke(); }
+    }
+
+    // le tube : il se creuse au-dessus du chat pendant le tihai de la troisième boucle
+    const pT = lisse(entre01((B - C.tube) / 6.5)), fT = entre01((B - C.sortie) / 1.2);
+    const cxT = xC + H * 0.01, cyT = yc - H * 0.22, rxT = H * 0.28, ryT = H * 0.22, enTube = B >= C.tube && fT < 1;
+    const T = enTube ? tubeSurf(cxT, cyT, rxT, ryT, pT) : null;
+    if (enTube && pT > 0 && fT < 0.25) creuxDuTube(T, cxT, cyT, rxT, ryT, pT * (1 - 4 * fT), B, P, lw, horsDeLEau);
+
+    // le chat : assis sur sa planche, face au haut-parleur, tant qu'on attend la vague ; il se retourne et se lève sur
+    // l'antara ; il surfe, soulevé par chaque note ; au tihai, trois sauts ; dans le tube, accroupi ; il en sort lancé
+    let xCat = xC;
+    if (B >= C.sortie - 0.25 && B < C.sortie + 3.75) xCat += W * 0.09 * Math.sin(Math.PI * (B - C.sortie + 0.25) / 4);
+    const pb = planche(xCat, pasF);
+    let y = pb.y, ang = pb.a, pose = 'saut', dir = 1, accroupi = 0, envol = null;
+    if (B < C.debout) { pose = 'assis'; dir = B < C.debout - 0.5 ? -1 : 1; }
+    else if (B < C.debout + 0.5) { const u = (B - C.debout) / 0.5; y -= H * 0.045 * 4 * u * (1 - u); }
+    else {
+      const L = Math.floor(B / 32), bl = B - L * 32;
+      C.tihai.forEach(([p0, p1]) => {
+        if (!C.sauts[L] || bl < p0 || bl >= p1) return;
+        const u = (bl - p0) / (p1 - p0), t0 = pasF - (bl - p0) * 4, a0 = planche(xCat, t0), a1 = planche(xCat, pasF + (p1 - bl) * 4);
+        envol = { t0 };
+        y = Math.min(pb.y, a0.y + (a1.y - a0.y) * u - H * C.sauts[L] * 4 * u * (1 - u));
+        ang = a0.a + (a1.a - a0.a) * u - 0.4 * (1 - 2 * u) - (L === 3 && p1 === 32 ? Math.PI * 2 * lisse(u) : 0);   // le dernier : un salto
+      });
+      let derniere = -99;
+      for (const e of lead.N) if (!e.lie && e.a <= pasF) derniere = e.a;
+      if (!envol) accroupi = 0.07 * Math.exp(-3 * (pasF - derniere));       // il plie les pattes à chaque note
+      if (B >= C.tube + 2.75 && B < C.sortie) accroupi = Math.max(accroupi, 0.14);
+    }
+    g.save(); g.translate(xCat, y); g.rotate(ang);
+    if (S.chat) {
+      g.save(); g.scale(1 + accroupi * 0.6, 1 - accroupi);
+      if (pose === 'assis') chat(0.06 * s * dir, -0.025 * s, s, 'assis', dir, pasF, P);
+      else chat(-0.02 * s, 0.135 * s, s, 'saut', dir, pasF, P, 0);
+      g.restore();
+    }
+    g.scale(dir, 1); plancheDeSurf(s, P);
+    g.restore();
+    // les embruns : à chaque note, une gerbe part de l'arrière de la planche
+    if (pose !== 'assis') for (const e of lead.N) {
+      const age = pasF - e.a;
+      if (e.lie || age < 0 || age > 2.4 || (envol && e.a > envol.t0)) continue;
+      const pa = planche(xCat, e.a), qx = xCat - Math.cos(pa.a) * 0.72 * s, qy = pa.y - Math.sin(pa.a) * 0.72 * s, u = age / 2.4;
+      for (let j = 0; j < (e.acc ? 7 : 4); j++) {
+        const r1 = fixe(e.a + j * 0.37, 3), r2 = fixe(e.a + j * 0.37, 4);
+        g.fillStyle = rgba(j % 3 ? P.trait : P.c[1], 0.8 * (1 - u));
+        g.beginPath(); g.arc(qx - H * (0.012 + 0.03 * r1) * age, qy - H * (0.02 + 0.03 * r2) * age + H * 0.01 * age * age, H * 0.0045 * (1 - 0.5 * u), 0, Math.PI * 2); g.fill();
+      }
+    }
+    // l'éclaboussure, à chaque retour sur l'eau
+    C.sauts.forEach((hs, L) => {
+      if (!hs) return;
+      for (const [, p1] of C.tihai) {
+        const age = B - (L * 32 + p1);
+        if (age < 0 || age >= 0.6) continue;
+        const yl = planche(xCat, pasF - age * 4).y, u = age / 0.6;
+        for (let j = 0; j < 12; j++) {
+          const a = -Math.PI / 2 + (j - 5.5) * 0.24, d = H * (0.03 + 0.05 * fixe(j, 71)) * Math.sqrt(u) * 1.6;
+          g.fillStyle = rgba(j % 4 ? P.trait : JAUNE, 0.9 * (1 - u));
+          g.beginPath(); g.arc(xCat + Math.cos(a) * d * 1.6, yl + Math.sin(a) * d + H * 0.05 * u * u, H * 0.005 * (1 - 0.5 * u), 0, Math.PI * 2); g.fill();
+        }
+      }
+    });
+    // la lèvre du tube, devant ; à la sortie, le tube crache sa gerbe
+    if (enTube) levreDuTube(T, pT, fT, B, P, lw, horsDeLEau);
+    if (B >= C.sortie && B < C.sortie + 1.6) {
+      const u = (B - C.sortie) / 1.6, [x0, y0] = tubeSurf(cxT, cyT, rxT, ryT, 1).pt(Math.PI * 2.3, 0), couls = [P.trait, JAUNE, P.c[1], ...GLITCH];
+      for (let j = 0; j < 40; j++) {
+        const a = -1.15 + 1.3 * fixe(j, 51), d = H * (0.12 + 0.45 * fixe(j, 52)) * Math.sqrt(u);
+        g.fillStyle = rgba(couls[j % couls.length], 1 - u);
+        g.beginPath(); g.arc(x0 + Math.cos(a) * d, y0 + Math.sin(a) * d + H * 0.25 * u * u, H * (0.004 + 0.006 * fixe(j, 53)) * (1 - 0.5 * u), 0, Math.PI * 2); g.fill();
+      }
+    }
+    g.restore();
+
+    // le panneau, suspendu à deux câbles
+    let texte = 'ON ATTEND', depuis = tour > 0 ? 0 : b0;
+    for (const [d, mot] of [[C.debout - 2, 'LA VOILÀ !'], [24, 'ON SURFE !'], [64, 'ELLE GROSSIT !'], [C.tube, 'LE TUBE !'], [C.sortie, 'QUELLE VAGUE !']]) if (B >= d) { texte = mot; depuis = d; }
+    const NB = 14, hp = H * 0.045, finTitre = S.piste && S.morceauConnu ? W * 0.035 + hp * (m.num.length * 0.75 + 0.35 + [...m.titre].length * 1.05) : 0;
+    let xa = finTitre + H * 0.03, xb = W * 0.97, yP = H * 0.03, ch = Math.min(H * 0.068, (xb - xa) / (0.82 * NB + 0.32));
+    if (ch < H * 0.04) { xa = W * 0.03; yP = H * 0.03 + hp * 1.7; ch = Math.min(H * 0.068, (xb - xa) / (0.82 * NB + 0.32)); }
+    const cw = ch * 0.74, esp = ch * 0.08, pad = ch * 0.2, larg = NB * (cw + esp) - esp, xm = (xa + xb) / 2, xP = xm - larg / 2;
+    g.strokeStyle = rgba(P.trait, 0.5); g.lineWidth = Math.max(1, lw * 0.5); g.beginPath();
+    for (const f of [0.12, 0.88]) { g.moveTo(xP + larg * f, 0); g.lineTo(xP + larg * f, yP - pad); }
+    g.stroke();
+    g.fillStyle = '#0b0b0d'; rond(xP - pad, yP - pad, larg + 2 * pad, ch + 2 * pad, pad * 0.8); g.fill();
+    g.strokeStyle = rgba(P.trait, 0.4); g.stroke();
+    const lt = [...texte].length * (cw + esp) - esp;
+    tableau(texte, xm - lt / 2, yP, cw, ch, esp, performance.now() - (B - depuis) * 60000 / Math.max(40, S.bpm), depuis, P);
+
+    // le tableau de bord : les notes surfées ; le tempo, en BPM ; au-dessus, la boucle 1+8 des TB-03, une diode par mesure
+    const hh = H * 0.055, yh = H - hh * 2.1;
+    iconeNote(W * 0.045, yh + hh * 0.5, hh, P.c[0]);
+    const nb = B < C.debout ? 0 : notesSurfees(m.tb2, (s0 + tour * C.mesures) * 16 + C.debout * 4, pasF), txt = String(nb % 1000).padStart(3, '0');
+    for (let k = 0; k < 3; k++) chiffre7(txt[k], W * 0.075 + k * hh * 0.75, yh, hh);
+    const tempo = String(Math.round(S.bpm) % 1000).padStart(3, '0'), xv = W * 0.965 - hh * 3.85;
+    for (let k = 0; k < 3; k++) chiffre7(tempo[k], xv + k * hh * 0.75, yh, hh);
+    g.font = POLICE(hh * 0.42); g.fillStyle = P.trait; g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+    g.fillText('BPM', xv + hh * 2.45, yh + hh);
+    const mb = ((mesure() % 8) + 8) % 8, fb = (pasF / 4) % 1;
+    for (let k = 0; k < 8; k++) {
+      g.fillStyle = rgba(P.c[Math.floor(k / 2)], k < mb ? 1 : k === mb ? 0.45 + 0.55 * pic(fb) : 0.13);
+      g.fillRect(xv + k * hh * 0.43, yh - hh * 0.55, hh * 0.32, hh * 0.3);
+    }
+
+    // on est passé
+    if (B >= C.sortie + 0.5 && B < C.sortie + 8) {
+      const age = (B - C.sortie - 0.5) * 4, k = (age < 2 ? rebond(age / 2) : 1 + 0.03 * S.kick) * (1 - lisse(entre01((B - C.sortie - 7.5) / 0.5))), mot = 'ON EST PASSÉ !';
+      let taille = H * 0.085;
+      g.font = POLICE(taille);
+      let lm = g.measureText(mot).width;
+      if (lm > W * 0.8) { taille *= W * 0.8 / lm; g.font = POLICE(taille); lm = g.measureText(mot).width; }
+      const bx = lm / 2 + taille * 0.45, bh = taille * 1.15;
+      g.save(); g.translate(W / 2, H * 0.3); g.rotate(-0.04); g.scale(k, k);
+      g.fillStyle = P.c[0]; g.fillRect(-bx, -bh / 2, bx * 2, bh);
+      g.fillStyle = '#000'; g.textAlign = 'center'; g.fillText(mot, 0, taille * 0.36);
+      g.restore(); g.textAlign = 'start';
+    }
+  }
+
   /* ---------- le jeu de chaque morceau ---------- */
   // Rangé par titre, comme les emblèmes : dans son morceau, le jeu revient de lui-même, après trois autres scènes, et la
   // touche 7 le lance quand on veut. Un morceau sans jeu n'en a pas dans la rotation ; la touche 7 y lance la course.
@@ -2739,11 +3083,13 @@
     encore: { nom: 'looping', dessin: sceneLooping, mesures: LOOPING.mesures },
     amour: { nom: 'match', dessin: sceneMatch, mesures: MATCH.mesures },
     tigre: { nom: 'jungle', dessin: sceneJungle, mesures: JUNGLE.mesures },
+    // le surf se cale sur la boucle 1+8 des TB-03 : lancé en cours de boucle, il dure jusqu'au bout de sa quatrième boucle
+    vibrations: { nom: 'surf', dessin: sceneSurf, get mesures() { return departSurf() - S.sceneDepuis + SURF.mesures; } },
   };
   const jeu = () => JEUX[morceauCle()] || JEUX.stop;
   const enJeu = v => v === 'jeu' || Object.values(JEUX).some(j => j.nom === v);
 
-  const DESSIN = { titre: sceneTitre, pas: scenePas, trame: sceneTrame, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, jeu: (P, pasF) => jeu().dessin(P, pasF), course: sceneCourse, looping: sceneLooping, match: sceneMatch, jungle: sceneJungle, facade: sceneFacade, accueil: sceneFacade, fin: sceneFacade };
+  const DESSIN = { titre: sceneTitre, pas: scenePas, trame: sceneTrame, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, jeu: (P, pasF) => jeu().dessin(P, pasF), course: sceneCourse, looping: sceneLooping, match: sceneMatch, jungle: sceneJungle, surf: sceneSurf, facade: sceneFacade, accueil: sceneFacade, fin: sceneFacade };
 
   /* ---------- le morceau en cours, en haut à gauche ---------- */
   // Le numéro en sept segments rouges, comme sur les machines, puis le titre en capitales.
