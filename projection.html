@@ -289,6 +289,13 @@
   /* ---------- lecture des patterns ---------- */
   const mesure = () => Math.floor(S.pos / 16);
   const cycle = liste => liste.length ? liste[Math.floor(mesure() / 4) % liste.length] : null;
+  // Le pattern qu'une TB-03 joue à la mesure mes : dans « Vibrations », elles enchaînent leurs huit patterns en 1+8, un par
+  // mesure depuis le START (chaine, dans les données) ; ailleurs, la projection les fait tourner toutes les quatre mesures.
+  function patternTB(liste, mes = mesure()) {
+    if (!liste.length) return null;
+    const k = M[S.morceau].chaine ? mes : Math.floor(mes / 4);
+    return liste[((k % liste.length) + liste.length) % liste.length];
+  }
   function notes(pattern) {           // [{i, n, long, a, s}]
     const out = [];
     if (!pattern) return out;
@@ -468,7 +475,7 @@
     const m = M[S.morceau], pc = Math.floor(pasF) % 16;
     const lw = W / 16, haut = H * 0.12, bas = H * 0.52;
     const hN = Math.max(8, (bas - haut) / (m._max - m._min + 1) * 0.9);
-    const voix = [[notes(cycle(m.tb1)), true], [notes(cycle(m.tb2)), false]];
+    const voix = [[notes(patternTB(m.tb1)), true], [notes(patternTB(m.tb2)), false]];
     const cibles = [];
     for (const [liste, plein] of voix) {
       for (const nt of liste) {
@@ -565,7 +572,7 @@
       }
     }
     // rayons : un par pas, long comme la note
-    const liste = notes(cycle(m.tb1)), par = {};
+    const liste = notes(patternTB(m.tb1)), par = {};
     for (const nt of liste) for (let k = 0; k < nt.long; k++) par[nt.i + k] = nt;
     g.lineCap = 'round';
     for (let i = 0; i < 16; i++) {
