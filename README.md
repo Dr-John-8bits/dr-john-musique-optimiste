@@ -9,8 +9,8 @@ Aucun son sur le site : la musique, c'est sur [Bandcamp](https://drjohnmusique.b
 | Fichier | Rôle |
 |---|---|
 | `index.html` | le site : disque, concerts, machines, fiche technique, booking |
-| `css/site.css` | les styles (jour = dent de scie, nuit = carrée) et la mise en page A4 de la fiche |
-| `js/site.js` | afficheurs, touches, diodes, booking, prochain concert |
+| `css/site.css` | les styles (jour = dent de scie, nuit = carrée), le soleil, le chat, les autocollants et la mise en page A4 de la fiche |
+| `js/site.js` | afficheurs, touches, diodes, booking, dates passées, étoiles, glitchs, cœurs |
 | `fiche-technique.pdf` | la fiche technique, une page A4, à télécharger depuis le site |
 | `outils/fiche-pdf.sh` | régénère `fiche-technique.pdf` à partir de la fiche de `index.html` |
 | `projection.html` | la page à envoyer au vidéoprojecteur pendant les concerts |
@@ -18,7 +18,7 @@ Aucun son sur le site : la musique, c'est sur [Bandcamp](https://drjohnmusique.b
 | `data/morceaux.js` | les patterns des morceaux, utilisés par la projection seulement |
 | `assets/pochette-album.jpg` | la pochette de l'album (1200 × 1200) : sur le site, en image de partage et dans la projection |
 | `assets/icone-192.png`, `assets/icone-512.png` | les icônes de l'application de projection, tirées de la pochette |
-| `assets/jost-700.woff2`, `assets/jost-OFL.txt` | Jost, police libre (licence OFL) dessinée sur le modèle de Futura : elle remplace Futura dans la projection sur les ordinateurs qui ne l'ont pas (Ubuntu, Windows) |
+| `assets/jost-700.woff2`, `assets/jost-OFL.txt` | Jost, police libre (licence OFL) dessinée sur le modèle de Futura : elle remplace Futura dans la projection et sur les autocollants du site, sur les ordinateurs qui ne l'ont pas (Ubuntu, Windows) |
 | `outils/extraire-patterns.py` | régénère `data/morceaux.js` depuis l'Atelier |
 | `favicon.svg`, `404.html` | l'icône d'onglet et la page « pattern vide » |
 | `propositions/` | les trois pistes de direction artistique de départ (archive locale, non publiée : ignorée par git) |
@@ -57,6 +57,24 @@ Le fichier `.nojekyll` évite que GitHub transforme les fichiers. Pour un nom de
 - **L'image de partage** (`og:image`) pointe vers la pochette du site, à son adresse GitHub Pages : la changer si le site passe un jour sur un nom de domaine à soi.
 
 Le site ne contient rien qui dépende des morceaux : le schéma des machines tourne seul, sur des motifs fixes. Un nouveau morceau ne demande aucune mise à jour du site. Les textes visibles s'adressent au public : pas de commentaire sur le site lui-même.
+
+## La fête sur le site
+
+Des clins d'œil à la projection, à petites doses :
+
+- **Le soleil rayé** se lève derrière DR.JOHN, posé sur l'horizon (la ligne de l'interrupteur). En onde carrée, c'est la nuit : il se couche, la Lune et les étoiles s'allument, avec de temps en temps une étoile filante.
+- **Le chat noir aux yeux jaunes** est assis sur l'horizon, à gauche du nom. Il remue la queue, cligne des yeux et saute quand on bascule l'interrupteur. La nuit, on ne voit plus que ses yeux.
+- **Les glitchs** : « MUSIQUE OPTIMISTE BY » se brouille puis se remet en place à l'ouverture. DR.JOHN se dédouble en magenta et cyan à l'ouverture, puis toutes les 11 à 24 secondes (`glitchDeTempsEnTemps` dans `js/site.js`). Une bande VHS balaie la page quand on bascule l'interrupteur, et la pochette glitche au passage de la souris.
+- **Les autocollants** : « YOUPI ! » sur la pochette, « EN 2027 ON FAIT LA FÊTE » à côté des concerts, « MERCI ♡ » en bas de page. Ils se collent quand on arrive dessus. La phrase, la couleur (`--fond`) et l'inclinaison (`--angle`) se changent dans la balise `<span class="autocollant">` de `index.html`, la place dans `css/site.css`. Celui des concerts parle de 2027 : à changer une fois l'année passée.
+- **Les cœurs** : le bouton « Copier » du booking lâche une volée de cœurs.
+
+Les règles :
+
+- rien par-dessus un texte à lire ;
+- des glitchs courts et rares, jamais plus de trois éclairs par seconde ;
+- si l'appareil demande moins d'animations (réglage d'accessibilité), tout s'arrête : le soleil reste levé, les autocollants restent collés, plus de glitch ni de cœurs ;
+- rien de tout ça n'apparaît dans la fiche PDF ni à l'impression ;
+- tout est dessiné en SVG et en CSS : pas d'image en plus, et le site ne charge rien de la projection.
 
 ## La projection
 

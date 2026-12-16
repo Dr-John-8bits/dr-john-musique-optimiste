@@ -17,6 +17,7 @@
   --pas-2: #ee8c2b;
   --pas-3: #f1c83e;
   --pas-4: #ebe5d4;
+  --lilas: #c68bc9;   /* le lilas de l'affiche */
   --police: "Helvetica Neue", Helvetica, Arial, sans-serif;
   color-scheme: light;
 }
@@ -58,7 +59,7 @@ img { max-width: 100%; }
 :focus-visible { outline: 2px solid var(--led); outline-offset: 3px; }
 .imprime-seulement { display: none; }
 
-.panneau { position: relative; max-width: 1180px; margin: 0 auto; padding: 0 28px; border-right: var(--filet) solid var(--encre); }
+.panneau { --marge: 28px; position: relative; max-width: 1180px; margin: 0 auto; padding: 0 28px; border-right: var(--filet) solid var(--encre); }
 
 /* ---------- les vis de façade ---------- */
 .vis {
@@ -79,15 +80,16 @@ img { max-width: 100%; }
 [data-onde="carre"] .vis { background: radial-gradient(circle at 35% 30%, #7a7872, #3b3a37 58%, #222); }
 
 /* ---------- l'en-tête : la façade de la pochette ---------- */
-.tete { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: 1fr auto 1fr; }
+.tete { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: 1fr auto 1fr; overflow: hidden; isolation: isolate; }
+.centre { --titre: clamp(54px, 11vw, 150px); }
 .devise { align-self: start; display: flex; justify-content: flex-end; padding: 38px 22px 0; font-size: 12px; }
 /* « Musique optimiste by » prend exactement la largeur de DR.JOHN : le bloc se cale sur le nom */
-.nom-bloc { display: table; margin: 0 auto; font-weight: 500; font-size: clamp(54px, 11vw, 150px); line-height: .9; }
+.nom-bloc { display: table; margin: 0 auto; font-weight: 500; font-size: var(--titre); line-height: .9; }
 .surtitre { display: flex; justify-content: space-between; margin: 0 .01em .5em .03em; font-size: max(9px, .155em); line-height: 1; }
 .surtitre i { width: .6em; }
-.nom { display: block; margin-right: -.035em; padding-bottom: .12em; letter-spacing: .035em; white-space: nowrap; }
+.nom { position: relative; isolation: isolate; display: block; margin-right: -.035em; padding-bottom: .12em; letter-spacing: .035em; white-space: nowrap; }
 .nom small { font-size: .76em; }
-.ligne { display: flex; align-items: flex-start; gap: 26px; }
+.ligne { position: relative; display: flex; align-items: flex-start; gap: 26px; }
 .ligne::before, .ligne::after { content: ""; flex: 1; border-top: var(--filet) solid var(--encre); }
 .ligne::after { margin-right: -28px; }
 .onde { width: clamp(46px, 7vw, 92px); margin-top: 14px; fill: none; stroke: var(--encre); stroke-width: 3.2; opacity: .35; transition: opacity .2s; }
@@ -106,6 +108,117 @@ img { max-width: 100%; }
 [data-onde="carre"] .inter::after { left: calc(46% - 5px); }
 .mode { margin: 12px 0 0; text-align: center; font-size: 11px; opacity: .7; }
 .accroche { align-self: end; margin: 0; padding-bottom: 42px; text-align: center; font-size: 12px; }
+
+/* ---------- au-dessus de l'horizon : le soleil rayé le jour, la Lune et les étoiles la nuit ---------- */
+/* L'horizon, c'est le filet de l'interrupteur ; tout se règle sur la taille du nom (--titre). */
+.ciel {
+  position: absolute; z-index: -1; bottom: 100%; left: calc(-1 * var(--marge)); right: calc(-1 * var(--marge));
+  height: 100vh; overflow: hidden; pointer-events: none;
+}
+.soleil {
+  position: absolute; left: 50%; bottom: 0; width: calc(var(--titre) * 2.9); height: auto; translate: -50% 0;
+  transition: transform 1.3s cubic-bezier(.5, 0, .75, .4);
+}
+.soleil .b1 { fill: var(--pas-1); }
+.soleil .b2 { fill: var(--pas-2); }
+.soleil .b3 { fill: var(--pas-3); }
+.soleil .b4 { fill: var(--pas-4); }
+/* il se lève à l'ouverture, et chaque fois qu'on repasse en dent de scie ; il se couche en carrée */
+.js[data-onde="scie"] .soleil { animation: lever 2.8s cubic-bezier(.2, .65, .25, 1) .2s backwards; }
+@keyframes lever { from { transform: translateY(101%); } }
+[data-onde="carre"] .soleil { transform: translateY(101%); }
+.lune {
+  position: absolute; left: calc(50% + var(--titre) * 1.85); bottom: calc(var(--titre) * 1.55); width: calc(var(--titre) * .46);
+  fill: var(--creme); opacity: 0; translate: 0 35%;
+  filter: drop-shadow(0 0 calc(var(--titre) * .09) rgba(235, 231, 220, .4));
+  transition: opacity 1s .4s, translate 1.8s .4s cubic-bezier(.2, .65, .25, 1);
+}
+[data-onde="carre"] .lune { opacity: 1; translate: 0 0; }
+.etoiles { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s .25s; }
+[data-onde="carre"] .etoiles { opacity: 1; }
+.etoiles i {
+  position: absolute; width: 2px; height: 2px; border-radius: 50%; background: var(--creme);
+  animation: scintille var(--t, 3s) ease-in-out var(--d, 0s) infinite alternate;
+}
+.etoiles i.grande {
+  width: 9px; height: 9px; border-radius: 0; background: #ffd21f;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+[data-onde="scie"] .etoiles i { animation-play-state: paused; }
+@keyframes scintille { from { opacity: .2; scale: .55; } to { opacity: 1; scale: 1; } }
+/* l'étoile filante : une traînée jaune, que le script fait passer de temps en temps */
+.filante {
+  position: absolute; width: 130px; height: 2px; border-radius: 2px; rotate: 18deg; transform-origin: right center;
+  background: linear-gradient(90deg, rgba(255, 210, 31, 0), #ffd21f);
+}
+
+/* ---------- le chat noir aux yeux jaunes, assis sur l'horizon ---------- */
+.chat {
+  position: absolute; bottom: 100%; left: max(4px, calc(50% - var(--titre) * 2.72));
+  width: max(24px, calc(var(--titre) * .33)); height: auto; overflow: visible; pointer-events: none;
+  fill: #0b0b0c; stroke: #0b0b0c; transform-origin: 50% 100%;
+}
+.chat .queue, .chat .pattes { fill: none; stroke-width: 7; stroke-linecap: round; }
+.chat .queue { animation: queue 2.6s ease-in-out infinite alternate; }
+@keyframes queue { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
+.chat .yeux ellipse { fill: #ffd21f; stroke: none; }
+.chat .yeux .pupille { fill: #0b0b0c; }
+.chat .paupieres { animation: cligne 3.7s infinite; }
+@keyframes cligne { 0%, 95.6% { transform: scaleY(1); } 96.4%, 99.2% { transform: scaleY(.12); } 100% { transform: scaleY(1); } }
+/* la nuit, on ne voit plus que ses yeux */
+[data-onde="carre"] .chat { fill: #111113; stroke: #111113; }
+[data-onde="carre"] .chat .yeux { filter: url(#lueur-yeux); }
+
+/* ---------- les glitchs, à petites doses ---------- */
+/* DR.JOHN se dédouble : le script pose des calques magenta et cyan derrière le nom, et une bande décalée devant */
+.nom .calque { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; }
+/* la bande de la cassette VHS qui déraille, du haut vers le bas, quand on bascule le jour et la nuit */
+.vhs {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 35; height: 24vh; pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .13) 0 1px, rgba(0, 0, 0, .1) 1px 3px),
+    linear-gradient(90deg, rgba(255, 43, 214, .2), rgba(0, 229, 255, .2) 55%, rgba(255, 230, 0, .16));
+  -webkit-backdrop-filter: hue-rotate(150deg) saturate(1.8); backdrop-filter: hue-rotate(150deg) saturate(1.8);
+}
+.vhs i { position: absolute; left: 0; right: 0; height: 2px; background: #00e5ff; }
+.vhs i:nth-child(1) { top: 9%; background: #ff2bd6; }
+.vhs i:nth-child(2) { top: 54%; height: 3px; background: #fff; opacity: .7; }
+.vhs i:nth-child(3) { top: 88%; }
+/* la pochette, au survol, le temps d'un clin d'œil */
+@media (hover: hover) {
+  .pochette:hover img { animation: glitch-pochette .42s steps(1, end); }
+}
+@keyframes glitch-pochette {
+  0% { transform: translateX(3px); filter: drop-shadow(-6px 0 #ff2bd6) drop-shadow(6px 0 #00e5ff); }
+  18% { transform: translateX(-5px); clip-path: polygon(0 0, 100% 0, 100% 31%, 0 31%, 0 44%, 100% 44%, 100% 100%, 0 100%); }
+  36% { transform: translateX(4px); clip-path: none; filter: saturate(1.6) hue-rotate(40deg) drop-shadow(5px 0 #ff2bd6) drop-shadow(-5px 0 #00e5ff); }
+  56% { transform: none; filter: none; clip-path: polygon(0 0, 100% 0, 100% 66%, 0 66%, 0 74%, 100% 74%, 100% 100%, 0 100%); }
+  76% { clip-path: none; filter: drop-shadow(-3px 0 #ff2bd6) drop-shadow(3px 0 #00e5ff); }
+  100% { filter: none; transform: none; clip-path: none; }
+}
+
+/* ---------- les autocollants, comme sur un flight case : les phrases de la projection ---------- */
+@font-face { font-family: Jost; src: url(../assets/jost-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+.autocollant {
+  position: absolute; z-index: 2; padding: .4em .7em .32em; border-radius: 2px; pointer-events: none; user-select: none;
+  font: 700 clamp(13px, 1.55vw, 20px)/1 Futura, Jost, "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; color: #15161a;
+  background: var(--fond, var(--pas-3)) linear-gradient(rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 60%);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .18), 0 8px 16px -8px rgba(0, 0, 0, .55);
+  rotate: var(--angle, -4deg);
+}
+/* ils se collent, avec un rebond, quand ils arrivent à l'écran */
+.js .autocollant { scale: 0; }
+.js .autocollant.colle { scale: 1; animation: colle .6s cubic-bezier(.25, 1.4, .5, 1) backwards; }
+@keyframes colle { from { scale: 0; rotate: calc(var(--angle, -4deg) - 16deg); } 60% { scale: 1.12; } }
+.pochette { position: relative; }
+.pochette .autocollant { top: -26px; right: -34px; }
+#concerts h2 { position: relative; }
+#concerts h2 .autocollant { right: 0; top: 50%; translate: 0 -50%; }
+.pied .autocollant { left: 50%; top: 0; translate: -50% -50%; }
+
+/* ---------- les cœurs qui s'envolent du booking ---------- */
+.coeur-vol { position: absolute; z-index: 30; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; }
 
 /* ---------- le menu : des touches de séquenceur ---------- */
 .clavier-nav {
@@ -340,7 +453,10 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
   .chiffres { gap: 14px; }
 }
 @media (max-width: 560px) {
-  .panneau { padding: 0 18px; }
+  .panneau { --marge: 18px; padding-left: 18px; padding-right: 18px; }   /* sans toucher aux marges du haut et du bas (le pied) */
+  .chat { left: 2px; }   /* sur téléphone, au début de l'horizon, loin du D */
+  .pochette .autocollant { top: -16px; right: -8px; }
+  #concerts h2 .autocollant { max-width: 10em; white-space: normal; text-align: center; line-height: 1.15; }
   .ligne::after, .etiquette { margin-right: -18px; }
   .devise { padding: 30px 14px 0; font-size: 10px; }
   .clavier-nav { gap: 6px; padding: 10px 8px 12px; }
@@ -357,7 +473,9 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
   html { scroll-behavior: auto; }
   .temoin.clignote { animation: none; }
   .schema .horloge, .schema .son, .schema .curseur { display: none; }
-  .schema .led, .schema .vu rect, .schema .hp-cone { animation: none; }
+  .schema .led, .schema .vu rect, .schema .hp-cone { animation: none !important; }
+  .soleil, .etoiles i, .chat .queue, .chat .paupieres, .pochette:hover img, .js .autocollant.colle { animation: none !important; }
+  .js .autocollant { scale: 1; }
   *, *::before, *::after { transition: none !important; }
 }
 
@@ -365,7 +483,7 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 @page { size: A4; margin: 11mm 12mm; }
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body::before, .clavier-nav, .evitement { display: none !important; }
+  body::before, .clavier-nav, .evitement, .ciel, .chat, .autocollant, .vhs, .coeur-vol { display: none !important; }
 }
 
 /* La fiche seule, en une page A4 : index.html?impression=fiche, que outils/fiche-pdf.sh imprime en PDF. */
@@ -377,7 +495,8 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 .impression-fiche main > section:not(#fiche),
 .impression-fiche .pied,
 .impression-fiche .ecran-seulement,
-.impression-fiche #fiche > .etiquette { display: none !important; }
+.impression-fiche #fiche > .etiquette,
+.impression-fiche .autocollant { display: none !important; }
 .impression-fiche .imprime-seulement { display: block; }
 .impression-fiche main.panneau { max-width: none; padding: 0; border: 0; }
 .impression-fiche #fiche { padding: 0; }

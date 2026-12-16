@@ -13,6 +13,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/site.css">
 <script>
+  document.documentElement.classList.add('js');
   try { if (localStorage.getItem('drjohn-onde') === 'carre') document.documentElement.dataset.onde = 'carre'; } catch (e) {}
   // index.html?impression=fiche : la fiche technique seule, en A4, pour fabriquer le PDF (outils/fiche-pdf.sh).
   if (/[?&]impression=fiche\b/.test(location.search)) {
@@ -27,6 +28,10 @@
     <feGaussianBlur stdDeviation=".7" result="flou"/>
     <feMerge><feMergeNode in="flou"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter>
+  <filter id="lueur-yeux" x="-150%" y="-150%" width="400%" height="400%">
+    <feGaussianBlur stdDeviation="2.6" result="flou"/>
+    <feMerge><feMergeNode in="flou"/><feMergeNode in="flou"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
 </svg>
 <a class="evitement" href="#disque">Aller au contenu</a>
 
@@ -40,6 +45,38 @@
       <span class="invisible">Musique optimiste by Dr. John</span>
     </h1>
     <div class="ligne">
+      <div class="ciel" aria-hidden="true">
+        <div class="etoiles"></div>
+        <svg class="lune" viewBox="0 0 40 40" focusable="false">
+          <mask id="croissant"><rect width="40" height="40" fill="#fff"/><circle cx="27.5" cy="14" r="14.5" fill="#000"/></mask>
+          <circle cx="20" cy="20" r="17" mask="url(#croissant)"/>
+        </svg>
+        <svg class="soleil" viewBox="0 0 200 100" focusable="false">
+          <clipPath id="disque-soleil"><path d="M0 100A100 100 0 0 1 200 100Z"/></clipPath>
+          <mask id="fentes-soleil">
+            <rect width="200" height="100" fill="#fff"/>
+            <path fill="#000" d="M0 45h200v1.2H0zM0 55h200v2.2H0zM0 64.2h200v3.2H0zM0 73h200v4.2H0zM0 81.6h200v5.2H0zM0 89.5h200v8.5H0z"/>
+          </mask>
+          <g clip-path="url(#disque-soleil)" mask="url(#fentes-soleil)">
+            <rect class="b4" width="200" height="20"/><rect class="b3" y="20" width="200" height="27"/>
+            <rect class="b2" y="47" width="200" height="27"/><rect class="b1" y="74" width="200" height="26"/>
+          </g>
+        </svg>
+      </div>
+      <svg class="chat" viewBox="-40 -106 75 106" aria-hidden="true" focusable="false">
+        <g transform="translate(-30 -8)"><path class="queue" d="M0 0C-20 9 25 14 56 4"/></g>
+        <ellipse cx="-8" cy="-22" rx="26" ry="22"/>
+        <ellipse cx="8" cy="-42" rx="15" ry="27" transform="rotate(8.6 8 -42)"/>
+        <ellipse cx="14" cy="-77" rx="16" ry="15.5"/>
+        <path d="M3-84 5-103 13-91zM17-92 27-103 28-83z"/>
+        <path class="pattes" d="M7-36 6 0M17-36 18 0"/>
+        <g class="yeux" transform="translate(0 -79)">
+          <g class="paupieres">
+            <ellipse cx="8.5" rx="3.2" ry="4.2"/><ellipse cx="20.5" rx="3.2" ry="4.2"/>
+            <ellipse class="pupille" cx="8.5" rx=".9" ry="3.4"/><ellipse class="pupille" cx="20.5" rx=".9" ry="3.4"/>
+          </g>
+        </g>
+      </svg>
       <svg class="onde scie" viewBox="0 0 92 46" aria-hidden="true"><path d="M3 43 L30 5 L30 43 L57 5 L57 43 L89 43"/></svg>
       <button class="inter" type="button" aria-pressed="false" aria-label="Forme d'onde, dent de scie ou carrée : passe le site du jour à la nuit"></button>
       <svg class="onde carre" viewBox="0 0 92 46" aria-hidden="true"><path d="M3 43 L3 5 L24 5 L24 43 L45 43 L45 5 L66 5 L66 43 L89 43"/></svg>
@@ -70,6 +107,7 @@
         <img src="assets/pochette-album.jpg" width="1200" height="1200"
              onerror="this.onerror=null;this.src='https://f4.bcbits.com/img/a0762391613_10.jpg'"
              alt="La pochette : Dr. John, casquette et lunettes rondes, tout sourire, une boîte à rythmes sur l'épaule et une TB-03 sous le bras">
+        <span class="autocollant" style="--fond: var(--pas-3); --angle: 7deg" aria-hidden="true">YOUPI !</span>
       </figure>
       <div class="disque-texte">
         <p class="statut caps"><span class="temoin allume clignote" aria-hidden="true"></span>Album prochainement disponible</p>
@@ -85,7 +123,7 @@
 
   <section id="concerts">
     <div class="etiquette caps">Track play</div>
-    <h2>Concerts</h2>
+    <h2>Concerts<span class="autocollant" style="--fond: var(--lilas); --angle: -4deg" aria-hidden="true">EN 2027 ON FAIT LA FÊTE</span></h2>
     <table class="dates">
       <caption class="invisible">Les concerts de Dr. John</caption>
       <tr data-date="2027-01-24">
@@ -343,6 +381,7 @@
 </main>
 
 <footer class="panneau pied caps">
+  <span class="autocollant" style="--fond: var(--pas-1); --angle: -6deg" aria-hidden="true">MERCI ♡</span>
   <span>Dr. John · Musique optimiste</span>
   <span>Made in Lille</span>
 </footer>
