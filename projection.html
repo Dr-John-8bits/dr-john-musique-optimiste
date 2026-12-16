@@ -186,7 +186,8 @@
     'ÇA VA BIEN SE PASSER',
     'MUSIQUE OPTIMISTE',
     'ON DANSE !',
-    '303 ♡ 808',
+    'YOUPI !',
+    'YOUPI LA VIE !',
     'MIAOU ✺',
     'LILLE ✺ 2027',
     'MERCI ♡',
@@ -2716,9 +2717,9 @@
       g.restore(); g.textAlign = 'start'; g.textBaseline = 'alphabetic';
     }
 
-    // on est des tigres
+    // faits l'un pour l'autre
     if (b >= C.fin + 2.5) {
-      const age = (b - C.fin - 2.5) * 4, k = age < 2 ? rebond(age / 2) : 1 + 0.03 * S.kick, mot = 'ON EST DES TIGRES !';
+      const age = (b - C.fin - 2.5) * 4, k = age < 2 ? rebond(age / 2) : 1 + 0.03 * S.kick, mot = "FAITS L'UN POUR L'AUTRE !";
       let taille = H * 0.085;
       g.font = POLICE(taille);
       let lm = g.measureText(mot).width;
@@ -2740,7 +2741,7 @@
   // mesure depuis le START : la boucle fait huit mesures, et le jeu quatre boucles, calées sur elle (lancé en cours de
   // boucle, il attend la suivante, le chat assis sur sa planche). Première boucle : on attend la vague, il se lève sur
   // l'antara. À chaque tihai, la même phrase trois fois avant le 1 : trois sauts, et il retombe sur le 1. À la troisième
-  // boucle, la vague grossit, et au tihai elle s'enroule au-dessus de lui : il ressort du tube sur le 1. La quatrième,
+  // boucle, la vague monte, et au tihai elle s'enroule au-dessus de lui : il ressort du tube sur le 1. La quatrième,
   // c'est le tour d'honneur.
   const SURF = {
     mesures: 32,               // quatre tours de la boucle 1+8 des TB-03
@@ -2761,7 +2762,7 @@
     const B = pas / 4 - departSurf() * 4;
     return B < 0 ? B : B % (SURF.mesures * 4);
   }
-  // La force de la vague : elle grossit de boucle en boucle, et pendant chaque boucle ; elle retombe au tour d'honneur.
+  // La force de la vague : elle monte de boucle en boucle, et pendant chaque boucle ; elle retombe au tour d'honneur.
   const forceSurf = B => (B < 0 ? 0.35 : B < 32 ? 0.35 + 0.2 * B / 32 : B < 64 ? 0.55 + 0.25 * (B - 32) / 32 : B < 96 ? 0.8 + 0.2 * (B - 64) / 32 : 1 - 0.4 * (B - 96) / 32);
   // Les notes d'une TB-03, des mesures m0 à m1, en pas depuis le START (h : de 0 à 1 dans sa tessiture), et la mer qu'elles
   // font : une crête par note, le calme entre deux.
@@ -3032,7 +3033,7 @@
 
     // le panneau, suspendu à deux câbles
     let texte = 'ON ATTEND', depuis = tour > 0 ? 0 : b0;
-    for (const [d, mot] of [[C.debout - 2, 'LA VOILÀ !'], [24, 'ON SURFE !'], [64, 'ELLE GROSSIT !'], [C.tube, 'LE TUBE !'], [C.sortie, 'QUELLE VAGUE !']]) if (B >= d) { texte = mot; depuis = d; }
+    for (const [d, mot] of [[C.debout - 2, 'LA VOILÀ !'], [24, 'ON SURFE !'], [64, 'ELLE MONTE !'], [C.tube, 'LE TUBE !'], [C.sortie, 'QUELLE VAGUE !']]) if (B >= d) { texte = mot; depuis = d; }
     const NB = 14, hp = H * 0.045, finTitre = S.piste && S.morceauConnu ? W * 0.035 + hp * (m.num.length * 0.75 + 0.35 + [...m.titre].length * 1.05) : 0;
     let xa = finTitre + H * 0.03, xb = W * 0.97, yP = H * 0.03, ch = Math.min(H * 0.068, (xb - xa) / (0.82 * NB + 0.32));
     if (ch < H * 0.04) { xa = W * 0.03; yP = H * 0.03 + hp * 1.7; ch = Math.min(H * 0.068, (xb - xa) / (0.82 * NB + 0.32)); }
@@ -3079,7 +3080,7 @@
   // On compte les moutons, comme dans l'emblème : ils sautent la barrière, un par temps, et le compteur à volets les compte ;
   // mais au lieu de retomber, ils montent dans le ciel et font un escalier. Sur le 1 de la troisième mesure, le chat saute
   // sur le premier et grimpe, un mouton par temps, à gauche, à droite ; derrière lui, chaque mouton s'en va en étoile : plus
-  // il monte, plus le ciel se remplit d'étoiles. Toutes les huit mesures, un mouton noir l'envoie, en deux temps et en salto,
+  // il monte, plus le ciel se remplit d'étoiles. Toutes les huit mesures, un mouton en couleur l'envoie, en deux temps et en salto,
   // sur le 1 de la partie suivante. La deuxième partie passe dans les nuages ; dans la troisième, on flotte, un saut tous les
   // deux temps, entre les planètes ; dans la quatrième, la Lune, un croissant couché comme un berceau, descend à sa rencontre.
   // Il s'y pose sur le 1 de la vingt-neuvième mesure et s'y endort, roulé en boule ; les moutons sautent alors par-dessus la Lune.
@@ -3088,7 +3089,7 @@
     depart: 8,                  // en temps depuis le début du jeu : il saute sur le premier mouton, sur le 1 de la troisième mesure…
     lune: 112,                  // … et se pose dans la Lune, sur le 1 de la vingt-neuvième
     flotte: [64, 96],           // en apesanteur : un saut tous les deux temps
-    noirs: [30, 62, 94, 110],   // les moutons noirs : ils l'envoient, en deux temps, sur le 1 de la partie suivante
+    ruades: [30, 62, 94, 110],  // les moutons en couleur ruent : ils l'envoient, en deux temps, sur le 1 de la partie suivante
     monte: 0.075,               // une marche de l'escalier, en hauteur d'écran
     y0: 0.675,                  // la hauteur d'écran du premier mouton, au début, et celle où le chat se pose quand il monte
     sol: 0.86,                  // l'herbe, au début
@@ -3096,9 +3097,9 @@
     taille: 0.1,                // le chat, en hauteur d'écran
     mouton: 0.13,               // un mouton, en hauteur d'écran
   };
-  // Les temps où il se pose : un par temps, un tous les deux temps en apesanteur et après un mouton noir ; le dernier, dans la Lune.
+  // Les temps où il se pose : un par temps, un tous les deux temps en apesanteur et après un mouton en couleur ; le dernier, dans la Lune.
   const MARCHES = [];
-  for (let b = REVES.depart; b <= REVES.lune; b += (b >= REVES.flotte[0] && b < REVES.flotte[1]) || REVES.noirs.includes(b) ? 2 : 1) MARCHES.push(b);
+  for (let b = REVES.depart; b <= REVES.lune; b += (b >= REVES.flotte[0] && b < REVES.flotte[1]) || REVES.ruades.includes(b) ? 2 : 1) MARCHES.push(b);
   const LUNE = MARCHES.length - 1;
   // La caméra, en marches : immobile au début, elle monte d'une marche par temps, puis ralentit et s'arrête sous la Lune ;
   // l'escalier monte un peu moins vite à la fin, et le chat monte alors dans l'écran.
@@ -3116,11 +3117,11 @@
   // Le saut qui mène au mouton k : sa durée, en temps, et sa hauteur, en hauteur d'écran.
   function sautReves(k) {
     if (k === 0) return [0.9, 0.08];
-    if (REVES.noirs.includes(MARCHES[k - 1])) return [1.6, 0.3];
+    if (REVES.ruades.includes(MARCHES[k - 1])) return [1.6, 0.3];
     return MARCHES[k] - MARCHES[k - 1] === 2 ? [1.4, 0.16] : [0.6, 0.07];
   }
-  // Quand le mouton k s'en va en étoile : juste après le départ du chat ; le mouton noir attend qu'il soit retombé.
-  const fondReves = k => (REVES.noirs.includes(MARCHES[k]) ? MARCHES[k + 1] + 0.2 : MARCHES[k + 1] - sautReves(k + 1)[0] + 0.15);
+  // Quand le mouton k s'en va en étoile : juste après le départ du chat ; le mouton en couleur attend qu'il soit retombé.
+  const fondReves = k => (REVES.ruades.includes(MARCHES[k]) ? MARCHES[k + 1] + 0.2 : MARCHES[k + 1] - sautReves(k + 1)[0] + 0.15);
   // Le mouton k s'écrase quand le chat s'y pose, puis reprend sa forme.
   const ecraseReves = (k, B) => { const age = B - MARCHES[k]; return age >= 0 && age < 0.4 ? (1 - age / 0.4) * (1 - age / 0.4) : 0; };
   // Les moutons comptés : à la barrière, un par temps ; puis chaque mouton où il se pose ; puis ceux qui sautent par-dessus la Lune.
@@ -3165,11 +3166,11 @@
     for (const [cx, cy, cr] of [[-0.68, 0.57, 0.035], [-0.35, 0.79, 0.06], [0.2, 0.83, 0.05], [0.6, 0.64, 0.04]]) { g.beginPath(); g.arc(cx * R, cy * R, cr * R, 0, Math.PI * 2); g.fill(); }
     g.restore();
   }
-  // Un mouton du rêve. (x, y) : son dos, là où le chat se pose ; w : sa taille ; noir : le mouton noir, au liseré crème, qui a
-  // les yeux ouverts (les autres rêvent) ; dir : où regarde sa tête ; e : il s'écrase sous le chat (de 0 à 1) ; foulée : il
-  // trotte (sinon, ses pattes pendent) ; a : son opacité.
+  // Un mouton du rêve. (x, y) : son dos, là où le chat se pose ; w : sa taille ; teinte : la couleur du mouton qui rue, qui a
+  // les yeux ouverts (les autres, en crème, rêvent) ; dir : où regarde sa tête ; e : il s'écrase sous le chat (de 0 à 1) ;
+  // foulée : il trotte (sinon, ses pattes pendent) ; a : son opacité.
   const LAINE = [[-0.27, 0.03, 0.17], [-0.12, -0.1, 0.2], [0.08, -0.1, 0.2], [0.24, 0, 0.16], [0.1, 0.1, 0.18], [-0.12, 0.1, 0.18], [0, 0, 0.2]];
-  function moutonReve(x, y, w, P, noir, dir, e, foulee, a) {
+  function moutonReve(x, y, w, P, teinte, dir, e, foulee, a) {
     if (a <= 0.01) return;
     const lw = Math.max(1.2, w * 0.025);
     g.save(); g.globalAlpha = a; g.translate(x, y + w * 0.3); g.scale(dir * (1 + 0.1 * e), 1 - 0.18 * e);
@@ -3183,25 +3184,23 @@
     g.strokeStyle = '#000'; g.lineWidth = w * 0.06; g.stroke();
     const laine = new Path2D();
     for (const [cx, cy, r] of LAINE) { laine.moveTo((cx + r) * w, cy * w); laine.arc(cx * w, cy * w, r * w, 0, Math.PI * 2); }
-    if (noir) { g.strokeStyle = P.trait; g.lineWidth = lw * 2; g.stroke(laine); g.fillStyle = '#000'; g.fill(laine); }
-    else {
-      g.fillStyle = P.trait; g.fill(laine);
-      g.strokeStyle = 'rgba(0, 0, 0, 0.2)'; g.lineWidth = lw; g.beginPath();   // les boucles de la laine
-      for (const [cx, cy] of [[-0.2, 0.02], [0, -0.05], [0.15, 0.05], [-0.05, 0.12]]) { g.moveTo((cx + 0.05) * w, cy * w); g.arc(cx * w, cy * w, 0.05 * w, 0, Math.PI * 1.3); }
-      g.stroke();
-    }
+    g.fillStyle = teinte || P.trait; g.fill(laine);
+    g.strokeStyle = 'rgba(0, 0, 0, 0.2)'; g.lineWidth = lw; g.beginPath();   // les boucles de la laine
+    for (const [cx, cy] of [[-0.2, 0.02], [0, -0.05], [0.15, 0.05], [-0.05, 0.12]]) { g.moveTo((cx + 0.05) * w, cy * w); g.arc(cx * w, cy * w, 0.05 * w, 0, Math.PI * 1.3); }
+    g.stroke();
     // la tête, noire au liseré crème, et ses oreilles
     g.fillStyle = '#000'; g.strokeStyle = P.trait; g.lineWidth = lw;
     for (const [ex, ey, ea] of [[0.31, -0.07, -0.7], [0.47, -0.06, 0.7]]) { g.beginPath(); g.ellipse(ex * w, ey * w, 0.075 * w, 0.03 * w, ea, 0, Math.PI * 2); g.fill(); g.stroke(); }
     g.beginPath(); g.ellipse(0.4 * w, 0.03 * w, 0.1 * w, 0.12 * w, -0.35, 0, Math.PI * 2); g.fill(); g.stroke();
-    if (noir) { g.fillStyle = P.trait; g.beginPath(); g.arc(0.44 * w, 0, 0.022 * w, 0, Math.PI * 2); g.fill(); }
+    if (teinte) { g.fillStyle = P.trait; g.beginPath(); g.arc(0.44 * w, 0, 0.022 * w, 0, Math.PI * 2); g.fill(); }
     else { g.beginPath(); g.arc(0.44 * w, -0.005 * w, 0.025 * w, 0.2, Math.PI - 0.2); g.stroke(); }   // il rêve : l'œil fermé
     g.restore();
   }
   function sceneMoutons(P, pasF) {
     const C = REVES, brut = pasF / 4 - S.sceneDepuis * 4, B = brut < 0 ? 0 : brut % (C.mesures * 4), tour = brut < 0 ? 0 : Math.floor(brut / (C.mesures * 4));
     const s = H * C.taille, w = H * C.mouton, lw = Math.max(1.5, H * 0.0035), t = performance.now() / 1000;
-    const lumiere = P.c[2] !== P.c[0] ? P.c[2] : P.trait, noir = k => C.noirs.includes(MARCHES[k]);
+    const lumiere = P.c[2] !== P.c[0] ? P.c[2] : P.trait, rue = k => C.ruades.includes(MARCHES[k]);
+    const teinte = P.c[0] !== P.trait ? P.c[0] : JAUNE;   // le mouton qui rue : la couleur de la palette, ou, quand elle est crème, le jaune des yeux du chat
     const parties = [32, 64, 96, C.lune].filter(e => B >= e).length;   // une rafale de glitchs à chaque partie, une plus longue dans la Lune
     if (parties && uneFois('reves', S.sceneDepuis + '/' + tour + '/' + parties) && S.glitch) S.rafale = S.pos + (parties === 4 ? 1.5 : 0.5);
     const houle = (k, b) => (k >= 8 || b >= k + 1 ? H * 0.005 * Math.sin(t * 1.7 + k * 1.3) : 0);   // les moutons flottent
@@ -3276,13 +3275,13 @@
       let a = k < 8 ? 1 : lisse(entre01((y - H * 0.1) / (H * 0.15))), sc = 1, rq = 0, leve = 0;
       if (B >= d0) { const u = (B - d0) / 0.5; a *= 1 - u; sc = 1 + 0.4 * u; }
       const dm = foulee != null || (k < 8 && B < k + 1) ? 1 : (k + 1 === LUNE ? W / 2 : moutonReves(k + 1, B)[0]) >= x ? 1 : -1;
-      if (noir(k)) {     // le mouton noir rue quand le chat s'envole, et il bêle
+      if (rue(k)) {      // le mouton en couleur rue quand le chat s'envole, et il bêle
         const age = B - (MARCHES[k + 1] - sautReves(k + 1)[0]);
         if (age >= 0 && age < 0.6) { rq = 0.45 * Math.sin(Math.PI * age / 0.6); leve = H * 0.035 * Math.sin(Math.PI * age / 0.6); }
         if (age >= 0 && age < 1.2) bulles.push([x + dm * w * 0.55, y - H * 0.1, rebond(Math.min(1, age * 4)) * (1 - lisse(entre01((age - 0.9) / 0.3)))]);
       }
       g.save(); g.translate(x, y + houle(k, B) - leve); g.rotate(rq * dm); g.scale(sc, sc);
-      moutonReve(0, 0, w, P, noir(k), dm, ecraseReves(k, B), foulee, a);
+      moutonReve(0, 0, w, P, rue(k) ? teinte : null, dm, ecraseReves(k, B), foulee, a);
       g.restore();
     }
     // dans la Lune : les moutons sautent par-dessus, un par temps, comme la barrière de l'emblème
@@ -3291,12 +3290,12 @@
       for (let j = 1; j <= 15; j++) {
         const v = (B - (C.lune - 1 + j)) / 2;
         if (v < 0 || v > 1) continue;
-        moutonReve(lx - L + 2 * L * v, ly + H * 0.02 - H * 0.25 * 4 * v * (1 - v), w, P, j % 8 === 0, 1, 0, null, Math.min(1, v * 6, (1 - v) * 6));
+        moutonReve(lx - L + 2 * L * v, ly + H * 0.02 - H * 0.25 * 4 * v * (1 - v), w, P, j % 8 === 0 ? teinte : null, 1, 0, null, Math.min(1, v * 6, (1 - v) * 6));
       }
     }
 
     // le chat : assis dans l'herbe, il regarde passer les moutons ; il saute sur le premier, puis de mouton en mouton ; un
-    // mouton noir l'envoie en salto ; en apesanteur, il se laisse aller ; dans la Lune, il s'endort, roulé en boule
+    // mouton en couleur l'envoie en salto ; en apesanteur, il se laisse aller ; dans la Lune, il s'endort, roulé en boule
     let cx, cy, pose = 'assis', dir = -1, pente = 0, rot = 0, pivot = 0.45, accroupi = 0;
     if (B < C.lune) {
       let k = -1;
@@ -3309,7 +3308,7 @@
         const v = (B - tt) / J;
         cx = A[0] + (Z[0] - A[0]) * v; cy = A[1] + (Z[1] - A[1]) * v - H * hs * 4 * v * (1 - v);
         pose = 'saut'; pente = 1 - 2 * v;
-        if (k >= 0 && noir(k)) rot = -Math.PI * 2 * dir * lisse(v);
+        if (k >= 0 && rue(k)) rot = -Math.PI * 2 * dir * lisse(v);
         else if (J > 1) rot = -0.4 * dir * Math.sin(Math.PI * v);
       }
     } else {
@@ -3359,7 +3358,7 @@
     // le tableau de bord : les moutons comptés, sur les volets de l'emblème ; le tempo, en BPM ; au-dessus, une diode par
     // mesure de la partie en cours
     const hh = H * 0.055, yh = H - hh * 2.1;
-    moutonReve(W * 0.045, yh + hh * 0.12, hh * 1.05, P, false, 1, 0, null, 1);
+    moutonReve(W * 0.045, yh + hh * 0.12, hh * 1.05, P, null, 1, 0, null, 1);
     const nb = compteReves(B), nb0 = compteReves(Math.floor(B) - 0.01), fv = nb === nb0 ? 1 : Math.min(1, (B % 1) * 4);
     const txt = String(nb % 1000).padStart(3, '0'), avant = String(nb0 % 1000).padStart(3, '0'), vw = hh * 0.7, vh = hh * 1.1;
     g.font = POLICE(vh * 0.6); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
