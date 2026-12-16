@@ -46,7 +46,9 @@
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(entrees => {
       for (const en of entrees) {
-        if (en.isIntersecting) liens.forEach(a => a.classList.toggle('ici', a.getAttribute('href') === '#' + en.target.id));
+        if (!en.isIntersecting) continue;
+        liens.forEach(a => a.classList.toggle('ici', a.getAttribute('href') === '#' + en.target.id));
+        chatSurTouche(liens.find(a => a.getAttribute('href') === '#' + en.target.id));   // le chat du menu suit la diode
       }
     }, { rootMargin: '-45% 0px -50% 0px' });
     $$('main section[id]').forEach(s => io.observe(s));
@@ -75,19 +77,36 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(calerSurtitre);
 
   /* ---------- la forme d'onde : le jour ou la nuit ---------- */
+  // Elle suit le thème de l'appareil (clair = dent de scie, sombre = carrée). L'interrupteur la change pour la visite
+  // en cours : le choix est gardé le temps de l'onglet (sessionStorage), et oublié s'il revient au thème de l'appareil.
+  const appareilSombre = matchMedia('(prefers-color-scheme: dark)');
+  function choixDeLaVisite() {
+    try { return sessionStorage.getItem('drjohn-onde'); } catch (e) { return null; /* navigation privée */ }
+  }
   function poserOnde(carre, memoriser) {
     racine.dataset.onde = carre ? 'carre' : 'scie';
     $$('.inter').forEach(b => b.setAttribute('aria-pressed', String(carre)));
     $$('.mode-onde').forEach(s => { s.textContent = 'Waveform : ' + (carre ? 'carrée' : 'dent de scie'); });
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.content = carre ? '#1a1a1c' : '#cfccc4';
-    if (memoriser) { try { localStorage.setItem('drjohn-onde', carre ? 'carre' : 'scie'); } catch (e) { /* navigation privée */ } }
+    if (memoriser) {
+      try {
+        if (carre === appareilSombre.matches) sessionStorage.removeItem('drjohn-onde');
+        else sessionStorage.setItem('drjohn-onde', carre ? 'carre' : 'scie');
+      } catch (e) { /* navigation privée */ }
+    }
   }
-  $$('.inter').forEach(b => b.addEventListener('click', () => {
-    poserOnde(racine.dataset.onde !== 'carre', true);
-    vhs(); sauter(); glitch();   // la machine change de mode : la bande VHS passe, le chat saute, le nom glitche
-  }));
+  function changerDeMode(carre, memoriser) {
+    poserOnde(carre, memoriser);
+    if (!document.hidden) { vhs(); sauter(); glitch(); }   // la machine change de mode : la bande VHS passe, le chat saute, le nom glitche
+  }
+  $$('.inter').forEach(b => b.addEventListener('click', () => changerDeMode(racine.dataset.onde !== 'carre', true)));
   poserOnde(racine.dataset.onde === 'carre', false);
+  // L'appareil passe en clair ou en sombre (le soir, par exemple) : la machine suit, sauf si on a choisi avec l'interrupteur.
+  if (appareilSombre.addEventListener) appareilSombre.addEventListener('change', e => {
+    if (choixDeLaVisite() || racine.classList.contains('impression-fiche')) return;
+    if (e.matches !== (racine.dataset.onde === 'carre')) changerDeMode(e.matches, false);
+  });
 
   /* ---------- les afficheurs à sept segments ---------- */
   const SEGMENTS = {
@@ -189,7 +208,7 @@
   if (ciel) setTimeout(filante, 2500);
 
   // Le chat saute quand on bascule l'onde.
-  const chat = $('.chat');
+  const chat = $('.tete .chat');
   function sauter() {
     if (!chat || calme()) return;
     chat.animate([
@@ -315,5 +334,115 @@
         { transform: `translate(${x * 1.15}px, ${y * 1.15 - 24}px) scale(${taille}) rotate(${hasard(-30, 30)}deg)`, opacity: 0 },
       ], { duration: hasard(900, 1500), easing: 'cubic-bezier(.15, .7, .3, 1)' }).onfinish = () => c.remove();
     }
+  }
+
+  // Le chat du menu : il se pose sur la touche de la section où l'on est, et bondit de l'une à l'autre quand on défile.
+  const menu = $('.clavier-nav');
+  const chatMenu = menu && chat ? chat.cloneNode(true) : null;
+  let toucheDuChat = null;
+  if (chatMenu) { chatMenu.classList.add('chat-touche'); menu.append(chatMenu); }
+  function surLaTouche(lien) {   // debout sur la touche (le ::after du lien), au milieu
+    const m = menu.getBoundingClientRect(), l = lien.getBoundingClientRect();
+    const h = parseFloat(getComputedStyle(lien, '::after').height) * 0.92, w = h * 75 / 106;
+    return { x: l.left - m.left + l.width / 2 - w * 0.57, y: l.bottom - m.top - h - 2, w, h };
+  }
+  function poserChatMenu(p) {
+    Object.assign(chatMenu.style, { width: p.w + 'px', height: p.h + 'px', translate: `${p.x}px ${p.y}px` });
+  }
+  function chatSurTouche(lien) {
+    if (!chatMenu || !lien || lien === toucheDuChat) return;
+    const b = surLaTouche(lien);
+    // Il part de là où on le voit, même en plein bond : après un clic dans le menu, les sections défilent vite.
+    const cs = toucheDuChat && !calme() ? getComputedStyle(chatMenu) : null;
+    const depart = cs && cs.translate !== 'none' ? cs.translate : null;
+    const envol = cs && cs.transform !== 'none' ? cs.transform : 'scale(1.08, .9)';
+    chatMenu.getAnimations().forEach(x => x.cancel());
+    poserChatMenu(b);
+    chatMenu.classList.add('pose');
+    toucheDuChat = lien;
+    if (!depart) return;
+    const duree = 380 + Math.min(260, Math.abs(b.x - parseFloat(depart)) * 0.5);
+    chatMenu.animate([{ translate: depart }, { translate: `${b.x}px ${b.y}px` }], { duration: duree, easing: 'ease-in-out' });
+    chatMenu.animate([
+      { transform: envol, easing: 'cubic-bezier(.3, .7, .6, 1)' },
+      { transform: `translateY(${-b.h * 0.45}px) scale(.95, 1.06)`, offset: 0.45, easing: 'cubic-bezier(.5, 0, .8, .4)' },
+      { transform: 'scale(1.1, .88)', offset: 0.88 },
+      { transform: 'none' },
+    ], { duration: duree });
+  }
+  const recaler = () => { if (toucheDuChat) poserChatMenu(surLaTouche(toucheDuChat)); };
+  addEventListener('resize', recaler);
+  if (document.fonts) document.fonts.ready.then(recaler);
+
+  // Le chat du schéma : il saute de pas en pas sur le séquenceur de la TR-6S, sur la lumière, à chaque temps (120 BPM) ;
+  // au bout de la mesure, il revient d'un grand bond au premier pas. Il part en même temps que la lumière.
+  const seq = $('.schema .sequenceur[data-couleurs="808"]'), schema = $('.schema');
+  if (seq && schema && chat) {
+    const x0 = +seq.dataset.x, l = +seq.dataset.l, e = +seq.dataset.e, y0 = +seq.dataset.y;
+    const s = 20 / 106, X = k => x0 + k * (l + e) + l / 2 - 12 * s, Y = y0 - 0.8;   // les pattes avant sur la diode
+    const corps = svgEl('g', { class: 'chat chat-pas' }), saut = svgEl('g'), dessin = svgEl('g', { transform: `scale(${s})` });
+    dessin.innerHTML = chat.innerHTML;
+    saut.append(dessin); corps.append(saut); schema.append(corps);
+    corps.style.transform = `translate(${X(0)}px, ${Y}px)`;
+    if (!calme()) {
+      const pas = [], bonds = [];
+      [[0, 9], [4, 9], [8, 9], [12, 16]].forEach(([k, haut], i) => {
+        const b = i / 4;   // il se pose sur le temps, quand la lumière arrive, et repart 200 ms plus tard
+        pas.push({ offset: b, transform: `translate(${X(k)}px, ${Y}px)` }, { offset: b + 0.1, transform: `translate(${X(k)}px, ${Y}px)` });
+        bonds.push(
+          { offset: b, transform: 'scale(1.12, .86)' },
+          { offset: b + 0.03, transform: 'none' },
+          { offset: b + 0.08, transform: 'scale(1.08, .9)' },
+          { offset: b + 0.1, transform: 'scale(.95, 1.06)', easing: 'cubic-bezier(.3, .7, .6, 1)' },
+          { offset: b + 0.175, transform: `translateY(${-haut}px)`, easing: 'cubic-bezier(.5, 0, .8, .4)' });
+      });
+      pas.push({ offset: 1, transform: `translate(${X(0)}px, ${Y}px)` });
+      bonds.push({ offset: 1, transform: 'scale(1.12, .86)' });
+      corps.animate(pas, { duration: 2000, iterations: Infinity });
+      saut.animate(bonds, { duration: 2000, iterations: Infinity });
+    }
+  }
+
+  // Les dates des concerts en panneau à volets : en arrivant aux concerts, les chiffres défilent comme sur un tableau
+  // de gare, puis se figent, de gauche à droite. Pendant ce temps, les lecteurs d'écran lisent la vraie date.
+  const dates = $('.dates'), quand = $$('.dates .quand');
+  function volets(td, retard) {
+    const texte = td.textContent, vrai = document.createElement('span'), vue = document.createElement('span');
+    vrai.className = 'invisible';
+    vrai.textContent = texte;
+    vue.setAttribute('aria-hidden', 'true');
+    const chiffres = [];
+    for (const ch of texte) {
+      const c = document.createElement('span');
+      c.textContent = ch;
+      if (/\d/.test(ch)) { c.className = 'volet'; chiffres.push([c, ch]); }
+      vue.append(c);
+    }
+    td.replaceChildren(vrai, vue);
+    let restent = chiffres.length;
+    chiffres.forEach(([c, ch], i) => {
+      const fin = performance.now() + retard + 420 + i * 75;
+      const tourne = () => {
+        if (performance.now() >= fin) {
+          c.textContent = ch;
+          c.classList.remove('tourne');
+          if (--restent === 0) td.textContent = texte;   // la date redevient un simple texte
+          return;
+        }
+        c.textContent = String(Math.floor(Math.random() * 10));
+        c.classList.add('tourne');
+        c.animate([{ transform: 'rotateX(75deg)', opacity: 0.5 }, { transform: 'none', opacity: 1 }], { duration: 65 });
+        setTimeout(tourne, 70);
+      };
+      setTimeout(tourne, retard);
+    });
+  }
+  if (dates && quand.length && 'IntersectionObserver' in window && !calme()) {
+    const io3 = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      io3.disconnect();
+      quand.forEach((td, j) => volets(td, j * 140));
+    }, { threshold: 0.35 });
+    io3.observe(dates);
   }
 })();

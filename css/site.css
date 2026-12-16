@@ -21,14 +21,16 @@
   --police: "Helvetica Neue", Helvetica, Arial, sans-serif;
   color-scheme: light;
 }
-[data-onde="carre"] {
-  --alu: #1a1a1c;
-  --alu-2: #222225;
-  --encre: #e6e3da;
-  --encre-2: rgba(230, 227, 218, .68);
-  --led-eteinte: #47221f;
-  --puits: #000;
-  color-scheme: dark;
+@media screen {   /* à l'impression, la version jour, même la nuit */
+  [data-onde="carre"] {
+    --alu: #1a1a1c;
+    --alu-2: #222225;
+    --encre: #e6e3da;
+    --encre-2: rgba(230, 227, 218, .68);
+    --led-eteinte: #47221f;
+    --puits: #000;
+    color-scheme: dark;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -152,11 +154,11 @@ img { max-width: 100%; }
   background: linear-gradient(90deg, rgba(255, 210, 31, 0), #ffd21f);
 }
 
-/* ---------- le chat noir aux yeux jaunes, assis sur l'horizon ---------- */
-.chat {
+/* ---------- les chats noirs aux yeux jaunes : sur l'horizon, sur les touches du menu, sur le séquenceur ---------- */
+.chat { overflow: visible; pointer-events: none; fill: #0b0b0c; stroke: #0b0b0c; }
+.tete .chat {
   position: absolute; bottom: 100%; left: max(4px, calc(50% - var(--titre) * 2.72));
-  width: max(24px, calc(var(--titre) * .33)); height: auto; overflow: visible; pointer-events: none;
-  fill: #0b0b0c; stroke: #0b0b0c; transform-origin: 50% 100%;
+  width: max(24px, calc(var(--titre) * .33)); height: auto; transform-origin: 50% 100%;
 }
 .chat .queue, .chat .pattes { fill: none; stroke-width: 7; stroke-linecap: round; }
 .chat .queue { animation: queue 2.6s ease-in-out infinite alternate; }
@@ -168,6 +170,25 @@ img { max-width: 100%; }
 /* la nuit, on ne voit plus que ses yeux */
 [data-onde="carre"] .chat { fill: #111113; stroke: #111113; }
 [data-onde="carre"] .chat .yeux { filter: url(#lueur-yeux); }
+/* le chat du menu : il se pose sur la touche de la section en cours, et bondit de l'une à l'autre */
+.chat-touche { position: absolute; left: 0; top: 0; z-index: 1; opacity: 0; transform-origin: 50% 100%; transition: opacity .3s; }
+.chat-touche.pose { opacity: 1; }
+/* le chat du schéma, sur le séquenceur de la TR-6S : il garde ses traits, que le schéma affine partout ailleurs */
+.schema .chat * { vector-effect: none; }
+.schema .chat path { fill: inherit; stroke: inherit; stroke-width: 1; }
+.schema .chat .queue, .schema .chat .pattes { fill: none; stroke-width: 7; }
+/* les deux chats d'« Amour », sur le filet du bas de page : leurs queues dessinent un cœur, qui bat */
+.amoureux {
+  position: absolute; right: var(--marge); bottom: calc(100% + var(--filet));
+  width: clamp(66px, 7.4vw, 92px); height: auto; overflow: visible; pointer-events: none;
+}
+.amoureux .corps { fill: #0b0b0c; }
+.amoureux .queues { fill: none; stroke: var(--led); stroke-width: 2.5; stroke-linecap: round; }
+.amoureux .coeur { fill: var(--led); opacity: .3; transform-box: fill-box; transform-origin: 50% 60%; animation: bat 1.6s ease-in-out infinite; }
+@keyframes bat { 0%, 45%, 100% { transform: none; opacity: .3; } 12% { transform: scale(1.12); opacity: .55; } 22% { transform: scale(1.03); opacity: .38; } 30% { transform: scale(1.09); opacity: .5; } }
+.amoureux .yeux circle { fill: #ffd21f; transform-box: fill-box; transform-origin: center; animation: cligne 4.3s infinite; }
+[data-onde="carre"] .amoureux .corps { fill: #111113; }
+[data-onde="carre"] .amoureux .yeux { filter: url(#lueur-yeux); }
 
 /* ---------- les glitchs, à petites doses ---------- */
 /* DR.JOHN se dédouble : le script pose des calques magenta et cyan derrière le nom, et une bande décalée devant */
@@ -285,7 +306,10 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 .dates { width: 100%; border-collapse: collapse; }
 .dates td { padding: 20px 14px 18px 0; border-top: var(--filet) solid var(--encre); vertical-align: baseline; }
 .dates tr:last-child td { border-bottom: var(--filet) solid var(--encre); }
-.quand { font-size: clamp(24px, 3.4vw, 42px); letter-spacing: .04em; white-space: nowrap; }
+.quand { font-size: clamp(24px, 3.4vw, 42px); letter-spacing: .04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* les dates en panneau à volets : les chiffres défilent comme sur un tableau de gare, puis se figent */
+.volet { display: inline-block; }
+.volet.tourne { background: linear-gradient(transparent 49%, color-mix(in srgb, currentColor 35%, transparent) 49% 55%, transparent 55%); }
 .ou { font-size: clamp(16px, 2vw, 22px); letter-spacing: .1em; text-transform: uppercase; }
 .ou small { display: block; margin-top: 4px; font-size: 11px; opacity: .75; }
 .avec { font-size: 11px; line-height: 1.6; text-align: right; opacity: .85; }
@@ -454,7 +478,7 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 }
 @media (max-width: 560px) {
   .panneau { --marge: 18px; padding-left: 18px; padding-right: 18px; }   /* sans toucher aux marges du haut et du bas (le pied) */
-  .chat { left: 2px; }   /* sur téléphone, au début de l'horizon, loin du D */
+  .tete .chat { left: 2px; }   /* sur téléphone, au début de l'horizon, loin du D */
   .pochette .autocollant { top: -16px; right: -8px; }
   #concerts h2 .autocollant { max-width: 10em; white-space: normal; text-align: center; line-height: 1.15; }
   .ligne::after, .etiquette { margin-right: -18px; }
@@ -475,6 +499,7 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
   .schema .horloge, .schema .son, .schema .curseur { display: none; }
   .schema .led, .schema .vu rect, .schema .hp-cone { animation: none !important; }
   .soleil, .etoiles i, .chat .queue, .chat .paupieres, .pochette:hover img, .js .autocollant.colle { animation: none !important; }
+  .amoureux .coeur, .amoureux .yeux circle { animation: none !important; }
   .js .autocollant { scale: 1; }
   *, *::before, *::after { transition: none !important; }
 }
@@ -483,7 +508,7 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 @page { size: A4; margin: 11mm 12mm; }
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body::before, .clavier-nav, .evitement, .ciel, .chat, .autocollant, .vhs, .coeur-vol { display: none !important; }
+  body::before, .clavier-nav, .evitement, .ciel, .chat, .amoureux, .autocollant, .vhs, .coeur-vol { display: none !important; }
 }
 
 /* La fiche seule, en une page A4 : index.html?impression=fiche, que outils/fiche-pdf.sh imprime en PDF. */

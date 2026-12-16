@@ -9,8 +9,8 @@ Aucun son sur le site : la musique, c'est sur [Bandcamp](https://drjohnmusique.b
 | Fichier | Rôle |
 |---|---|
 | `index.html` | le site : disque, concerts, machines, fiche technique, booking |
-| `css/site.css` | les styles (jour = dent de scie, nuit = carrée), le soleil, le chat, les autocollants et la mise en page A4 de la fiche |
-| `js/site.js` | afficheurs, touches, diodes, booking, dates passées, étoiles, glitchs, cœurs |
+| `css/site.css` | les styles (jour = dent de scie, nuit = carrée), le soleil, les chats, les autocollants et la mise en page A4 de la fiche |
+| `js/site.js` | afficheurs, touches, diodes, booking, dates passées, étoiles, glitchs, cœurs, chats qui sautent, dates à volets |
 | `fiche-technique.pdf` | la fiche technique, une page A4, à télécharger depuis le site |
 | `outils/fiche-pdf.sh` | régénère `fiche-technique.pdf` à partir de la fiche de `index.html` |
 | `projection.html` | la page à envoyer au vidéoprojecteur pendant les concerts |
@@ -20,7 +20,7 @@ Aucun son sur le site : la musique, c'est sur [Bandcamp](https://drjohnmusique.b
 | `assets/icone-192.png`, `assets/icone-512.png` | les icônes de l'application de projection, tirées de la pochette |
 | `assets/jost-700.woff2`, `assets/jost-OFL.txt` | Jost, police libre (licence OFL) dessinée sur le modèle de Futura : elle remplace Futura dans la projection et sur les autocollants du site, sur les ordinateurs qui ne l'ont pas (Ubuntu, Windows) |
 | `outils/extraire-patterns.py` | régénère `data/morceaux.js` depuis l'Atelier |
-| `favicon.svg`, `404.html` | l'icône d'onglet et la page « pattern vide » |
+| `favicon.svg`, `404.html` | l'icône d'onglet et la page « pattern vide », avec la tête de tigre |
 | `propositions/` | les trois pistes de direction artistique de départ (archive locale, non publiée : ignorée par git) |
 
 Pas de dépendance, pas de compilation : ce sont des fichiers statiques.
@@ -58,6 +58,10 @@ Le fichier `.nojekyll` évite que GitHub transforme les fichiers. Pour un nom de
 
 Le site ne contient rien qui dépende des morceaux : le schéma des machines tourne seul, sur des motifs fixes. Un nouveau morceau ne demande aucune mise à jour du site. Les textes visibles s'adressent au public : pas de commentaire sur le site lui-même.
 
+## Le jour et la nuit
+
+Le site suit le thème de l'appareil : clair, c'est le jour (dent de scie) ; sombre, c'est la nuit (onde carrée). Si l'appareil change en cours de visite (le soir, par exemple), le site suit, avec la bande VHS. L'interrupteur fait passer de l'un à l'autre pour la visite en cours ; à la visite suivante, le site suit de nouveau l'appareil. À l'impression, il reste en version jour.
+
 ## La fête sur le site
 
 Des clins d'œil à la projection, à petites doses :
@@ -67,12 +71,17 @@ Des clins d'œil à la projection, à petites doses :
 - **Les glitchs** : « MUSIQUE OPTIMISTE BY » se brouille puis se remet en place à l'ouverture. DR.JOHN se dédouble en magenta et cyan à l'ouverture, puis toutes les 11 à 24 secondes (`glitchDeTempsEnTemps` dans `js/site.js`). Une bande VHS balaie la page quand on bascule l'interrupteur, et la pochette glitche au passage de la souris.
 - **Les autocollants** : « YOUPI ! » sur la pochette, « EN 2027 ON FAIT LA FÊTE » à côté des concerts, « MERCI ♡ » en bas de page. Ils se collent quand on arrive dessus. La phrase, la couleur (`--fond`) et l'inclinaison (`--angle`) se changent dans la balise `<span class="autocollant">` de `index.html`, la place dans `css/site.css`. Celui des concerts parle de 2027 : à changer une fois l'année passée.
 - **Les cœurs** : le bouton « Copier » du booking lâche une volée de cœurs.
+- **Le chat du menu** est assis sur la touche de la section où l'on est, et bondit de touche en touche quand on fait défiler la page. Il reste sur la touche, sous les étiquettes.
+- **Le chat du schéma** saute de pas en pas sur le séquenceur de la TR-6S : il se pose sur la lumière à chaque temps (120 BPM), et revient d'un grand bond au premier pas à la fin de la mesure.
+- **Les dates en panneau à volets** : en arrivant aux concerts, les chiffres des dates défilent comme sur un tableau de gare, puis se figent de gauche à droite. Les lecteurs d'écran lisent directement la vraie date.
+- **Les deux chats d'« Amour »**, l'emblème du morceau dans la projection, sont assis sur le filet du bas de page, au-dessus de « Made in Lille » : leurs queues dessinent un cœur qui bat. La nuit, on voit surtout leurs yeux et le cœur.
+- **La tête de tigre** de « Tigre » est sur la page 404 : elle guette, rugit, puis ses yeux deviennent des cœurs et elle sourit. Un clic sur elle, et ça recommence. La page 404 suit aussi le thème de l'appareil.
 
 Les règles :
 
 - rien par-dessus un texte à lire ;
 - des glitchs courts et rares, jamais plus de trois éclairs par seconde ;
-- si l'appareil demande moins d'animations (réglage d'accessibilité), tout s'arrête : le soleil reste levé, les autocollants restent collés, plus de glitch ni de cœurs ;
+- si l'appareil demande moins d'animations (réglage d'accessibilité), tout s'arrête : le soleil reste levé, les autocollants restent collés, les chats restent assis, les dates s'affichent tout de suite, le tigre sourit d'emblée, plus de glitch ni de cœurs ;
 - rien de tout ça n'apparaît dans la fiche PDF ni à l'impression ;
 - tout est dessiné en SVG et en CSS : pas d'image en plus, et le site ne charge rien de la projection.
 

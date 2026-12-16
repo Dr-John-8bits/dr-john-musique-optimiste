@@ -14,7 +14,13 @@
 <link rel="stylesheet" href="css/site.css">
 <script>
   document.documentElement.classList.add('js');
-  try { if (localStorage.getItem('drjohn-onde') === 'carre') document.documentElement.dataset.onde = 'carre'; } catch (e) {}
+  // La forme d'onde suit le thème de l'appareil (sombre = carrée), sauf si on a basculé l'interrupteur pendant la visite.
+  (function () {
+    let choix = null;
+    try { localStorage.removeItem('drjohn-onde'); } catch (e) {}   // l'ancien réglage, gardé d'une visite à l'autre : il ne sert plus
+    try { choix = sessionStorage.getItem('drjohn-onde'); } catch (e) {}
+    if (choix ? choix === 'carre' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.onde = 'carre';
+  })();
   // index.html?impression=fiche : la fiche technique seule, en A4, pour fabriquer le PDF (outils/fiche-pdf.sh).
   if (/[?&]impression=fiche\b/.test(location.search)) {
     document.documentElement.classList.add('impression-fiche');
@@ -307,8 +313,9 @@
         <div class="fiche-bloc">
           <h3>Temps</h3>
           <ul>
-            <li>Installation 15 min (table câblée d'avance)</li>
-            <li>Balance 15 min · set 30 à 40 min</li>
+            <li>Installation 30 min (table câblée d'avance)</li>
+            <li>Balances 30 à 45 min, idéalement</li>
+            <li>Set 45 à 60 min environ, 45 min idéalement</li>
             <li>Démontage 10 min</li>
           </ul>
         </div>
@@ -321,8 +328,9 @@
             <li>2 DI et 2 câbles XLR jusqu'à la table</li>
             <li>1 retour amplifié</li>
             <li>1 arrivée 230 V à la table, sur le circuit de la sono</li>
-            <li>1 vidéoprojecteur, et un câble HDMI jusqu'à la scène pour l'ordinateur de projection</li>
-            <li>Lumière basse et chaude, assez pour voir les machines</li>
+            <li>Un système de vidéoprojection, avec une arrivée HDMI jusqu'à la scène pour l'ordinateur de projection</li>
+            <li>Un accès wifi</li>
+            <li>Lumière basse et chaude, assez pour voir les machines : <b>ne jamais l'éteindre complètement</b></li>
           </ul>
         </div>
         <div class="fiche-bloc">
@@ -382,6 +390,15 @@
 
 <footer class="panneau pied caps">
   <span class="autocollant" style="--fond: var(--pas-1); --angle: -6deg" aria-hidden="true">MERCI ♡</span>
+  <svg class="amoureux" viewBox="28 32 104 58" aria-hidden="true" focusable="false">
+    <path class="coeur" d="M80 84C72 78 64 70 66 62 68 54 78 54 80 62 82 54 92 54 94 62 96 70 88 78 80 84Z"/>
+    <path class="queues" d="M58 86C66 88 74 88 80 84 72 78 64 70 66 62 68 54 78 54 80 62M102 86C94 88 86 88 80 84 88 78 96 70 94 62 92 54 82 54 80 62"/>
+    <g class="corps">
+      <path d="M34 90C30 74 34 62 46 58 56 62 60 76 58 90Z"/><path d="M38.5 45 39 35 44 41.5Z"/><path d="M48 41.5 53 35 53.5 45Z"/><circle cx="46" cy="50" r="9"/>
+      <path d="M126 90C130 74 126 62 114 58 104 62 100 76 102 90Z"/><path d="M121.5 45 121 35 116 41.5Z"/><path d="M112 41.5 107 35 106.5 45Z"/><circle cx="114" cy="50" r="9"/>
+    </g>
+    <g class="yeux"><circle cx="50" cy="49" r="2.2"/><circle cx="110" cy="49" r="2.2"/></g>
+  </svg>
   <span>Dr. John · Musique optimiste</span>
   <span>Made in Lille</span>
 </footer>

@@ -3,19 +3,112 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Pattern vide — Dr. John</title>
 <style>
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #cfccc4; color: #15161a; font: 500 15px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; text-align: center; }
   .ecran { display: inline-block; padding: 14px 20px; border-radius: 4px; background: #140605; color: #ff3a2a; font: 700 64px/1 "Courier New", monospace; letter-spacing: .12em; text-shadow: 0 0 8px rgba(255, 58, 42, .7); box-shadow: inset 0 3px 10px #000; }
   p { margin: 22px 0 0; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; }
-  .pas { display: flex; gap: 6px; justify-content: center; margin-top: 26px; }
-  .pas i { width: 22px; height: 30px; border-radius: 2px; background: #ebe5d4; box-shadow: 0 3px 0 #8e8a7f; }
+  .pas { display: flex; gap: min(6px, 1.2vw); justify-content: center; margin-top: 26px; }
+  .pas i { width: min(22px, 4.4vw); height: 30px; border-radius: 2px; background: #ebe5d4; box-shadow: 0 3px 0 #8e8a7f; }
   .pas i:nth-child(-n+4) { background: #df4a30; } .pas i:nth-child(n+5):nth-child(-n+8) { background: #ee8c2b; } .pas i:nth-child(n+9):nth-child(-n+12) { background: #f1c83e; }
   a { display: inline-block; margin-top: 30px; color: inherit; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; text-underline-offset: 4px; }
+  /* la nuit, comme le site, si l'appareil est en thème sombre */
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1c; color: #e6e3da; }
+    .pas i { box-shadow: 0 3px 0 #000; }
+  }
+
+  /* La tête de tigre de la projection (l'emblème de « Tigre ») : elle guette, ouvre la gueule et montre ses crocs,
+     puis ses yeux deviennent des cœurs et elle sourit. Un clic sur elle, et ça recommence. */
+  .tigre { display: block; width: 150px; height: auto; margin: 0 auto 18px; overflow: visible; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tigre .oreilles, .tigre .tete { fill: #ff8a1f; }
+  .tigre .creux, .tigre .points, .tigre .pupille { fill: #000; }
+  .tigre .bas { fill: #fff1d0; }
+  .tigre .rayures { fill: none; stroke: #000; stroke-width: 3; }
+  .tigre .yeux-ronds path { fill: #ffd21f; }
+  .tigre .yeux-coeurs { fill: #ff3b2f; }
+  .tigre .fond-gueule { fill: #3a0b0b; }
+  .tigre .langue { fill: #ff4f8b; }
+  .tigre .crocs { fill: #fff; }
+  .tigre .bouche, .tigre .sourire { fill: none; stroke: #000; stroke-width: 1.8; stroke-linecap: round; }
+  .tigre .nez { fill: #ff3b2f; }
+  .tigre .volants use { fill: #ff4f8b; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .tigre .volants .v2, .tigre .volants .v4 { fill: #ff3b2f; }
+  /* sans animation, on voit tout de suite la fin : les yeux en cœurs et le sourire */
+  .tigre .yeux-ronds, .tigre .gueule, .tigre .bouche { opacity: 0; }
+
+  .tigre .tout { transform-box: fill-box; transform-origin: 50% 70%; animation: t-secoue 3.4s both; }
+  .tigre .pupille { transform-box: fill-box; transform-origin: center; animation: t-pupilles 3.4s both; }
+  .tigre .yeux-ronds { animation: t-avant 3.4s both; }
+  .tigre .bouche { animation: t-bouche 3.4s both; }
+  .tigre .gueule { transform-box: fill-box; transform-origin: 50% 0; animation: t-gueule 3.4s both; }
+  .tigre .sourire { animation: t-apres 3.4s both; }
+  .tigre .yeux-coeurs > g { transform-box: fill-box; transform-origin: center; animation: t-coeurs 3.4s both, t-bat .9s ease-in-out 3.4s infinite; }
+  .tigre .volants use { animation: t-vole 1.5s ease-out both; }
+  .tigre .volants .v1 { animation-delay: 2.05s; }
+  .tigre .volants .v2 { animation-delay: 2.2s; }
+  .tigre .volants .v3 { animation-delay: 2.35s; }
+  .tigre .volants .v4 { animation-delay: 2.5s; }
+  .tigre .volants .v5 { animation-delay: 2.65s; }
+  /* il guette : les pupilles se plissent deux fois */
+  @keyframes t-pupilles { 0%, 8% { transform: none; } 11% { transform: scaleY(.35); } 15%, 22% { transform: none; } 25% { transform: scaleY(.35); } 29%, 35% { transform: none; } 36.5%, 57% { transform: scaleY(.3); } 59%, 100% { transform: none; } }
+  /* il rugit : la gueule s'ouvre d'un coup, la tête grossit et tremble */
+  @keyframes t-bouche { 0%, 34.9% { opacity: 1; } 35%, 100% { opacity: 0; } }
+  @keyframes t-gueule { 0%, 34.9% { opacity: 0; transform: scaleY(.15); } 36.5%, 57% { opacity: 1; transform: none; } 58.5%, 100% { opacity: 0; transform: scaleY(.15); } }
+  @keyframes t-secoue {
+    0%, 35% { transform: none; }
+    37% { transform: translate(1.5px, -1px) scale(1.05); }
+    40% { transform: translate(-1.5px, 1px) scale(1.05); }
+    43% { transform: translate(1px, 1.5px) scale(1.05); }
+    46% { transform: translate(-1px, -1.5px) scale(1.05); }
+    49% { transform: translate(1.5px, .5px) scale(1.05); }
+    52% { transform: translate(-1.5px, -.5px) scale(1.05); }
+    55% { transform: translate(.5px, 1px) scale(1.05); }
+    58%, 100% { transform: none; }
+  }
+  /* puis les yeux deviennent des cœurs, qui battent, il sourit, et des cœurs s'envolent */
+  @keyframes t-avant { 0%, 58.9% { opacity: 1; } 59%, 100% { opacity: 0; } }
+  @keyframes t-apres { 0%, 58.9% { opacity: 0; } 59%, 100% { opacity: 1; } }
+  @keyframes t-coeurs { 0%, 58.9% { transform: scale(0); } 63% { transform: scale(1.35); } 67%, 100% { transform: none; } }
+  @keyframes t-bat { 0%, 100% { transform: none; } 30% { transform: scale(1.14); } }
+  @keyframes t-vole { from { transform: translateY(6px) scale(.4); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-62px) scale(1); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .tigre * { animation: none !important; } }
 </style>
 </head>
 <body>
   <main>
+    <svg class="tigre" viewBox="20 -14 120 108" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="coeur" d="M0 7.5C0 7.5-9 2-9-4-9-7-6.8-9-4.2-9-2.2-9-.8-7.8 0-6.3.8-7.8 2.2-9 4.2-9 6.8-9 9-7 9-4 9 2 0 7.5 0 7.5Z"/>
+      </defs>
+      <g class="volants">
+        <use href="#coeur" class="v1" x="34" y="70"/><use href="#coeur" class="v2" x="128" y="66"/>
+        <use href="#coeur" class="v3" x="48" y="56"/><use href="#coeur" class="v4" x="113" y="54"/>
+        <use href="#coeur" class="v5" x="80" y="38"/>
+      </g>
+      <g class="tout">
+        <g class="oreilles"><circle cx="54" cy="21" r="10"/><circle cx="106" cy="21" r="10"/></g>
+        <g class="creux"><circle cx="54" cy="21" r="5"/><circle cx="106" cy="21" r="5"/></g>
+        <path class="tete" d="M80 16C106 16 124 32 124 52 124 72 106 88 80 92 54 88 36 72 36 52 36 32 54 16 80 16Z"/>
+        <path class="bas" d="M80 92C60 90 46 80 44 66 56 72 68 70 80 64 92 70 104 72 116 66 114 80 100 90 80 92Z"/>
+        <path class="rayures" d="M80 20V31M71 22 74 31M89 22 86 31M38 46 50 49M37 56 49 57M122 46 110 49M123 56 111 57M54 36 61 40M106 36 99 40"/>
+        <g class="yeux-ronds">
+          <path d="M56 48Q64 40 72 48 64 53 56 48Z"/><path d="M88 48Q96 40 104 48 96 53 88 48Z"/>
+          <ellipse class="pupille" cx="64" cy="47.5" rx="1.6" ry="4"/><ellipse class="pupille" cx="96" cy="47.5" rx="1.6" ry="4"/>
+        </g>
+        <g class="yeux-coeurs"><g><use href="#coeur" x="64" y="47"/></g><g><use href="#coeur" x="96" y="47"/></g></g>
+        <g class="gueule">
+          <ellipse class="fond-gueule" cx="80" cy="79" rx="13" ry="12"/>
+          <ellipse class="langue" cx="80" cy="86" rx="7" ry="3"/>
+          <path class="crocs" d="M68.5 70H73.5L71 79ZM86.5 70H91.5L89 79ZM72 89H76L74 84ZM84 89H88L86 84Z"/>
+        </g>
+        <path class="bouche" d="M80 70V75M80 75Q74 80 69 76M80 75Q86 80 91 76"/>
+        <path class="sourire" d="M68 74Q80 86 92 74"/>
+        <g class="points"><circle cx="70" cy="71" r="1"/><circle cx="66" cy="73" r="1"/><circle cx="90" cy="71" r="1"/><circle cx="94" cy="73" r="1"/></g>
+        <path class="nez" d="M72 62H88L80 70Z"/>
+      </g>
+    </svg>
     <div class="ecran">404</div>
     <p>Pattern vide : il n'y a rien à cette adresse.</p>
     <div class="pas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -27,6 +120,11 @@
       const depot = location.pathname.split('/')[1];
       if (depot) document.getElementById('retour').href = '/' + depot + '/';
     }
+    // Un clic sur le tigre : il rugit de nouveau, puis sourit.
+    const tigre = document.querySelector('.tigre');
+    if (tigre && tigre.getAnimations) tigre.addEventListener('click', () => {
+      for (const a of tigre.getAnimations({ subtree: true })) { a.cancel(); a.play(); }
+    });
   </script>
 </body>
 </html>
