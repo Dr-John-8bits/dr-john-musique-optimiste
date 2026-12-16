@@ -130,7 +130,7 @@
         <summary>Toutes les touches</summary>
         <table>
           <tr><td>← →</td><td>morceau précédent / suivant</td></tr>
-          <tr><td>1 2 3 4 5 6 7</td><td>scène : titre · pas · trame (la pochette) · soleil · ondes · mot · jeu (celui du morceau : le looping dans « Encore », le match dans « Amour », la jungle dans « Tigre », le surf dans « Vibrations », les moutons dans « Rêves », la course dans « Stop ! » et ailleurs ; dans son morceau, il revient de lui-même)</td></tr>
+          <tr><td>1 2 3 4 5 6 7</td><td>scène : titre · pas · trame (la pochette) · soleil · ondes · mot · jeu (celui du morceau : le looping dans « Encore », le match dans « Amour », la jungle dans « Tigre », le surf dans « Vibrations », les moutons dans « Rêves », le flipper dans « Diable », la course dans « Stop ! » et ailleurs ; dans son morceau, il revient de lui-même)</td></tr>
           <tr><td>0</td><td>la façade (avant le premier morceau : l'accueil)</td></tr>
           <tr><td>9</td><td>l'écran de fin</td></tr>
           <tr><td>A</td><td>rotation automatique des scènes, toutes les 16 mesures</td></tr>
@@ -3391,6 +3391,481 @@
     }
   }
 
+  /* ---------- le flipper, dans « Diable » : la bille de feu monte au paradis ---------- */
+  // Une table de flipper en fausse 3D, vue du joueur, comme la route de la course. En bas, deux chats diables : leurs queues
+  // en flèche sont les flips. La bille est une boule de feu ; les bumpers, un cœur, un soleil et une planète, s'allument à
+  // chaque temps. Tout tombe sur les temps : la bille touche un bumper par temps, les flips frappent sur les temps. Sur le 1
+  // de la deuxième mesure, le lanceur envoie la bille. Dans la deuxième partie, un coup de flip par mesure allume une lettre
+  // de PARADIS ; le mot complet, la porte du paradis s'ouvre, tout en haut. Dans la troisième, trois billes, un coup de flip
+  // par temps. Dans la quatrième, elles montent au paradis, une par mesure ; les chats y gagnent une auréole, et le bonus
+  // compte les lettres. Le score s'affiche en sept segments. À trois billes, chacune dessine un huit, comme un jongleur :
+  // flip, soleil, bumper d'en face, flip d'en face ; le soleil s'allume sur chaque temps, le cœur et la planète tour à tour.
+  const FLIPPER = {
+    mesures: 32,
+    bas: 0.98, haut: 0.24,   // le bord de la table, en bas, et le haut de sa voûte, en hauteur d'écran
+    fuite: 0.14,             // la perspective : à la profondeur z, la table est 1 + 0,14 z fois plus loin
+    voute: 2.9,              // le centre de la voûte ; le bord de la table en fait le tour à 1,16 du milieu
+    couloir: 1.08,           // le couloir du lanceur, à droite : la bille y monte, puis fait le tour de la voûte
+    bille: 0.065,            // le rayon d'une bille, en demi-largeurs de table
+    bumper: 0.16,            // le rayon d'un bumper, au sol
+    ouvre: 60,               // en temps depuis le début du jeu : la porte du paradis s'ouvre…
+    multi: 64,               // … trois billes…
+    paradis: [98, 102, 106], // … qui y entrent, au troisième temps des mesures 25, 26 et 27
+    bonus: 116,              // le bonus compte les lettres, une par temps, après « ON MONTE AU PARADIS ! »
+    rejoue: 124,             // et la bille de la partie suivante arrive au lanceur
+  };
+  const PIVOTS = [[-0.56, 0.62], [0.56, 0.62]], CONTACTS = [[-0.29, 0.63], [0.29, 0.63]];
+  const BUMPERS = [{ x: -0.52, z: 2.7, forme: 'coeur' }, { x: 0, z: 2.3, forme: 'soleil' }, { x: 0.52, z: 2.7, forme: 'planete' }];
+  const SLINGS = [[[-0.84, 1.56], [-0.84, 1.14], [-0.6, 0.96]], [[0.84, 1.56], [0.84, 1.14], [0.6, 0.96]]];
+  const PORTE = [0, 3.5], MOT = 'PARADIS', CHATS_FLIPPER = [[-0.86, 0.2], [0.86, 0.2]];
+  const lettreXZ = k => [-0.6 + 0.2 * k, 1.5 + 0.1 * (1 - ((k - 3) / 3) ** 2)];
+  // là où la bille touche l'élastique d'un sling : au milieu, du côté de la table
+  const contactSling = c => { const [a, , b] = SLINGS[c], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), s = c ? -1 : 1; return [(a[0] + b[0]) / 2 - s * dz / l * FLIPPER.bille, (a[1] + b[1]) / 2 + s * dx / l * FLIPPER.bille]; };
+  const pointe = c => 0.24 - 0.16 * c;   // le bout du lanceur, tiré de c (de 0 à 1)
+  // Le lanceur : quatre crans sur la première mesure, un par temps, et il lâche sur le 1 de la deuxième ; il relance une
+  // bille sur le 1 et le 3 de la dix-septième.
+  function tirage(B) {
+    if (B < 4) return (Math.floor(B) + Math.min(1, (B % 1) * 6)) / 4;
+    for (const t of [4, FLIPPER.multi, FLIPPER.multi + 2]) {
+      if (t > 4 && B >= t - 1 && B < t) return lisse(B - t + 1);
+      if (B >= t && B < t + 0.06) return 1 - (B - t) / 0.06;
+    }
+    return 0;
+  }
+  // Le parcours des billes, calculé une fois : des stations, à des temps comptés depuis le début du jeu (un bumper, un coup
+  // de flip, une lettre…), puis l'endroit exact de chacune. Chaque bille a sa vie : du lanceur jusqu'au paradis.
+  const BILLES = [[], [], []], VIES = [[[0, 102], [FLIPPER.rejoue, FLIPPER.mesures * 4]], [[62.5, 106]], [[64.5, 98]]], POINTS_FLIPPER = [], FLIPS = [[], []], ALLUME = [];
+  (() => {
+    const C = FLIPPER, occupe = {};
+    const prendre = (t, j) => (occupe[t] || (occupe[t] = new Set())).add(j);
+    const libre = (t, prefs) => prefs.find(j => !(occupe[t] && occupe[t].has(j)));
+    const st = (b, t, quoi, i) => { BILLES[b].push({ t, quoi, i }); if (quoi === 'bumper') prendre(t, i); };
+    // une station par temps : un nombre, un bumper ; G ou D, le flip de gauche ou de droite ; g ou d, un sling ; l0 à l6, une lettre
+    const suite = (b, t0, liste) => liste.forEach((q, n) => {
+      const t = t0 + n;
+      if (typeof q === 'number') st(b, t, 'bumper', q);
+      else if (q === 'G' || q === 'D') st(b, t, 'flip', q === 'G' ? 0 : 1);
+      else if (q === 'g' || q === 'd') st(b, t, 'sling', q === 'g' ? 0 : 1);
+      else st(b, t, 'lettre', +q[1]);
+    });
+    const lancer = (b, arrive, part) => { st(b, arrive, 'lanceur'); st(b, part, 'lanceur'); st(b, part + 0.5, 'couloir'); st(b, part + 1.3, 'orbite'); };
+    // n bumpers à la suite pour la bille b, dès le temps t0, au hasard : le premier du côté du flip qui vient de frapper
+    // (depart : 0 à gauche, 1 à droite), ou au milieu ; le dernier du côté du flip qui va frapper (arrivee), ou au milieu.
+    // Ainsi, à trois billes, celles qui montent ne croisent jamais celles qui descendent. Jamais deux fois de suite le
+    // même bumper, ni deux billes sur le même au même temps.
+    const bumpers = (b, t0, n, depart, arrivee) => {
+      let avant = -1;
+      for (let k = 0; k < n; k++) {
+        const t = t0 + k, cote = (j, s) => j === 1 || j === 2 * s;
+        const permis = [0, 1, 2].filter(j => j !== avant && !(occupe[t] && occupe[t].has(j)) && (k > 0 || cote(j, depart)) && (k < n - 1 || cote(j, arrivee)));
+        avant = permis.sort((x, y) => fixe(t, 70 + x) - fixe(t, 70 + y))[0] ?? libre(t, [0, 1, 2].filter(j => j !== avant)) ?? 1;
+        st(b, t, 'bumper', avant);
+      }
+    };
+    // la première partie : un bumper par temps, et un coup de flip toutes les deux mesures
+    lancer(0, 0, 4);
+    suite(0, 6, [0, 1, 2, 0, 2, 1, 'D', 0, 1, 2, 0, 1, 'g', 0, 'G', 2, 1, 0, 2, 1, 'd', 2, 'D', 1, 2, 0]);
+    // la deuxième : un coup de flip par mesure, sur le 1 ; au deuxième temps, la bille passe sur une lettre de PARADIS
+    const deux = [[0, 2], [0, 1], [1, 0], [1, 2], [2, 1], [2, 0], [2, 0]];
+    for (let k = 0; k < 7; k++) suite(0, 32 + 4 * k, [k % 2 ? 'D' : 'G', 'l' + k, ...deux[k]]);
+    suite(0, C.ouvre, ['D', 1, 0, 2]);
+    // la troisième : deux billes de plus, lancées sur le 1 et le 3 ; puis un coup de flip par temps, à gauche, à droite,
+    // chaque bille à son tour, et deux bumpers entre deux coups
+    lancer(1, 62.5, C.multi); suite(1, C.multi + 2, [0, 1]);
+    lancer(2, 64.5, C.multi + 2); suite(2, C.multi + 4, [2]);
+    for (let n = 0; n < 32; n++) {
+      const b = n % 3, t = C.multi + n, s = n % 2;
+      if ((b === 1 && n < 4) || (b === 2 && n < 5)) continue;
+      suite(b, t, [s ? 'D' : 'G']); bumpers(b, t + 1, 2, s, 1 - s);
+    }
+    // la quatrième : elles montent au paradis, une par mesure ; puis la bille de la partie suivante arrive au lanceur
+    suite(2, 96, ['G']); st(2, C.paradis[0], 'porte');
+    suite(0, 97, ['D']); bumpers(0, 98, 2, 1, 1); suite(0, 100, ['D']); st(0, C.paradis[1], 'porte');
+    suite(1, 98, ['G']); bumpers(1, 99, 5, 0, 0); suite(1, 104, ['G']); st(1, C.paradis[2], 'porte');
+    st(0, C.rejoue, 'lanceur'); st(0, C.mesures * 4, 'lanceur');
+    // l'endroit de chaque station ; sur un bumper, la bille rebondit comme sur un miroir, entre d'où elle vient et où elle va
+    const place = s => (s.quoi === 'flip' ? CONTACTS[s.i] : s.quoi === 'lettre' ? lettreXZ(s.i) : s.quoi === 'sling' ? contactSling(s.i)
+      : s.quoi === 'porte' ? PORTE : s.quoi === 'couloir' ? [C.couloir, C.voute]
+      : s.quoi === 'orbite' ? [C.couloir * Math.cos(0.8 * Math.PI), C.voute + C.couloir * Math.sin(0.8 * Math.PI)]
+      : [C.couloir, pointe(1) + C.bille]);
+    const centre = s => (s.quoi === 'bumper' ? [BUMPERS[s.i].x, BUMPERS[s.i].z] : place(s));
+    for (const L of BILLES) {
+      L.sort((a, b) => a.t - b.t);
+      L.forEach((s, n) => {
+        s.h = s.quoi === 'porte' ? 0.32 : 0;
+        if (s.quoi !== 'bumper') { [s.x, s.z] = place(s); return; }
+        const bp = BUMPERS[s.i], a = centre(L[n - 1]), c = centre(L[n + 1] || L[n - 1]);
+        const ax = a[0] - bp.x, az = a[1] - bp.z, la = Math.hypot(ax, az) || 1, cx = c[0] - bp.x, cz = c[1] - bp.z, lc = Math.hypot(cx, cz) || 1;
+        let nx = ax / la + cx / lc, nz = az / la + cz / lc, ln = Math.hypot(nx, nz);
+        if (ln < 0.2) { nx = -az / la; nz = ax / la; ln = 1; }
+        s.x = bp.x + nx / ln * (C.bumper + C.bille); s.z = bp.z + nz / ln * (C.bumper + C.bille);
+      });
+    }
+    // les coups qui comptent : un bumper (le double à trois billes), une lettre, un sling, le paradis ; puis le bonus
+    const POINTS = { bumper: 1000, lettre: 5000, sling: 500, porte: 100000 };
+    BILLES.forEach(L => L.forEach(s => {
+      if (s.quoi === 'flip') FLIPS[s.i].push(s.t);
+      else if (POINTS[s.quoi]) POINTS_FLIPPER.push({ t: s.t, quoi: s.quoi, i: s.i, x: s.x, z: s.z, h: s.h, points: POINTS[s.quoi] * (s.quoi === 'bumper' && s.t >= C.multi && s.t < 96 ? 2 : 1) });
+    }));
+    for (let k = 0; k < 7; k++) { const [x, z] = lettreXZ(6 - k); POINTS_FLIPPER.push({ t: C.bonus + k, quoi: 'bonus', i: 6 - k, x, z, h: 0, points: 10000 }); }
+    POINTS_FLIPPER.sort((a, b) => a.t - b.t);
+    let total = 0;
+    for (const c of POINTS_FLIPPER) { c.total = total += c.points; if (c.quoi === 'lettre') ALLUME[c.i] = c.t; }
+    for (const f of FLIPS) f.sort((a, b) => a - b);
+  })();
+  const scoreFlipper = B => { let s = 0; for (const c of POINTS_FLIPPER) { if (c.t > B) break; s = c.total; } return s; };
+  const dernierCoup = (quoi, i, B) => { let d = null; for (const c of POINTS_FLIPPER) { if (c.t > B) break; if (c.quoi === quoi && c.i === i) d = c.t; } return d; };
+  // L'angle d'un flip : au repos, 0,52 sous l'horizontale ; il claque sur le temps, tient un quart de temps, et retombe.
+  function angleFlip(cote, B) {
+    let f = 0;
+    for (const tf of FLIPS[cote]) {
+      const a = B - tf;
+      if (a < -0.04) break;
+      if (a < 0.55) f = Math.max(f, a < 0 ? 1 + a / 0.04 : a < 0.3 ? 1 : 1 - (a - 0.3) / 0.25);
+    }
+    return -0.52 + 0.94 * f;
+  }
+  // La bille b au temps B → [x, z, h] (h : sa hauteur au-dessus de la table), ou null si elle n'est pas sur la table.
+  // Elle tombe vers un flip en accélérant, en repart en ralentissant ; ailleurs, elle file tout droit.
+  function posBille(b, B) {
+    if (!VIES[b].some(([a, z]) => B >= a && B < z)) return null;
+    const C = FLIPPER, L = BILLES[b];
+    let n = 0;
+    while (n + 1 < L.length && L[n + 1].t <= B) n++;
+    const s = L[n], u = L[n + 1];
+    if (s.quoi === 'lanceur' && (!u || u.quoi === 'lanceur')) return [C.couloir, pointe(tirage(B)) + C.bille, 0];
+    if (!u) return [s.x, s.z, s.h];
+    const v = (B - s.t) / (u.t - s.t);
+    if (u.quoi === 'orbite') { const a = 0.8 * Math.PI * v; return [C.couloir * Math.cos(a), C.voute + C.couloir * Math.sin(a), 0]; }
+    if (u.quoi === 'porte') { const w = v * (2 - v); return [s.x + (u.x - s.x) * w, s.z + (u.z - s.z) * w, u.h * v + 0.8 * Math.sin(Math.PI * v)]; }
+    const w = u.quoi === 'flip' ? 0.5 * v + 0.5 * v * v : s.quoi === 'flip' ? 1.5 * v - 0.5 * v * v : v;
+    return [s.x + (u.x - s.x) * w, s.z + (u.z - s.z) * w, 0];
+  }
+  // Un halo de lumière, en dégradé : bien moins cher pour la carte graphique qu'une ombre floue (shadowBlur).
+  function lueur(x, y, r, coul, a) {
+    if (a <= 0 || r <= 0) return;
+    const rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, rgba(coul, a)); rg.addColorStop(0.35, rgba(coul, a * 0.5)); rg.addColorStop(1, rgba(coul, 0));
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  // Une flamme : (x, y) sa base, w sa demi-largeur, h sa hauteur.
+  function flamme(x, y, w, h, coul, a) {
+    if (h <= 0 || w <= 0) return;
+    g.fillStyle = rgba(coul, a); g.beginPath(); g.moveTo(x, y - h);
+    g.bezierCurveTo(x + w * 0.4, y - h * 0.55, x + w * 1.1, y - w * 0.6, x, y + w * 0.3);
+    g.bezierCurveTo(x - w * 1.1, y - w * 0.6, x - w * 0.4, y - h * 0.55, x, y - h); g.fill();
+  }
+  // Un chat diable, de face, comme dans l'emblème, en plus grand : (x, y) ses pattes, R sa hauteur ; miroir : sa queue part
+  // à gauche ; regard : où vont ses yeux (de -1 à 1, à l'écran) ; aureole : ses cornes deviennent une auréole ; heureux : il
+  // ferme les yeux de plaisir.
+  function chatDiable(x, y, R, P, miroir, regard, aureole, heureux) {
+    repere(x, y - 0.76 * R, R);
+    if (miroir) { g.translate(160, 0); g.scale(-1, 1); }
+    const t = performance.now() / 1000;
+    g.fillStyle = '#000'; g.strokeStyle = P.trait; g.lineWidth = 1.6;
+    g.fill(DIABLE.corps); g.stroke(DIABLE.corps);
+    for (const px of [75.5, 84.5]) { g.beginPath(); g.ellipse(px, 87.4, 3.3, 1.9, 0, 0, 7); g.fill(); g.stroke(); }
+    for (const p of DIABLE.oreilles) { g.fill(p); g.stroke(p); }
+    g.beginPath(); g.arc(80, 54, 9, 0, 7); g.fill(); g.stroke();
+    if (aureole < 1) { g.globalAlpha = 1 - aureole; g.fillStyle = ROUGE; g.fill(DIABLE.cornes); g.globalAlpha = 1; }
+    if (heureux) {               // les yeux fermés de plaisir
+      g.strokeStyle = JAUNE; g.lineWidth = 1.3;
+      for (const ex of [76.3, 83.7]) { g.beginPath(); g.arc(ex, 55.2, 2.1, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
+    } else {                     // les yeux jaunes, qui suivent la bille, et clignent de temps en temps
+      const ouvert = ((t + (miroir ? 1.3 : 0)) % 3.7) < 0.13 ? 0.15 : 1, rx = regard[0] * (miroir ? -1 : 1);
+      g.save(); g.shadowColor = JAUNE; g.shadowBlur = 3 * zoomActuel(); g.fillStyle = JAUNE;
+      for (const ex of [76.3, 83.7]) { g.beginPath(); g.ellipse(ex, 53.6, 2.3, 2.7 * ouvert, 0, 0, 7); g.fill(); }
+      g.restore();
+      if (ouvert === 1) { g.fillStyle = '#000'; for (const ex of [76.3, 83.7]) { g.beginPath(); g.ellipse(ex + rx * 0.9, 53.6 + regard[1] * 0.8, 0.7, 2, 0, 0, 7); g.fill(); } }
+    }
+    g.strokeStyle = P.trait; g.lineWidth = 0.9; g.beginPath(); g.moveTo(77, 58.4); g.quadraticCurveTo(80, 60.8, 83, 58.4); g.stroke();
+    if (aureole > 0) {
+      g.save(); g.globalAlpha = aureole; g.shadowColor = JAUNE; g.shadowBlur = 4 * zoomActuel(); g.strokeStyle = JAUNE; g.lineWidth = 1.7;
+      g.beginPath(); g.ellipse(80, 35.5 + 0.7 * Math.sin(t * 2.4 + (miroir ? 1 : 0)), 7.5, 2.3, 0, 0, 7); g.stroke(); g.restore();
+    }
+    g.restore();
+  }
+  const milliers = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  function sceneFlipper(P, pasF) {
+    const C = FLIPPER, brut = pasF / 4 - S.sceneDepuis * 4, B = brut < 0 ? 0 : brut % (C.mesures * 4), tour = brut < 0 ? 0 : Math.floor(brut / (C.mesures * 4));
+    const t = performance.now() / 1000, fb = (pasF / 4) % 1, lw = Math.max(1.5, H * 0.0035), hh = H * 0.055;
+    const ouvert = B < C.ouvre ? 0 : B < C.ouvre + 2 ? lisse((B - C.ouvre) / 2) : B < C.rejoue ? 1 : B < C.rejoue + 2 ? 1 - lisse((B - C.rejoue) / 2) : 0;
+    const aureole = lisse(entre01(B - C.paradis[2] - 0.5)), enfer = 1 - 0.85 * aureole;
+    // une rafale de glitchs à chaque partie, à chaque bille qui entre au paradis (une plus longue à la dernière), et quand on rejoue
+    const moments = [32, C.multi, 96, ...C.paradis, C.rejoue], vus = moments.filter(e => B >= e).length;
+    if (vus && uneFois('flipper', S.sceneDepuis + '/' + tour + '/' + vus) && S.glitch) S.rafale = S.pos + (moments[vus - 1] === C.paradis[2] ? 1.5 : vus > 3 ? 0.75 : 0.5);
+    // la perspective : la table se resserre vers le fond ; sur un écran 4:3, elle se fait plus étroite pour laisser le score
+    const hw = Math.max(Math.min(H * 0.36, (W / 2 - W * 0.075 - 4.4 * hh - H * 0.03) / 1.16), Math.min(H * 0.2, W * 0.38));
+    const dT = 1 + C.fuite * (C.voute + 1.16), KY = H * (C.bas - C.haut) / (1 - 1 / dT), yH = H * C.bas - KY;
+    const prj = (x, z, h = 0) => { const d = 1 + C.fuite * z, k = hw / d; return [W / 2 + x * k, yH + KY / d - h * k, k]; };
+    const ecrase = z => KY * C.fuite / (hw * (1 + C.fuite * z));   // ce qui est à plat sur la table s'écrase avec la distance
+    const trace = (pts, ferme) => { g.beginPath(); pts.forEach(([x, z], n) => { const [sx, sy] = prj(x, z); if (n) g.lineTo(sx, sy); else g.moveTo(sx, sy); }); if (ferme) g.closePath(); };
+    const auSol = (x, z, rx, rz = rx, n = 28) => trace(Array.from({ length: n }, (_, i) => [x + rx * Math.cos(i / n * Math.PI * 2), z + rz * Math.sin(i / n * Math.PI * 2)]), true);
+    const [gx, gy, gk] = prj(PORTE[0], PORTE[1]), lumY = gy - 0.33 * gk;
+    let eclair = 0;   // la porte flambe quand une bille y entre
+    for (const e of C.paradis) if (B >= e && B < e + 1.5) eclair = Math.max(eclair, 1 - (B - e) / 1.5);
+
+    // derrière la table, les rayons du paradis
+    if (ouvert > 0) {
+      const L = Math.hypot(W, H);
+      g.save(); g.translate(gx, lumY); g.rotate(t * 0.12); g.fillStyle = rgba(JAUNE, (0.06 + 0.1 * eclair) * ouvert * (1 + 0.4 * S.kick));
+      for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(L, -L * 0.09); g.lineTo(L, L * 0.09); g.closePath(); g.fill(); }
+      g.restore();
+    }
+    // la table : noire, rougeoyante en bas (l'enfer), dorée en haut quand la porte est ouverte (le paradis)
+    const bord = [[-1.16, 0]];
+    for (let i = 0; i <= 40; i++) { const a = Math.PI * (1 - i / 40); bord.push([1.16 * Math.cos(a), C.voute + 1.16 * Math.sin(a)]); }
+    bord.push([1.16, 0]);
+    trace(bord, true); g.fillStyle = '#000'; g.fill();
+    const yBas = prj(0, 0)[1], yHaut = prj(0, C.voute + 1.16)[1], fondTable = g.createLinearGradient(0, yBas, 0, yHaut);
+    fondTable.addColorStop(0, rgba(ROUGE, 0.17 * enfer * (1 + 0.4 * S.kick))); fondTable.addColorStop(0.45, rgba(ROUGE, 0));
+    fondTable.addColorStop(0.6, rgba(JAUNE, 0)); fondTable.addColorStop(1, rgba(JAUNE, (0.13 + 0.1 * eclair) * ouvert));
+    g.fillStyle = fondTable; g.fill();
+    g.strokeStyle = rgba(P.trait, 0.7 + 0.25 * S.kick); g.lineWidth = lw * 1.4; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke();
+    // les couloirs, les rails qui mènent aux flips, et les slings, dont l'élastique claque quand la bille les touche
+    g.strokeStyle = rgba(P.trait, 0.5); g.lineWidth = lw;
+    for (const pts of [[[-1, 1.15], [-1, 2.8]], [[1, 0], [1, 2.8]], [[-1, 1.15], [-0.6, 0.66]], [[1, 1.15], [0.6, 0.66]]]) { trace(pts); g.stroke(); }
+    SLINGS.forEach((tri, c) => {
+      trace(tri, true); g.fillStyle = '#121214'; g.fill(); g.strokeStyle = rgba(P.trait, 0.45); g.lineWidth = lw; g.stroke();
+      const d = dernierCoup('sling', c, B), e = d == null ? 0 : Math.max(0, 1 - (B - d) / 0.4);
+      trace([tri[0], tri[2]]); g.strokeStyle = rgba(P.c[0], 0.6 + 0.4 * e); g.lineWidth = lw * (1.6 + 2 * e); g.stroke();
+    });
+    // en bas, les seize pas de la boîte à rythmes : le pas qui joue s'allume, les grosses caisses restent à demi
+    const bd = kicks(), pc = Math.floor(pasF) % 16, e07 = ecrase(0.07);
+    for (let i = 0; i < 16; i++) {
+      const [sx, sy, k] = prj(-0.6 + 1.2 * i / 15, 0.07);
+      g.fillStyle = rgba(P.c[Math.floor(i / 4)], i === pc ? 1 : bd[i] === 'x' ? 0.35 : 0.12);
+      g.beginPath(); g.ellipse(sx, sy, 0.032 * k, 0.032 * k * e07, 0, 0, Math.PI * 2); g.fill();
+    }
+    // des flèches qui montent vers la porte, une par temps ; dans le couloir, quand le lanceur tire
+    const tir = tirage(B);
+    const fleche = (x, z, coul, a) => { trace([[x - 0.065, z - 0.04], [x, z + 0.035], [x + 0.065, z - 0.04]]); g.strokeStyle = rgba(coul, a); g.lineWidth = lw * 1.6; g.stroke(); };
+    for (let i = 0; i < 3; i++) fleche(0, 0.98 + 0.12 * i, ouvert > 0.5 ? JAUNE : P.c[0], Math.floor(pasF / 4) % 3 === i ? 1 : 0.22);
+    for (let i = 0; i < 3; i++) fleche(C.couloir, 0.9 + 0.45 * i, JAUNE, tir > 0 ? (Math.floor(pasF) % 3 === i ? 1 : 0.3) : 0.12);
+    // le lanceur : son ressort, et son bout, sur lequel la bille attend
+    const bout = pointe(tir), ressort = [];
+    for (let i = 0; i <= 12; i++) ressort.push([C.couloir + (i > 0 && i < 12 ? (i % 2 ? 0.05 : -0.05) : 0), (bout - 0.03) * i / 12]);
+    trace(ressort); g.strokeStyle = rgba(P.trait, 0.55); g.lineWidth = lw; g.stroke();
+    trace([[C.couloir - 0.06, bout], [C.couloir + 0.06, bout]]); g.strokeStyle = P.trait; g.lineWidth = lw * 2.2; g.stroke();
+    // les lettres de PARADIS : chacune s'allume quand la bille passe dessus ; le bonus les éteint, de la dernière à la première
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let k = 0; k < 7; k++) {
+      const [x, z] = lettreXZ(k), allume = ALLUME[k] != null && B >= ALLUME[k] && B < C.bonus + 6 - k, age = allume ? B - ALLUME[k] : 9;
+      const lum = allume ? (B >= C.ouvre && B < C.multi ? 0.45 + 0.55 * pic(fb) : 1) : 0;
+      trace([[x - 0.075, z - 0.1], [x + 0.075, z - 0.1], [x + 0.075, z + 0.1], [x - 0.075, z + 0.1]], true);
+      g.fillStyle = allume ? rgba(JAUNE, lum) : '#161618'; g.fill();
+      g.strokeStyle = rgba(P.trait, 0.35); g.lineWidth = Math.max(1, lw * 0.6); g.stroke();
+      const [sx, sy, k2] = prj(x, z);
+      if (age < 0.6) lueur(sx, sy, 0.3 * k2, JAUNE, 0.8 * (1 - age / 0.6));
+      g.save(); g.translate(sx, sy); g.scale(1, ecrase(z)); g.font = POLICE(0.15 * k2); g.fillStyle = allume ? '#000' : rgba(P.trait, 0.3);
+      g.fillText(MOT[k], 0, 0); g.restore();
+    }
+    g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+    // le pied des bumpers ; quand la bille en touche un, un anneau s'en échappe
+    BUMPERS.forEach((bp, j) => {
+      auSol(bp.x, bp.z, C.bumper); g.fillStyle = '#141416'; g.fill(); g.strokeStyle = rgba(P.trait, 0.55); g.lineWidth = lw; g.stroke();
+      const d = dernierCoup('bumper', j, B);
+      if (d != null && B - d < 0.5) { const u = (B - d) / 0.5; auSol(bp.x, bp.z, C.bumper * (1 + 0.9 * u)); g.strokeStyle = rgba(JAUNE, 0.8 * (1 - u)); g.lineWidth = lw * 1.5; g.stroke(); }
+    });
+    // entre les flips, le trou : les flammes de l'enfer, qui s'éteignent presque quand les chats sont au paradis
+    auSol(0, 0.3, 0.17, 0.09); g.fillStyle = rgba('#2a0603', 0.9); g.fill();
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 5; i++) {
+      const [sx, sy, k] = prj(-0.12 + 0.06 * i, 0.3);
+      const h = k * (0.08 + 0.045 * Math.sin(t * 9 + i * 1.7) + 0.035 * Math.sin(t * 13.3 + i) + 0.06 * S.kick) * enfer;
+      for (const [coul, f] of [[ROUGE, 1], [ORANGE, 0.7], [JAUNE, 0.4]]) flamme(sx, sy, k * 0.045 * f, h * f, coul, 0.55);
+    }
+    g.restore();
+
+    // les chats, leurs queues et les flips ; chacun penche quand son flip frappe, et ils sautillent chacun leur tour
+    const billes = [0, 1, 2].map(b => posBille(b, B));
+    const fete = B >= C.paradis[2] + 1 && B < C.rejoue;
+    const chats = CHATS_FLIPPER.map(([x, z], c) => {
+      const [fx, fy, k] = prj(x, z), R = 0.55 * k, f = (angleFlip(c, B) + 0.52) / 0.94;
+      const hop = Math.floor(B) % 2 === c ? (fete ? 0.1 * Math.sin(Math.PI * fb) : 0.03 * pic(fb)) : 0;
+      return { c, fx, fy: fy - R * hop, R, f, sg: c ? -1 : 1 };
+    });
+    // la queue de chaque chat va de sa hanche au pivot de son flip ; le flip, c'est le bout de la queue, avec la flèche
+    chats.forEach(({ c, fx, fy, R, f, sg }) => {
+      const [px, pz] = PIVOTS[c], a = angleFlip(c, B), ux = sg * Math.cos(a), uz = Math.sin(a), nx = -uz, nz = ux;
+      const [qx, qy, qk] = prj(px, pz);
+      if (S.chat) {
+        const r = sg * 0.07 * f, ox = sg * 0.18 * R, oy = -0.12 * R;   // sa hanche, du côté du flip, quand il penche
+        const hx = fx + ox * Math.cos(r) - oy * Math.sin(r), hy = fy + ox * Math.sin(r) + oy * Math.cos(r);
+        g.strokeStyle = ROUGE; g.lineWidth = 0.05 * qk; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo(qx, hy, qx, qy); g.stroke();
+      }
+      const L = 0.4, rb = 0.055, rt = 0.03, tx = px + ux * L, tz = pz + uz * L, pts = [
+        [px + nx * rb, pz + nz * rb], [tx + nx * rt, tz + nz * rt], [tx + nx * 0.075, tz + nz * 0.075], [tx + ux * 0.12, tz + uz * 0.12],
+        [tx - nx * 0.075, tz - nz * 0.075], [tx - nx * rt, tz - nz * rt], [px - nx * rb, pz - nz * rb]];
+      for (let i = 1; i < 8; i++) { const th = Math.PI * i / 8; pts.push([px - (nx * Math.cos(th) + ux * Math.sin(th)) * rb, pz - (nz * Math.cos(th) + uz * Math.sin(th)) * rb]); }
+      g.save(); g.translate(0, 0.035 * qk); trace(pts, true); g.fillStyle = '#5c0d08'; g.fill(); g.restore();
+      trace(pts, true); g.fillStyle = ROUGE; g.fill(); g.strokeStyle = rgba(P.trait, 0.35 + 0.4 * f); g.lineWidth = Math.max(1, lw * 0.6); g.stroke();
+    });
+    // les ombres des billes qui volent
+    billes.forEach(p => {
+      if (!p || p[2] < 0.02) return;
+      const [sx, sy, k] = prj(p[0], p[1]);
+      g.fillStyle = rgba('#000000', 0.55); g.beginPath(); g.ellipse(sx, sy, C.bille * k, C.bille * k * ecrase(p[1]), 0, 0, Math.PI * 2); g.fill();
+    });
+
+    // ce qui se dresse sur la table, du plus loin au plus près : la porte, les bumpers, les billes, les chats
+    const debout = [{ z: PORTE[1], quoi: 'porte' }, ...BUMPERS.map((bp, j) => ({ z: bp.z, quoi: 'bumper', j })), { z: 0.2, quoi: 'chats' }];
+    billes.forEach((p, b) => { if (p) debout.push({ z: p[1], quoi: 'bille', b, p }); });
+    debout.sort((a, b) => b.z - a.z);
+    for (const o of debout) {
+      if (o.quoi === 'porte') {
+        // la porte du paradis : deux piliers, une arche, deux grilles qui s'ouvrent ; derrière, la lumière ; au pied, des nuages
+        const X = v => gx + v * gk, Y = v => gy - v * gk, lum = ouvert * (0.55 + 0.25 * S.kick) + eclair;
+        if (lum > 0) {
+          const rg = g.createRadialGradient(gx, lumY, 0, gx, lumY, gk * 0.9);
+          rg.addColorStop(0, rgba('#fff8e0', Math.min(1, lum))); rg.addColorStop(0.35, rgba(JAUNE, 0.6 * Math.min(1, lum))); rg.addColorStop(1, rgba(JAUNE, 0));
+          g.fillStyle = rg; g.fillRect(gx - gk, lumY - gk, 2 * gk, 2 * gk);
+        }
+        const phi = ouvert * 1.35, lp = 0.27 * Math.cos(phi);
+        g.strokeStyle = rgba(P.trait, 0.85); g.lineWidth = Math.max(1, gk * 0.012);
+        for (const s of [-1, 1]) {
+          const x0 = X(s * 0.27), x1 = X(s * (0.27 - lp));
+          g.beginPath();
+          for (let i = 0; i <= 4; i++) { const xb = x0 + (x1 - x0) * i / 4; g.moveTo(xb, Y(0)); g.lineTo(xb, Y(0.48)); }
+          g.moveTo(x0, Y(0.04)); g.lineTo(x1, Y(0.04)); g.moveTo(x0, Y(0.3)); g.lineTo(x1, Y(0.3)); g.moveTo(x0, Y(0.48)); g.lineTo(x1, Y(0.48));
+          g.stroke();
+        }
+        g.fillStyle = P.trait;
+        for (const s of [-1, 1]) g.fillRect(Math.min(X(s * 0.27), X(s * 0.33)), Y(0.5), 0.06 * gk, 0.5 * gk);
+        g.beginPath(); g.arc(gx, Y(0.5), 0.33 * gk, Math.PI, 0); g.arc(gx, Y(0.5), 0.27 * gk, 0, Math.PI, true); g.closePath(); g.fill();
+        forme('coeur', gx, Y(0.63), gk * 0.085 * (1 + 0.2 * S.kick), 0, ROUGE, null, 0.6 + 0.4 * Math.max(ouvert, pic(fb)));
+        for (const [s, r] of [[-1, 0.11], [1, 0.1], [-0.55, 0.07], [0.6, 0.075]]) nuage(X(s * 0.4), Y(0.03), r * gk, P);
+      } else if (o.quoi === 'bumper') {
+        // un bumper : un poteau, et dessus le cœur, le soleil ou la planète, qui s'allument à chaque temps, et flambent au coup
+        const bp = BUMPERS[o.j], [sx, sy, k] = prj(bp.x, bp.z), d = dernierCoup('bumper', o.j, B), e = d == null ? 0 : Math.max(0, 1 - (B - d) / 0.45);
+        const coul = [P.c[0], P.c[2], P.c[1]][o.j], lum = 0.45 + 0.55 * Math.max(pic(fb), e);
+        g.fillStyle = rgba(P.trait, 0.35); g.fillRect(sx - 0.02 * k, sy - 0.22 * k, 0.04 * k, 0.22 * k);
+        lueur(sx, sy - 0.32 * k, 0.42 * k * (1 + 0.3 * e), coul, 0.5 * lum);
+        forme(bp.forme, sx, sy - 0.32 * k, 0.2 * k * (1 + 0.25 * e), bp.forme === 'planete' ? -0.25 : bp.forme === 'soleil' ? t * 0.5 : 0, coul, P.trait, lum);
+        if (e > 0.5) forme('eclat', sx, sy - 0.32 * k, 0.32 * k * (1.6 - e), t * 2, JAUNE, null, (e - 0.5) * 1.6);
+      } else if (o.quoi === 'bille') {
+        // la boule de feu : sa traîne (là où elle était, un peu avant), ses flammes qui montent, et la boule
+        const vie = VIES[o.b].find(([a, z]) => B >= a && B < z), nait = lisse(entre01((B - vie[0]) / 0.4));
+        g.save(); g.globalCompositeOperation = 'lighter';
+        for (let i = 12; i >= 1; i--) {
+          const tq = B - i * 0.022;
+          if (tq < vie[0]) continue;
+          const q = posBille(o.b, tq);
+          if (!q) continue;
+          const [sx, sy, k] = prj(q[0], q[1], q[2] + C.bille), f = i / 12, r = C.bille * k * (1 - i / 15) * nait;
+          g.fillStyle = rgba(f < 0.3 ? JAUNE : f < 0.65 ? ORANGE : ROUGE, 0.5 * (1 - f));
+          g.beginPath(); g.arc(sx + (fixe(i, Math.floor(t * 24)) - 0.5) * r * 0.5, sy, r, 0, Math.PI * 2); g.fill();
+        }
+        const [sx, sy, k] = prj(o.p[0], o.p[1], o.p[2] + C.bille), r = C.bille * k * nait;
+        for (let j = 0; j < 3; j++) flamme(sx + (j - 1) * r * 0.5, sy - r * 0.3, r * 0.45, r * (1.1 + 0.5 * Math.sin(t * 17 + j * 2.1 + o.b)) * (j === 1 ? 1.3 : 1), j === 1 ? JAUNE : ORANGE, 0.7);
+        g.restore();
+        if (r > 0.5) {
+          lueur(sx, sy, r * 3, ORANGE, 0.55);
+          const rg = g.createRadialGradient(sx - r * 0.3, sy - r * 0.3, r * 0.1, sx, sy, r);
+          rg.addColorStop(0, '#fffbe8'); rg.addColorStop(0.45, JAUNE); rg.addColorStop(1, ORANGE);
+          g.fillStyle = rg; g.beginPath(); g.arc(sx, sy, r, 0, Math.PI * 2); g.fill();
+        }
+      } else if (S.chat) {
+        // les chats suivent des yeux la bille la plus proche ; quand il n'y en a plus, ils regardent la porte
+        for (const { c, fx, fy, R, f, sg } of chats) {
+          const tx0 = fx, ty0 = fy - 0.68 * R;
+          let cible = null, dmin = Infinity;
+          billes.forEach(p => { if (!p) return; const [sx, sy] = prj(p[0], p[1], p[2]), d = Math.hypot(sx - tx0, sy - ty0); if (d < dmin) { dmin = d; cible = [sx, sy]; } });
+          if (!cible) cible = [gx, lumY];
+          const regard = [entre01((cible[0] - tx0) / (H * 0.5) + 0.5) * 2 - 1, entre01((cible[1] - ty0) / (H * 0.5) + 0.5) * 2 - 1];
+          g.save(); g.translate(fx, fy); g.rotate(sg * 0.07 * f); g.translate(-fx, -fy);
+          chatDiable(fx, fy, R, P, c === 1, regard, aureole, fete && B >= C.paradis[2] + 2);
+          g.restore();
+        }
+      }
+    }
+    // quand une bille entre au paradis : des cœurs et des étoiles jaillissent de la porte
+    for (const e of C.paradis) {
+      const age = B - e;
+      if (age < 0 || age > 1.6) continue;
+      const u = age / 1.6;
+      for (let i = 0; i < 14; i++) {
+        const ang = i / 14 * Math.PI * 2 + e, dist = gk * (0.3 + 1.6 * lisse(u));
+        forme(['coeur', 'etoile', 'scintille'][i % 3], gx + Math.cos(ang) * dist, lumY + Math.sin(ang) * dist * 0.8, gk * 0.09 * (1 - u * 0.5), 0, [JAUNE, P.c[0], P.trait][i % 3], null, 1 - u);
+      }
+    }
+    // les points des lettres, du paradis et du bonus, qui montent et s'effacent
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const cp of POINTS_FLIPPER) {
+      if (cp.t > B) break;
+      const age = B - cp.t;
+      if (age > 1.2 || cp.quoi === 'bumper' || cp.quoi === 'sling') continue;
+      // ceux du paradis, plus gros, montent moins, pour ne pas toucher le panneau ; un liseré noir les détache de la lumière
+      const grand = cp.quoi === 'porte', [sx, sy] = prj(cp.x, cp.z, cp.h + (grand ? 0.12 + 0.15 * age : 0.25 + 0.5 * age)), a = 1 - lisse(entre01((age - 0.7) / 0.5));
+      g.font = POLICE(H * (grand ? 0.042 : 0.026)); g.lineJoin = 'round'; g.lineWidth = H * (grand ? 0.008 : 0.005);
+      g.strokeStyle = rgba('#000000', 0.8 * a); g.strokeText(milliers(cp.points), sx, sy);
+      g.fillStyle = rgba(grand ? JAUNE : P.trait, a); g.fillText(milliers(cp.points), sx, sy);
+    }
+    g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+
+    // le panneau, suspendu à deux câbles ; pendant la deuxième partie, il épelle PARADIS, lettre après lettre
+    let texte = 'ON LANCE !', depuis = 0;
+    for (const [d, mot] of [[6, 'ÇA CHAUFFE !'], [32, ''], [C.ouvre, "C'EST OUVERT !"], [C.multi, 'TROIS BILLES !'], [96, 'ON MONTE !'], [C.bonus, 'BONUS'], [C.rejoue, 'ON REJOUE !']]) if (B >= d) { texte = mot; depuis = d; }
+    // au milieu ; s'il y touchait le titre du morceau, à droite du titre, ou, sur un écran trop étroit, dessous
+    const NB = 14, hp = H * 0.045, m = M[S.morceau];
+    const finTitre = S.piste && S.morceauConnu ? W * 0.035 + hp * (m.num.length * 0.75 + 0.35 + [...m.titre].length * 1.05) : 0;
+    let ch = Math.min(H * 0.068, W * 0.42 / (NB * 0.82)), xm = W / 2, yP = H * 0.03;
+    if (xm - ch * (NB * 0.41 + 0.16) < finTitre + H * 0.02) {
+      ch = Math.min(H * 0.068, (W * 0.97 - finTitre - H * 0.03) / (0.82 * NB + 0.32)); xm = (finTitre + H * 0.03 + W * 0.97) / 2;
+      if (ch < H * 0.04) { ch = Math.min(H * 0.068, W * 0.94 / (0.82 * NB + 0.32)); xm = W / 2; yP = H * 0.03 + hp * 1.7; }
+    }
+    const cw = ch * 0.74, esp = ch * 0.08, pad = ch * 0.2, larg = NB * (cw + esp) - esp, xP = xm - larg / 2, mesBpm = 60000 / Math.max(40, S.bpm);
+    g.strokeStyle = rgba(P.trait, 0.5); g.lineWidth = Math.max(1, lw * 0.5); g.beginPath();
+    for (const f of [0.12, 0.88]) { g.moveTo(xP + larg * f, 0); g.lineTo(xP + larg * f, yP - pad); }
+    g.stroke();
+    g.fillStyle = '#0b0b0d'; rond(xP - pad, yP - pad, larg + 2 * pad, ch + 2 * pad, pad * 0.8); g.fill();
+    g.strokeStyle = rgba(P.trait, 0.4); g.stroke();
+    if (texte) {
+      const lt = [...texte].length * (cw + esp) - esp;
+      tableau(texte, xm - lt / 2, yP, cw, ch, esp, performance.now() - (B - depuis) * mesBpm, depuis, P);
+    } else {
+      const x0 = xm - (7 * (cw + esp) - esp) / 2;
+      for (let k = 0; k < 7; k++) {
+        const lu = B >= ALLUME[k];
+        tableau(lu ? MOT[k] : ' ', x0 + k * (cw + esp), yP, cw, ch, esp, lu ? performance.now() - (B - ALLUME[k]) * mesBpm : 0, k, P);
+      }
+    }
+
+    // le tableau de bord : le score, en sept segments ; le tempo, en BPM ; au-dessus, une diode par mesure de la partie
+    const yh = H - hh * 2.1;
+    lueur(W * 0.045, yh + hh * 0.5, hh * 0.75, ORANGE, 0.45);
+    const ri = hh * 0.3, rgi = g.createRadialGradient(W * 0.045 - ri * 0.3, yh + hh * 0.5 - ri * 0.3, ri * 0.1, W * 0.045, yh + hh * 0.5, ri);
+    rgi.addColorStop(0, '#fffbe8'); rgi.addColorStop(0.45, JAUNE); rgi.addColorStop(1, ORANGE);
+    g.fillStyle = rgi; g.beginPath(); g.arc(W * 0.045, yh + hh * 0.5, ri, 0, Math.PI * 2); g.fill();
+    const sc = String(scoreFlipper(B) % 1000000).padStart(6, ' ');
+    nombre7(sc, W * 0.075, yh, hh);
+    const tempo = String(Math.round(S.bpm) % 1000).padStart(3, '0'), xv = W * 0.965 - hh * 3.85;
+    nombre7(tempo, xv, yh, hh);
+    g.font = POLICE(hh * 0.42); g.fillStyle = P.trait; g.textBaseline = 'alphabetic';
+    g.fillText('BPM', xv + hh * 2.45, yh + hh);
+    const mb = Math.floor(B / 4) % 8;
+    for (let k = 0; k < 8; k++) {
+      g.fillStyle = rgba(P.c[Math.floor(k / 2)], k < mb ? 1 : k === mb ? 0.45 + 0.55 * pic(fb) : 0.13);
+      g.fillRect(xv + k * hh * 0.43, yh - hh * 0.55, hh * 0.32, hh * 0.3);
+    }
+
+    // on monte au paradis
+    const te = C.paradis[2];
+    if (B >= te + 0.5 && B < te + 10) {
+      const age = (B - te - 0.5) * 4, k = (age < 2 ? rebond(age / 2) : 1 + 0.03 * S.kick) * (1 - lisse(entre01((B - te - 9.5) / 0.5))), mot = 'ON MONTE AU PARADIS !';
+      let taille = H * 0.085;
+      g.font = POLICE(taille);
+      let lm = g.measureText(mot).width;
+      if (lm > W * 0.8) { taille *= W * 0.8 / lm; g.font = POLICE(taille); lm = g.measureText(mot).width; }
+      const bx = lm / 2 + taille * 0.45, bh = taille * 1.15;
+      g.save(); g.translate(W / 2, H * 0.52); g.rotate(-0.04); g.scale(k, k);
+      g.fillStyle = P.c[0]; g.fillRect(-bx, -bh / 2, bx * 2, bh);
+      g.fillStyle = '#000'; g.textAlign = 'center'; g.fillText(mot, 0, taille * 0.36);
+      g.restore(); g.textAlign = 'start';
+    }
+  }
+
   /* ---------- le jeu de chaque morceau ---------- */
   // Rangé par titre, comme les emblèmes : dans son morceau, le jeu revient de lui-même, après trois autres scènes, et la
   // touche 7 le lance quand on veut. Un morceau sans jeu n'en a pas dans la rotation ; la touche 7 y lance la course.
@@ -3402,11 +3877,12 @@
     // le surf se cale sur la boucle 1+8 des TB-03 : lancé en cours de boucle, il dure jusqu'au bout de sa quatrième boucle
     vibrations: { nom: 'surf', dessin: sceneSurf, get mesures() { return departSurf() - S.sceneDepuis + SURF.mesures; } },
     reves: { nom: 'moutons', dessin: sceneMoutons, mesures: REVES.mesures },
+    diable: { nom: 'flipper', dessin: sceneFlipper, mesures: FLIPPER.mesures },
   };
   const jeu = () => JEUX[morceauCle()] || JEUX.stop;
   const enJeu = v => v === 'jeu' || Object.values(JEUX).some(j => j.nom === v);
 
-  const DESSIN = { titre: sceneTitre, pas: scenePas, trame: sceneTrame, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, jeu: (P, pasF) => jeu().dessin(P, pasF), course: sceneCourse, looping: sceneLooping, match: sceneMatch, jungle: sceneJungle, surf: sceneSurf, moutons: sceneMoutons, facade: sceneFacade, accueil: sceneFacade, fin: sceneFacade };
+  const DESSIN = { titre: sceneTitre, pas: scenePas, trame: sceneTrame, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, jeu: (P, pasF) => jeu().dessin(P, pasF), course: sceneCourse, looping: sceneLooping, match: sceneMatch, jungle: sceneJungle, surf: sceneSurf, moutons: sceneMoutons, flipper: sceneFlipper, facade: sceneFacade, accueil: sceneFacade, fin: sceneFacade };
 
   /* ---------- le morceau en cours, en haut à gauche ---------- */
   // Le numéro en sept segments rouges, comme sur les machines, puis le titre en capitales.
@@ -3416,17 +3892,33 @@
   };
   const CHIFFRES = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
   const BROUILLE = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*✺☀♡∿'];
-  function chiffre7(c, x, y, h) {
+  function chiffre7(c, x, y, h, ctx = g) {
     const k = h / 20, allumes = CHIFFRES[c] || '';
-    g.save(); g.translate(x, y); g.transform(1, 0, -0.105, 1, 0, 0);
-    g.shadowColor = '#ff2a1f';
+    ctx.save(); ctx.translate(x, y); ctx.transform(1, 0, -0.105, 1, 0, 0);
+    ctx.shadowColor = '#ff2a1f';
     for (const [nom, [sx, sy, w, hh]] of Object.entries(SEGMENTS)) {
       const on = allumes.includes(nom);
-      g.fillStyle = on ? '#ff3a2a' : 'rgba(255, 58, 42, 0.13)';
-      g.shadowBlur = on ? h * 0.18 : 0;
-      g.fillRect(sx * k, sy * k, w * k, hh * k);
+      ctx.fillStyle = on ? '#ff3a2a' : 'rgba(255, 58, 42, 0.13)';
+      ctx.shadowBlur = on ? h * 0.18 : 0;
+      ctx.fillRect(sx * k, sy * k, w * k, hh * k);
     }
-    g.restore();
+    ctx.restore();
+  }
+  // Un nombre en sept segments, dessiné une fois dans une petite toile, puis recopié à chaque image : le halo flou de
+  // chaque segment allumé coûte cher à la carte graphique, et un score ne change qu'à chaque coup.
+  const CACHE7 = new Map();
+  function nombre7(texte, x, y, h) {
+    const cle = texte + '|' + Math.round(h * 10);
+    let t = CACHE7.get(cle);
+    if (!t) {
+      if (CACHE7.size > 60) CACHE7.clear();
+      const m = Math.ceil(h * 0.5);
+      t = document.createElement('canvas'); t.width = Math.ceil(texte.length * h * 0.75 + 2 * m); t.height = Math.ceil(h + 2 * m);
+      const c = t.getContext('2d');
+      for (let i = 0; i < texte.length; i++) chiffre7(texte[i], m + i * h * 0.75, m, h, c);
+      t.marge = m; CACHE7.set(cle, t);
+    }
+    g.drawImage(t, x - t.marge, y - t.marge);
   }
   function dessinerPiste(P) {
     if (!S.morceauConnu || estFacade(ecranVisible()) || ecranVisible() === 'mot') return;   // la façade reste nue ; « mot » affiche déjà le titre en grand
