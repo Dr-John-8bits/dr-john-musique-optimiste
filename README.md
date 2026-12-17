@@ -8,7 +8,7 @@ Aucun son sur le site : la musique, c'est sur [Bandcamp](https://drjohnmusique.b
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | le site : disque, concerts, machines, fiche technique, booking |
+| `index.html` | le site : disque, concerts, à propos, machines, fiche technique, booking |
 | `css/site.css` | les styles (jour = dent de scie, nuit = carrée), le soleil, les chats, les autocollants et la mise en page A4 de la fiche |
 | `js/site.js` | afficheurs, touches, diodes, booking, dates passées, étoiles, glitchs, cœurs, chats qui sautent, dates à volets |
 | `fiche-technique.pdf` | la fiche technique, une page A4, à télécharger depuis le site |
@@ -46,6 +46,7 @@ Le fichier `.nojekyll` évite que GitHub transforme les fichiers. Pour un nom de
 - **Le jour de la sortie de l'album** : dans `index.html`, section `#disque`, supprimer la balise `<img>` de la pochette et retirer les marques de commentaire autour de l'`<iframe>` Bandcamp, déjà prête (album 1279858892). Changer aussi la ligne « Album prochainement disponible ». Tant que l'album n'a pas de piste en ligne, Bandcamp affiche « Sorry, this track or album is not available », d'où le commentaire.
 - **La pochette** : `assets/pochette-album.jpg`. Pour la changer, remplacer ce fichier en gardant son nom. S'il venait à manquer, le site et la projection prendraient celle de Bandcamp.
 - **Les concerts** : une ligne `<tr data-date="AAAA-MM-JJ">` par date dans `index.html`. Les dates passées s'estompent toutes seules.
+- **À propos** : le texte se change dans `index.html`, section `#apropos`. Sous le titre, un bandeau de mots en capitales (« Solo · Machines · Pas à pas · Projection »), puis une phrase d'accroche en plus gros et le texte. Il parle de 2026 et 2027 : à relire une fois la fête commencée.
 - **La fiche technique** : on la modifie dans `index.html` (section `#fiche`), puis on régénère le PDF :
 
   ```bash
