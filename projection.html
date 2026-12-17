@@ -143,7 +143,7 @@
           <tr><td>Entrée</td><td>lancer une phrase tout de suite</td></tr>
           <tr><td>Espace</td><td>marche / arrêt ; avec le MIDI : repasser sur l'horloge interne</td></tr>
           <tr><td>T</td><td>tap tempo (quatre frappes), recale le premier temps</td></tr>
-          <tr><td>+ −</td><td>tempo ± 1 BPM</td></tr>
+          <tr><td>+ −</td><td>tempo ± 1 BPM (ou les deux touches à droite du 0)</td></tr>
           <tr><td>M</td><td>brancher le MIDI (comme le bouton)</td></tr>
           <tr><td>P</td><td>MIDI : le Program Change choisit le morceau (éteint par défaut)</td></tr>
           <tr><td>C</td><td>couleurs : affiche (lilas) · pochette (crème) · 808</td></tr>
@@ -255,7 +255,7 @@
     salutIdx: -1, salutDepuis: 0,
     pasDemarrage: 0,       // sans MIDI : les pas de la séquence de démarrage, comptés une fois l'écran d'accueil fermé
     dt: 0,
-    forcage: null,         // l'écran choisi à la main (touches, barre) : une scène, 'facade' ou 'fin' ; jusqu'au prochain START ou STOP
+    forcage: null, autoCoupe: false,   // l'écran choisi à la main (touches, barre) : une scène, 'facade' ou 'fin' ; jusqu'au prochain START ou STOP, qui rend aussi la rotation coupée par ce choix
     avantFin: null,        // ce qui était choisi avant la fin, pour y revenir
     finVue: false, finDepuis: 0, finT0: 0,   // l'écran de fin : depuis quand (en pas, et en millisecondes)
     stopJoue: false,       // « Stop ! » a été joué : la fin viendra toute seule
@@ -271,7 +271,7 @@
   const finAuto = () => S.entracte && S.morceauConnu && S.stopJoue && S.morceau >= dernierAlbum;
   // Où en est le set : « Stop ! » joué, la fin viendra ; un morceau d'avant, et le set (re)commence (après la balance, par exemple).
   function noterPlace(i) { if (i < dernierAlbum) S.stopJoue = false; else if (i === dernierAlbum) S.stopJoue = true; }
-  const bande = () => (S.morceauConnu && S.morceau === M.length - 1 ? 5 : 1);   // pour « Diable », toute une bande de chats
+  const bande = () => (morceauCle() === 'diable' ? 5 : 1);   // pour « Diable », toute une bande de chats (rangé par titre, comme les jeux)
   const SALUTS = () => [new Date().getHours() >= 18 ? 'BONSOIR' : 'BONJOUR', 'HELLO', 'SALUT'];
 
   function choisirMorceau(i, garderPos) {
@@ -1047,14 +1047,27 @@
     }
     g.fillStyle = '#000'; g.fillRect(x, mid - Math.max(1, h * 0.012), w, Math.max(2, h * 0.024));   // la fente du milieu
   }
+  // Un panneau de nb cases en haut de l'écran : au milieu ; s'il y touchait le titre du morceau, à droite du titre,
+  // ou, sur un écran trop étroit, dessous (comme dans le surf, « Rêves » et « Diable »).
+  function placerPanneau(nb, chMax, y) {
+    const hp = H * 0.045, m = M[S.morceau];
+    const finTitre = S.piste && S.morceauConnu ? W * 0.035 + hp * (m.num.length * 0.75 + 0.35 + [...m.titre].length * 1.05) : 0;
+    let ch = chMax, xm = W / 2, yP = y;
+    if (xm - ch * (nb * 0.41 + 0.16) < finTitre + H * 0.02) {
+      ch = Math.min(chMax, (W * 0.97 - finTitre - H * 0.03) / (0.82 * nb + 0.32)); xm = (finTitre + H * 0.03 + W * 0.97) / 2;
+      if (ch < H * 0.04) { ch = Math.min(chMax, W * 0.94 / (0.82 * nb + 0.32)); xm = W / 2; yP = H * 0.03 + hp * 1.7; }
+    }
+    return { ch, xm, yP };
+  }
   // Un panneau : chaque case tourne quelques fois avant de s'arrêter sur sa lettre, de gauche à droite.
   function tableau(texte, x, y, cw, ch, esp, depuis, graine, P) {
-    const age = performance.now() - depuis, duree = 70;
+    const age = Math.max(0, performance.now() - depuis), duree = 70;   // jamais négatif : un jeu lancé en cours de mesure se dessine avant son départ
     g.font = POLICE(ch * 0.6); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     const decal = g.measureText('H').actualBoundingBoxAscent / 2;   // les capitales centrées sur la fente
     [...texte].forEach((c, k) => {
       const tours = 4 + k * 2, n = Math.floor(age / duree), u = (age % duree) / duree;
-      const lettre = i => (i >= tours ? c : ALPHABET_VOLETS[(k * 131 + i * 7919 + graine * 31) % ALPHABET_VOLETS.length]);
+      // un indice toujours dans l'alphabet, même avec une graine négative (le surf, avant l'arrivée de la vague)
+      const lettre = i => (i >= tours ? c : ALPHABET_VOLETS[(((k * 131 + i * 7919 + Math.floor(graine) * 31) % ALPHABET_VOLETS.length) + ALPHABET_VOLETS.length) % ALPHABET_VOLETS.length]);
       if (n >= tours) volet(x, y, cw, ch, c, c, 1, P, decal);
       else volet(x, y, cw, ch, lettre(n), lettre(n + 1), u, P, decal);
       x += cw + esp;
@@ -1379,8 +1392,9 @@
     // le compte à rebours, « ON Y VA ! » sur le panneau à volets, et à l'arrivée « ON A GAGNÉ ! »
     if (premiere && u < C.feu) { const h7 = H * 0.15; chiffre7(String(3 - Math.floor(u / 4)), W / 2 - h7 * 0.32, H * 0.015, h7); }
     if (premiere && u >= C.feu && u < C.feu + 36) {
-      const ch = H * 0.085, cw = ch * 0.74, esp = ch * 0.08, texte = 'ON Y VA !', larg = texte.length * (cw + esp) - esp;
-      tableau(texte, W / 2 - larg / 2, H * 0.025, cw, ch, esp, performance.now() - (u - C.feu) * 60000 / (Math.max(40, S.bpm) * 4), 7, P);
+      const texte = 'ON Y VA !', { ch, xm, yP } = placerPanneau(texte.length, H * 0.085, H * 0.025);
+      const cw = ch * 0.74, esp = ch * 0.08, larg = texte.length * (cw + esp) - esp;
+      tableau(texte, xm - larg / 2, yP, cw, ch, esp, performance.now() - (u - C.feu) * 60000 / (Math.max(40, S.bpm) * 4), 7, P);
     }
     if (ui >= longue - C.fete) {
       const age = ui - (longue - C.fete), k = age < 2 ? rebond(age / 2) : 1 + 0.03 * S.kick, taille = H * 0.1, texte = 'ON A GAGNÉ !';
@@ -1687,8 +1701,9 @@
 
     // au décollage, sur le panneau à volets
     if (u > 0 && ui < 32) {
-      const ch = H * 0.075, cw = ch * 0.74, esp = ch * 0.08, texte = 'ON DÉCOLLE !', larg = texte.length * (cw + esp) - esp;
-      tableau(texte, W / 2 - larg / 2, H * 0.025, cw, ch, esp, performance.now() - ui * 60000 / (Math.max(40, S.bpm) * 4), 11, P);
+      const texte = 'ON DÉCOLLE !', { ch, xm, yP } = placerPanneau(texte.length, H * 0.075, H * 0.025);
+      const cw = ch * 0.74, esp = ch * 0.08, larg = texte.length * (cw + esp) - esp;
+      tableau(texte, xm - larg / 2, yP, cw, ch, esp, performance.now() - ui * 60000 / (Math.max(40, S.bpm) * 4), 11, P);
     }
   }
 
@@ -1934,7 +1949,7 @@
     const s = H * 0.17, sol = H * 0.775, lw = Math.max(1.5, H * 0.0035);
     const enVolees = b >= C.volees && b < C.chandelle, enCoeur = b >= C.coeur, coeur = Math.max(0, Math.min(1, (b - C.coeur) * 2));
     const tour = Math.PI / 8 * (b + Math.max(0, Math.min(b, C.chandelle) - C.volees) + 2 * Math.max(0, b - C.coeur));
-    if (enCoeur && uneFois('match', Math.floor(u / longue)) && S.glitch) S.rafale = S.pos + 1.5;
+    if (enCoeur && uneFois('match', S.sceneDepuis + '/' + Math.floor(u / longue)) && S.glitch) S.rafale = S.pos + 1.5;
 
     // le panneau du score, suspendu au plafond ; la boule à facettes descend dessous pendant la première mesure
     const ch = Math.min(H * 0.062, W * 0.4 / (13 * 0.82)), cw = ch * 0.74, esp = ch * 0.08, pad = ch * 0.2, yP = H * 0.022;
@@ -2900,7 +2915,7 @@
       const yt = surface(x - 0.62 * s, tau), yn = surface(x + 0.62 * s, tau), ym = surface(x, tau);
       return { y: Math.min(ym, (yt + yn) / 2), a: Math.max(-0.5, Math.min(0.5, Math.atan2(yn - yt, 1.24 * s))) };
     };
-    if (B >= C.sortie && uneFois('surf', tour) && S.glitch) S.rafale = S.pos + 1.5;
+    if (B >= C.sortie && uneFois('surf', S.sceneDepuis + '/' + tour) && S.glitch) S.rafale = S.pos + 1.5;
     // quand le tube se referme, tout tremble ; à la sortie, plus fort
     const secousse = B >= C.sortie - 2.5 && B < C.sortie ? H * 0.0025 : B >= C.sortie && B < C.sortie + 0.7 ? H * 0.008 * (1 - (B - C.sortie) / 0.7) : 0;
     g.save();
@@ -4234,7 +4249,9 @@
   }
 
   // Ce qu'on choisit à la main, au clavier ou dans la barre.
-  function montrerScene(s) { S.auto = false; S.avantSet = false; S.reveil = -1; S.forcage = s; changerScene(s); }
+  // La scène choisie reste à l'écran jusqu'au prochain START ou STOP, puis la rotation reprend (sauf si A l'a arrêtée).
+  function montrerScene(s) { if (S.auto) S.autoCoupe = true; S.auto = false; S.avantSet = false; S.reveil = -1; S.forcage = s; changerScene(s); }
+  function rendreRotation() { if (S.autoCoupe) { S.auto = true; S.autoCoupe = false; } }
   function montrerFacade() { S.forcage = 'facade'; S.reveil = -1; dire('façade'); }
   function basculerFin() {   // l'écran de fin quand on veut ; une deuxième fois, on revient à ce qu'il y avait avant
     S.reveil = -1;
@@ -4245,13 +4262,14 @@
     dire(ecranVisible() === 'fin' ? 'écran de fin' : 'retour');
   }
   function basculerAuto() {
-    S.auto = !S.auto; S.sceneDepuis = mesure();
+    S.auto = !S.auto; S.autoCoupe = false; S.sceneDepuis = mesure();
     if (S.scene === 'facade') S.scene = 'titre';
     dire(S.auto ? 'rotation des scènes' : 'rotation arrêtée');
   }
   // Un morceau choisi à la main (barre, flèches) : c'est lui qui joue maintenant, comme au START de sa banque.
   function jouerMorceau(i) {
     i = (i + M.length) % M.length;
+    rendreRotation();
     const facadeAvant = estFacade(ecranVisible()), premier = !S.dejaStart;
     const machineJoue = S.source === 'midi' && !S.entracte && !S.avantSet;   // la TR-6S joue : on garde sa mesure
     if (S.source === 'midi' && !machineJoue) { S.source = 'interne'; sourceHorloge = null; }   // machine arrêtée : la page part seule, au tempo du morceau
@@ -4267,7 +4285,7 @@
 
   /* ---------- horloge ---------- */
   let avant = performance.now();
-  let pulses = 0, dernierPulse = 0, intervalle = 0;
+  let pulses = 0, dernierPulse = 0, intervalle = 0, battue = 0;   // battue : toutes les impulsions reçues, pour la diode
   const erreursVues = new Set();
   function image(maintenant) {
     requestAnimationFrame(image);           // d'abord l'image suivante : quoi qu'il arrive dans celle-ci, la projection continue
@@ -4296,9 +4314,11 @@
     // événements au pas
     const pasEntier = Math.floor(S.pos);
     if (pasEntier !== S.dernierPas) {
+      // une nouvelle mesure : son premier pas, ou un pas plus loin quand une image en retard l'a sauté
+      const nouvelleMesure = pasEntier % 16 === 0 || (S.dernierPas >= 0 && pasEntier > S.dernierPas && Math.floor(pasEntier / 16) > Math.floor(S.dernierPas / 16));
       S.dernierPas = pasEntier;
       if (kicks()[pasEntier % 16] === 'x') { S.kick = 1; S.anneaux.push({ t: 0 }); }
-      if (S.auto && SCENES.includes(ecranVisible()) && pasEntier % 16 === 0 && mesure() - S.sceneDepuis >= (ecranVisible() === 'jeu' ? jeu().mesures : 16)) {
+      if (S.auto && SCENES.includes(ecranVisible()) && nouvelleMesure && mesure() - S.sceneDepuis >= (ecranVisible() === 'jeu' ? jeu().mesures : 16)) {
         changerScene(sceneSuivante());
       }
       // sans horloge ni machine MIDI branchée, la séquence de démarrage s'arrête d'elle-même au bout de 16 mesures,
@@ -4457,8 +4477,11 @@
     }
     if (st === 0xF8) {                      // 24 impulsions par noire
       if (S.source !== 'midi') {
-        S.source = 'midi'; pulses = 0; S.marche = true; remiseAZero();
-        impulsions.length = 0; S.detecter = true;
+        // L'horloge arrive (machine allumée, câble rebranché, M après la barre d'espace) : la page la suit là où elle en est,
+        // sans revenir à la mesure 1. Le morceau se reconnaît au START (ou dès que l'horloge arrive, s'il ne l'a pas encore été) ;
+        // avant le premier START, dès que l'horloge arrive.
+        S.source = 'midi'; pulses = Math.max(0, Math.round(S.pos * 6)); S.marche = true;
+        impulsions.length = 0; S.detecter = S.detecter || !S.dejaStart;
         if (!S.dejaStart) S.avantSet = true;   // l'horloge est là, mais le set n'a pas commencé : séquence de démarrage
         dire('horloge : ' + (ev.target.name || 'MIDI'));
         etatMidi(`Horloge reçue de ${ev.target.name || 'MIDI'}`, 'ok');
@@ -4472,16 +4495,18 @@
       impulsions.push(ev.timeStamp || t);
       if (impulsions.length > 97) impulsions.shift();
       if (impulsions.length >= 25) S.bpm = 60000 * (impulsions.length - 1) / (24 * (impulsions[impulsions.length - 1] - impulsions[0]));
-      dernierPulse = t; pulses++;
+      dernierPulse = t;
+      if (!S.entracte) pulses++;            // machine arrêtée, la mesure attend : CONTINUE repart de là
       if (S.detecter && impulsions.length >= 49) { S.detecter = false; reconnaitre(); }
-      if (pulses % 24 === 0) {              // à chaque temps : le tempo s'affiche, la diode bat
+      if (++battue % 24 === 0) {            // à chaque temps : le tempo s'affiche, la diode bat
         etatMidi(`Horloge reçue de ${ev.target.name || 'MIDI'} · ${Math.round(S.bpm)} bpm`, 'ok');
         elDiode.classList.add('battement'); setTimeout(() => elDiode.classList.remove('battement'), 90);
       }
     } else if (st === 0xFA) {               // START : un morceau commence, mesure 1
       const facadeAvant = estFacade(ecranVisible()), apresEntracte = S.entracte, premier = !S.dejaStart;
       S.source = 'midi'; pulses = 0; S.dernierPas = -1; S.sceneDepuis = 0; S.marche = true; S.entracte = false; remiseAZero();
-      impulsions.length = 0; S.detecter = true; S.autoMorceau = true; S.forcage = null;
+      impulsions.length = 0; S.detecter = true; S.autoMorceau = true; S.forcage = null; rendreRotation();
+      dernierPulse = t;                     // la première impulsion a 1,5 s pour arriver (machine sans horloge à l'arrêt)
       S.reveil = facadeAvant && S.chat ? 4 : -1;  // le chat se réveille pendant le premier temps
       S.avantSet = false; S.dejaStart = true;
       if (!premier) S.pal = (S.pal + 1) % PALETTES.length;        // une palette par morceau
@@ -4489,9 +4514,11 @@
       if (apresEntracte && S.auto) S.scene = sceneSuivante();      // une autre scène pour le nouveau morceau
       elAide.classList.remove('vu');        // le concert commence : l'écran d'accueil s'efface s'il était resté ouvert
       dire('start');
-    } else if (st === 0xFB) { S.entracte = false; S.marche = true; dire('continue'); }
+    } else if (st === 0xFB) {               // CONTINUE : la mesure reprend où le STOP l'avait laissée
+      S.entracte = false; S.marche = true; S.dernierPas = -1; dernierPulse = t; remiseAZero(); dire('continue');
+    }
     else if (st === 0xFC) {                 // STOP : la façade en attendant le morceau suivant, ou la fin du concert
-      S.entracte = true; S.detecter = false;
+      S.entracte = true; S.detecter = false; rendreRotation();
       if (S.forcage !== 'fin') S.forcage = null;   // la fin demandée à la main reste à l'écran
       dire(finAuto() ? 'stop : la fin du concert' : 'stop : la façade en attendant le morceau suivant');
     }
@@ -4506,10 +4533,13 @@
   let accesMidi = null;
   // Linux ajoute toujours un port virtuel, « Midi Through » : la page l'écoute, mais ce n'est pas une machine.
   const portVirtuel = e => /midi through/i.test(e.name || '');
-  const machines = () => accesMidi ? [...accesMidi.inputs.values()].filter(e => !portVirtuel(e)) : [];
+  const machines = () => accesMidi ? [...accesMidi.inputs.values()].filter(e => !portVirtuel(e) && e.state !== 'disconnected') : [];
   const machineBranchee = () => machines().length > 0;   // une machine ou une interface MIDI est branchée
   function ecouterEntrees() {
     accesMidi.inputs.forEach(e => { e.onmidimessage = surMidi; });
+    // l'entrée qui donnait l'horloge a disparu (câble débranché entre deux morceaux) : la première qui en envoie une la remplace
+    const source = sourceHorloge && accesMidi.inputs.get(sourceHorloge);
+    if (sourceHorloge && (!source || source.state === 'disconnected')) sourceHorloge = null;
     const noms = machines().map(e => e.name);
     if (S.source !== 'midi') {
       if (noms.length) etatMidi(`En attente de l'horloge · ${noms.length > 1 ? 'entrées' : 'entrée'} : ${noms.join(', ')}`, 'attente');
@@ -4541,15 +4571,23 @@
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
     const k = ev.key.toLowerCase();
     if (ev.target.closest && ev.target.closest('button, summary') && (k === 'enter' || k === ' ')) return;
+    // les chiffres par leur place sur le clavier : sur un clavier français, ils marchent aussi sans Maj ;
+    // le tempo, avec les deux touches à droite du 0 (+ et − sur un clavier anglais, = et ) sur un clavier français), ou + et − du pavé
+    const chiffre = /^Digit[0-9]$/.test(ev.code || '') ? ev.code.slice(5) : (/^[0-9]$/.test(ev.key) ? ev.key : null);
+    const plus = chiffre === null && (k === '+' || k === '=' || ev.code === 'Equal');
+    const moins = chiffre === null && (k === '-' || k === '_' || ev.code === 'Minus');
+    if (ev.repeat && !plus && !moins) return;   // une touche tenue : seuls + et − se répètent (N tenu ferait clignoter l'écran)
     barreActivite();
     if (elAide.classList.contains('vu') && k !== 'h' && k !== '?') elAide.classList.remove('vu');
-    if (k === 'arrowright' || k === 'arrowleft') {
+    if (chiffre !== null) {
+      if ('1234567'.includes(chiffre)) montrerScene(SCENES[+chiffre - 1]);
+      else if (chiffre === '0') montrerFacade();
+      else if (chiffre === '9') basculerFin();
+    }
+    else if (k === 'arrowright' || k === 'arrowleft') {
       const d = k === 'arrowright' ? 1 : -1;
       jouerMorceau(S.morceauConnu ? S.morceau + d : (d > 0 ? 0 : M.length - 1));
     }
-    else if ('1234567'.includes(k) && k.length === 1) montrerScene(SCENES[+k - 1]);
-    else if (k === '0') montrerFacade();
-    else if (k === '9') basculerFin();
     else if (k === 'a') basculerAuto();
     else if (k === 'g') { S.glitch = !S.glitch; S.rafale = -1; S.vhs = null; S.mosaique = -1; dire('glitchs ' + (S.glitch ? 'oui' : 'non')); }
     else if (k === 'e') { S.pops = !S.pops; S.elements = []; dire('soleils et étoiles ' + (S.pops ? 'oui' : 'non')); }
@@ -4572,8 +4610,8 @@
       S.pos = Math.round(S.pos / 4) * 4; S.dernierPas = -1;
       dire('tap');
     }
-    else if (k === '+' || k === '=') { S.bpm = Math.min(240, Math.round(S.bpm) + 1); dire(); }
-    else if (k === '-' || k === '_') { S.bpm = Math.max(40, Math.round(S.bpm) - 1); dire(); }
+    else if (plus) { S.bpm = Math.min(240, Math.round(S.bpm) + 1); dire(); }
+    else if (moins) { S.bpm = Math.max(40, Math.round(S.bpm) - 1); dire(); }
     else if (k === 'm') brancherMidi();
     else if (k === 'p') { S.pcActif = !S.pcActif; dire('program change ' + (S.pcActif ? 'suivi' : 'ignoré')); }
     else if (k === 'c') { S.pal = (S.pal + 1) % PALETTES.length; dire('couleurs ' + PALETTES[S.pal].nom); }

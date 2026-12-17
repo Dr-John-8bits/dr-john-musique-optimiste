@@ -27,12 +27,14 @@ self.addEventListener('fetch', ev => {
   if (req.method !== 'GET' || url.origin !== location.origin) return;   // la pochette de secours sur Bandcamp : pas de copie
   url.search = ''; url.hash = '';                                        // projection.html?scene=… : la même copie
   const cle = url.href;
+  // une bonne réponse : ni erreur (404, panne du site), ni redirection (le portail d'un wifi de salle)
+  const bonne = rep => rep.ok && !rep.redirected;
   const reseau = fetch(req).then(rep => {
-    if (rep.ok) { const double = rep.clone(); caches.open(CACHE).then(c => c.put(cle, double)); }
+    if (bonne(rep)) { const double = rep.clone(); caches.open(CACHE).then(c => c.put(cle, double)); }
     return rep;
   });
   ev.waitUntil(reseau.catch(() => {}));                                  // la copie se met à jour, même si on a répondu avec l'ancienne
   ev.respondWith(caches.match(cle).then(copie => copie
-    ? Promise.race([reseau.catch(() => copie), attendre(2500).then(() => copie)])
+    ? Promise.race([reseau.then(rep => (bonne(rep) ? rep : copie), () => copie), attendre(2500).then(() => copie)])
     : reseau));
 });
