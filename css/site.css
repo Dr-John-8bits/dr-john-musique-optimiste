@@ -359,6 +359,8 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 .schema .debut { text-anchor: start; }
 .schema .fin { text-anchor: end; }
 .schema .nom-machine { text-anchor: start; font-size: 14px; font-weight: 600; letter-spacing: .08em; }
+/* à côté du nom de chaque machine, une rangée de petits carrés pâles, qui glitchent de temps en temps */
+.schema .pixels rect { fill: var(--encre); stroke: none; opacity: .28; }
 
 /* l'horloge : une impulsion rouge par temps, qui part de la TR-6S à vitesse constante */
 .schema .horloge path {

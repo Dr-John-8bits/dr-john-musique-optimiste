@@ -406,6 +406,34 @@
     }
   }
 
+  // À côté du nom de chaque machine, une rangée de petits carrés pâles (huit pour la console, comme ses huit voies).
+  // De temps en temps, une rangée glitche : quelques carrés passent en magenta, cyan ou jaune et se décalent, un instant.
+  const rangees = $$('.schema .pixels');
+  rangees.forEach(g => {
+    const n = +g.dataset.n || 4, cote = 4, ecart = 2.5, large = n * cote + (n - 1) * ecart;
+    const x0 = +g.dataset.x - (g.dataset.ancre === 'fin' ? large : 0), y0 = +g.dataset.y - cote / 2;
+    for (let k = 0; k < n; k++) g.append(svgEl('rect', { x: x0 + k * (cote + ecart), y: y0, width: cote, height: cote, rx: 0.6 }));
+    g.setAttribute('aria-hidden', 'true');
+  });
+  let schemaVisible = false;
+  if (schema && 'IntersectionObserver' in window) new IntersectionObserver(([en]) => { schemaVisible = en.isIntersecting; }).observe(schema);
+  function glitchCarres() {
+    setTimeout(glitchCarres, hasard(1800, 4200));   // une rangée à la fois, jamais plus de deux éclairs par glitch
+    if (!rangees.length || !schemaVisible || document.hidden || calme()) return;
+    const carres = [...parmi(rangees).children];
+    const repos = { fill: getComputedStyle(carres[0]).fill, opacity: getComputedStyle(carres[0]).opacity, transform: 'none' };
+    carres.forEach(c => {
+      if (Math.random() < 0.4) return;   // pas tous à la fois
+      const d = hasard(1, 2.5) * parmi([-1, 1]);
+      c.animate([
+        { fill: parmi(GLITCH), opacity: 1, transform: `translateX(${d.toFixed(1)}px)`, easing: 'steps(1, end)' },
+        { fill: parmi(GLITCH), opacity: 0.9, transform: `translateX(${(-d / 2).toFixed(1)}px)`, easing: 'steps(1, end)', offset: 0.5 },
+        repos,
+      ], { duration: hasard(180, 300) });
+    });
+  }
+  setTimeout(glitchCarres, 2500);
+
   // Les dates des concerts en panneau à volets : en arrivant aux concerts, les chiffres défilent comme sur un tableau
   // de gare, puis se figent, de gauche à droite. Pendant ce temps, les lecteurs d'écran lisent la vraie date.
   const dates = $('.dates'), quand = $$('.dates .quand');
