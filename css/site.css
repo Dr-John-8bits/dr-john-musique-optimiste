@@ -18,6 +18,8 @@
   --pas-3: #f1c83e;
   --pas-4: #ebe5d4;
   --lilas: #c68bc9;   /* le lilas de l'affiche */
+  --lumiere: #fffaea;   /* la lumière du vidéoprojecteur, dans le schéma */
+  --lumiere-o: .8;
   --police: "Helvetica Neue", Helvetica, Arial, sans-serif;
   color-scheme: light;
 }
@@ -29,6 +31,8 @@
     --encre-2: rgba(230, 227, 218, .68);
     --led-eteinte: #47221f;
     --puits: #000;
+    --lumiere: #ffe3a1;
+    --lumiere-o: .3;
     color-scheme: dark;
   }
 }
@@ -423,6 +427,16 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 .schema .hp-cone { transform-box: fill-box; transform-origin: center; animation: cone .5s ease-out infinite; }
 @keyframes cone { 0% { transform: scale(1.2); } 35%, 100% { transform: scale(1); } }
 
+/* le vidéoprojecteur de la salle : sa lumière passe derrière la console et les machines, et bat sur le 1 de chaque mesure */
+.schema .projo .fentes { opacity: .55; }
+.schema .projo .lentille { fill: var(--lumiere); stroke: none; filter: url(#lueur); }
+#faisceau-lumiere stop, #faisceau-halo stop { stop-color: var(--lumiere); }
+.schema .faisceau .cone { fill: url(#faisceau-lumiere); stroke: none; opacity: var(--lumiere-o); }
+.schema .faisceau .halo { fill: url(#faisceau-halo); opacity: var(--lumiere-o); }
+.schema .fondu { fill: url(#faisceau-fondu); stroke: none; }   /* le masque qui éteint la lumière près des bords */
+.schema .faisceau { animation: projo 2s ease-out infinite; }
+@keyframes projo { 0% { opacity: 1; } 45%, 100% { opacity: .75; } }
+
 /* ---------- la fiche technique ---------- */
 .fiche-tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px 40px; padding-bottom: 24px; border-bottom: var(--filet) solid var(--encre); }
 .fiche-tete h2 { margin: 0 0 12px; }
@@ -521,7 +535,7 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
   html { scroll-behavior: auto; }
   .temoin.clignote { animation: none; }
   .schema .horloge, .schema .son, .schema .curseur { display: none; }
-  .schema .led, .schema .vu rect, .schema .hp-cone { animation: none !important; }
+  .schema .led, .schema .vu rect, .schema .hp-cone, .schema .faisceau { animation: none !important; }
   .soleil, .etoiles i, .chat .queue, .chat .paupieres, .pochette:hover img, .js .autocollant.colle { animation: none !important; }
   .amoureux .coeur, .amoureux .yeux circle, .miaou .chat .paupieres .coeur-oeil { animation: none !important; }
   .js .autocollant { scale: 1; }
@@ -532,7 +546,7 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 @page { size: A4; margin: 11mm 12mm; }
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body::before, .clavier-nav, .evitement, .ciel, .chat, .amoureux, .autocollant, .vhs, .coeur-vol { display: none !important; }
+  body::before, .clavier-nav, .evitement, .ciel, .chat, .amoureux, .autocollant, .vhs, .coeur-vol, .schema .faisceau { display: none !important; }
 }
 
 /* La fiche seule, en une page A4 : index.html?impression=fiche, que outils/fiche-pdf.sh imprime en PDF. */

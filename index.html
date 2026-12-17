@@ -171,7 +171,27 @@
     <p class="notice">Deux TB-03, un S-1, une TR-06 et une TR-6S. Tout est programmé pas à pas, à l'ancienne, directement dans les machines, puis joué à la main.</p>
 
     <div class="schema-cadre">
-    <svg class="schema" viewBox="0 0 1100 400" role="img" aria-label="Le câblage : la TR-6S donne l'horloge aux deux TB-03, au S-1 et à la TR-06, qui déroulent leurs seize pas ; leur son arrive dans la console, puis dans la salle">
+    <svg class="schema" viewBox="0 0 1100 400" role="img" aria-label="Le câblage : la TR-6S donne l'horloge aux deux TB-03, au S-1 et à la TR-06, qui déroulent leurs seize pas ; leur son arrive dans la console, puis dans la salle, d'où un vidéoprojecteur éclaire la console et les machines">
+      <!-- la lumière du vidéoprojecteur, sous tout le reste : elle passe derrière les machines et laisse les noms lisibles -->
+      <defs>
+        <radialGradient id="faisceau-lumiere" gradientUnits="userSpaceOnUse" cx="993" cy="117" r="1050">
+          <stop offset="0" stop-opacity=".85"/><stop offset=".15" stop-opacity=".5"/><stop offset=".4" stop-opacity=".2"/><stop offset=".7" stop-opacity=".05"/><stop offset="1" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="faisceau-halo">
+          <stop offset="0" stop-opacity=".55"/><stop offset=".5" stop-opacity=".32"/><stop offset="1" stop-opacity="0"/>
+        </radialGradient>
+        <!-- la lumière s'éteint en douceur avant les bords haut et bas du schéma -->
+        <linearGradient id="faisceau-fondu" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <mask id="faisceau-bords" maskUnits="userSpaceOnUse" x="0" y="0" width="1100" height="400">
+          <rect class="fondu" width="1100" height="400"/>
+        </mask>
+      </defs>
+      <g class="faisceau" aria-hidden="true" mask="url(#faisceau-bords)">
+        <path class="cone" d="M993 110 L-10 -122 L-10 420 L836 420 L993 124 Z"/>
+        <ellipse class="halo" cx="480" cy="200" rx="540" ry="230"/>
+      </g>
       <path d="M210 200 H270 M270 57 V342 M270 57 H330 M270 152 H330 M270 247 H330 M270 342 H330"/>
       <path d="M630 57 H690 M630 152 H690 M630 247 H690 M630 342 H690 M690 57 V342 M690 200 H750"/>
       <path d="M910 200 H985 M985 200 L967 189 M985 200 L967 211"/>
@@ -248,7 +268,14 @@
         <rect class="s5 r" x="887" y="209" width="6" height="5"/>
         <rect class="s6 r" x="887" y="202" width="6" height="5"/>
       </g>
-      <!-- la salle -->
+      <!-- la salle : le vidéoprojecteur, au-dessus de l'enceinte, l'objectif tourné vers la scène -->
+      <g class="projo" aria-hidden="true">
+        <rect x="1004" y="100" width="62" height="34" rx="5"/>
+        <rect x="993" y="107" width="11" height="20" rx="2"/>
+        <path class="fentes" d="M1044 108 V126 M1050 108 V126 M1056 108 V126"/>
+        <path d="M1012 134 V139 M1058 134 V139"/>
+        <ellipse class="lentille" cx="993" cy="117" rx="1.8" ry="7"/>
+      </g>
       <rect x="1000" y="168" width="44" height="64" rx="3"/>
       <circle class="hp-tweeter" cx="1022" cy="184" r="5"/>
       <g class="hp-cone" aria-hidden="true"><circle cx="1022" cy="212" r="14"/><circle class="cache" cx="1022" cy="212" r="4"/></g>
