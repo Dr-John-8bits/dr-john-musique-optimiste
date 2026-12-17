@@ -2,7 +2,7 @@
 
 Le site de Dr. John : une page unique, dessinée comme la façade d'une machine (aluminium, sérigraphie, touches de séquenceur, afficheurs à LED), avec la fiche technique en PDF, plus la page de vidéoprojection pour les concerts.
 
-Aucun son sur le site : la musique, c'est sur [Bandcamp](https://drjohnmusique.bandcamp.com/album/musique-optimiste-by-dr-john), le reste sur [Linktree](https://linktr.ee/drjohnmusiqueoptimiste) (Instagram, YouTube, SoundCloud), et sur scène.
+Aucun son sur le site : la musique, c'est sur [Bandcamp](https://drjohnmusiqueoptimiste.bandcamp.com/album/musique-optimiste-by-dr-john), le reste sur [Linktree](https://linktr.ee/drjohnmusiqueoptimiste) (Instagram, YouTube, SoundCloud), et sur scène.
 
 ## Ce qu'il y a dedans
 
