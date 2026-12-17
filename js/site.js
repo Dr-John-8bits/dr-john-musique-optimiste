@@ -42,16 +42,26 @@
   });
 
   /* ---------- le menu : la diode de la section en cours ---------- */
-  const liens = $$('.clavier-nav a');
-  if ('IntersectionObserver' in window) {
+  const liens = $$('.clavier-nav a'), sections = $$('main section[id]');
+  if ('IntersectionObserver' in window && sections.length) {
+    // La section qui passe au milieu de l'écran ; tout en bas de la page, la dernière, même quand elle est trop courte
+    // pour monter jusqu'au milieu (le booking, sur un grand écran).
+    let auMilieu = null, enBas = false;
+    const toutEnBas = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const allumer = () => {
+      enBas = toutEnBas();
+      const s = enBas ? sections[sections.length - 1] : auMilieu;
+      if (!s) return;
+      const lien = liens.find(a => a.getAttribute('href') === '#' + s.id);
+      liens.forEach(a => a.classList.toggle('ici', a === lien));
+      chatSurTouche(lien);   // le chat du menu suit la diode
+    };
     const io = new IntersectionObserver(entrees => {
-      for (const en of entrees) {
-        if (!en.isIntersecting) continue;
-        liens.forEach(a => a.classList.toggle('ici', a.getAttribute('href') === '#' + en.target.id));
-        chatSurTouche(liens.find(a => a.getAttribute('href') === '#' + en.target.id));   // le chat du menu suit la diode
-      }
+      for (const en of entrees) if (en.isIntersecting) auMilieu = en.target;
+      allumer();
     }, { rootMargin: '-45% 0px -50% 0px' });
-    $$('main section[id]').forEach(s => io.observe(s));
+    sections.forEach(s => io.observe(s));
+    addEventListener('scroll', () => { if (toutEnBas() !== enBas) allumer(); }, { passive: true });
   }
 
   /* ---------- le surtitre, calé sur le dessin des lettres de DR.JOHN ---------- */
@@ -289,9 +299,12 @@
     setTimeout(glitchDeTempsEnTemps, hasard(11000, 24000));
   });
 
-  // La bande de la cassette VHS qui déraille, du haut vers le bas, une seule fois.
+  // La bande de la cassette VHS qui déraille, du haut vers le bas, une seule fois ; au plus une par seconde,
+  // même si on bascule l'interrupteur très vite.
+  let derniereVhs = -1000;
   function vhs() {
-    if (calme()) return;
+    if (calme() || performance.now() - derniereVhs < 1000) return;
+    derniereVhs = performance.now();
     const v = document.createElement('div');
     v.className = 'vhs';
     v.setAttribute('aria-hidden', 'true');
@@ -321,7 +334,8 @@
   const ROSES = ['var(--pas-1)', 'var(--pas-2)', 'var(--pas-3)', 'var(--lilas)', '#ff4f8b'];
   function volee(el) {
     if (calme()) return;
-    const r = el.getBoundingClientRect(), x0 = r.left + scrollX + r.width / 2, y0 = r.top + scrollY + r.height / 2;
+    // les cœurs sont posés sur l'écran (position fixe) : ceux qui s'envolent au-delà du bord n'élargissent pas la page
+    const r = el.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
     for (let k = 0; k < 14; k++) {
       const c = svgEl('svg', { viewBox: '0 0 24 24', class: 'coeur-vol', 'aria-hidden': 'true' });
       c.append(svgEl('path', { d: COEUR }));
@@ -387,23 +401,33 @@
     dessin.innerHTML = chat.innerHTML;
     saut.append(dessin); corps.append(saut); schema.append(corps);
     corps.style.transform = `translate(${X(0)}px, ${Y}px)`;
-    if (!calme()) {
-      const pas = [], bonds = [];
-      [[0, 9], [4, 9], [8, 9], [12, 16]].forEach(([k, haut], i) => {
-        const b = i / 4;   // il se pose sur le temps, quand la lumière arrive, et repart 200 ms plus tard
-        pas.push({ offset: b, transform: `translate(${X(k)}px, ${Y}px)` }, { offset: b + 0.1, transform: `translate(${X(k)}px, ${Y}px)` });
-        bonds.push(
-          { offset: b, transform: 'scale(1.12, .86)' },
-          { offset: b + 0.03, transform: 'none' },
-          { offset: b + 0.08, transform: 'scale(1.08, .9)' },
-          { offset: b + 0.1, transform: 'scale(.95, 1.06)', easing: 'cubic-bezier(.3, .7, .6, 1)' },
-          { offset: b + 0.175, transform: `translateY(${-haut}px)`, easing: 'cubic-bezier(.5, 0, .8, .4)' });
-      });
-      pas.push({ offset: 1, transform: `translate(${X(0)}px, ${Y}px)` });
-      bonds.push({ offset: 1, transform: 'scale(1.12, .86)' });
-      corps.animate(pas, { duration: 2000, iterations: Infinity });
-      saut.animate(bonds, { duration: 2000, iterations: Infinity });
-    }
+    const pas = [], bonds = [];
+    [[0, 9], [4, 9], [8, 9], [12, 16]].forEach(([k, haut], i) => {
+      const b = i / 4;   // il se pose sur le temps, quand la lumière arrive, et repart 200 ms plus tard
+      pas.push({ offset: b, transform: `translate(${X(k)}px, ${Y}px)` }, { offset: b + 0.1, transform: `translate(${X(k)}px, ${Y}px)` });
+      bonds.push(
+        { offset: b, transform: 'scale(1.12, .86)' },
+        { offset: b + 0.03, transform: 'none' },
+        { offset: b + 0.08, transform: 'scale(1.08, .9)' },
+        { offset: b + 0.1, transform: 'scale(.95, 1.06)', easing: 'cubic-bezier(.3, .7, .6, 1)' },
+        { offset: b + 0.175, transform: `translateY(${-haut}px)`, easing: 'cubic-bezier(.5, 0, .8, .4)' });
+    });
+    pas.push({ offset: 1, transform: `translate(${X(0)}px, ${Y}px)` });
+    bonds.push({ offset: 1, transform: 'scale(1.12, .86)' });
+    let enMarche = [];
+    const lancerChat = () => {
+      enMarche.forEach(a => a.cancel()); enMarche = [];
+      if (calme()) return;   // le mouvement réduit, même en cours de visite : le chat attend sur le premier pas
+      enMarche = [corps.animate(pas, { duration: 2000, iterations: Infinity }), saut.animate(bonds, { duration: 2000, iterations: Infinity })];
+      // calé sur la lumière du premier pas (une animation CSS, qui repart quand le mouvement revient)
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const lumiere = seq.querySelector('.curseur'), a = lumiere && lumiere.getAnimations ? lumiere.getAnimations()[0] : null;
+        if (a && a.startTime !== null) enMarche.forEach(x => { x.startTime = a.startTime; });
+      }));
+    };
+    lancerChat();
+    const mouvementReduit = matchMedia('(prefers-reduced-motion: reduce)');
+    if (mouvementReduit.addEventListener) mouvementReduit.addEventListener('change', lancerChat);
   }
 
   // À côté du nom de chaque machine, une rangée de petits carrés pâles (huit pour la console, comme ses huit voies).
@@ -472,6 +496,7 @@
     const io3 = new IntersectionObserver(([en]) => {
       if (!en.isIntersecting) return;
       io3.disconnect();
+      if (calme()) return;   // le mouvement a été réduit entre-temps : les dates restent telles quelles
       quand.forEach((td, j) => volets(td, j * 140));
     }, { threshold: 0.35 });
     io3.observe(dates);

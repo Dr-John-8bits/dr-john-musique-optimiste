@@ -95,7 +95,7 @@ img { max-width: 100%; }
 .surtitre i { width: .6em; }
 .nom { position: relative; isolation: isolate; display: block; margin-right: -.035em; padding-bottom: .12em; letter-spacing: .035em; white-space: nowrap; }
 .nom small { font-size: .76em; }
-.ligne { position: relative; display: flex; align-items: flex-start; gap: 26px; }
+.ligne { position: relative; display: flex; align-items: flex-start; gap: clamp(14px, 12vw - 24.4px, 26px); }   /* plus serré sur téléphone : l'horizon garde de quoi porter le chat */
 .ligne::before, .ligne::after { content: ""; flex: 1; border-top: var(--filet) solid var(--encre); }
 .ligne::after { margin-right: -28px; }
 .onde { width: clamp(46px, 7vw, 92px); margin-top: 14px; fill: none; stroke: var(--encre); stroke-width: 3.2; opacity: .35; transition: opacity .2s; }
@@ -199,7 +199,7 @@ img { max-width: 100%; }
 .miaou .chat .paupieres ellipse { display: none; }
 .miaou .chat .paupieres .coeur-oeil { display: inline; animation: oeil-coeur .45s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes oeil-coeur { from { transform: scale(0); } }
-.coeur-pluie { position: fixed; opacity: .92; }
+.coeur-pluie { opacity: .92; }
 .coeur-pluie.grand { width: 54px; height: 54px; margin: -27px 0 0 -27px; opacity: 1; }
 
 /* ---------- les glitchs, à petites doses ---------- */
@@ -251,7 +251,8 @@ img { max-width: 100%; }
 .pied .autocollant { left: 50%; top: 0; translate: -50% -50%; }
 
 /* ---------- les cœurs qui s'envolent du booking ---------- */
-.coeur-vol { position: absolute; z-index: 30; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; }
+/* posés sur l'écran : la pluie de « miaou » tombe là où l'on est, et un cœur qui s'envole au-delà du bord n'élargit pas la page */
+.coeur-vol { position: fixed; z-index: 30; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; }
 
 /* ---------- le menu : des touches de séquenceur ---------- */
 .clavier-nav {
@@ -546,7 +547,7 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 @page { size: A4; margin: 11mm 12mm; }
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body::before, .clavier-nav, .evitement, .ciel, .chat, .amoureux, .autocollant, .vhs, .coeur-vol, .schema .faisceau { display: none !important; }
+  body::before, .clavier-nav, .evitement, .ciel, .chat, .amoureux, .autocollant, .vhs, .coeur-vol, .schema .faisceau, .schema .pixels, .fiche-actions { display: none !important; }
 }
 
 /* La fiche seule, en une page A4 : index.html?impression=fiche, que outils/fiche-pdf.sh imprime en PDF. */

@@ -112,14 +112,14 @@
     <div class="ecran">404</div>
     <p>Pattern vide : il n'y a rien à cette adresse.</p>
     <div class="pas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <a href="/" id="retour">Retour à Dr. John</a>
+    <a href="/dr-john-musique-optimiste/" id="retour">Retour à Dr. John</a>
   </main>
   <script>
-    // Sur GitHub Pages, le site vit sous /nom-du-depot/ : le lien de retour y renvoie.
+    // Sur GitHub Pages, le site vit sous /nom-du-depot/ : le lien de retour y renvoie (même sans JavaScript) ; ailleurs, à la racine.
     if (location.hostname.endsWith('github.io')) {
       const depot = location.pathname.split('/')[1];
       if (depot) document.getElementById('retour').href = '/' + depot + '/';
-    }
+    } else document.getElementById('retour').href = '/';
     // Un clic sur le tigre : il rugit de nouveau, puis sourit.
     const tigre = document.querySelector('.tigre');
     if (tigre && tigre.getAnimations) tigre.addEventListener('click', () => {

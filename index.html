@@ -26,6 +26,8 @@
     document.documentElement.classList.add('impression-fiche');
     document.documentElement.dataset.onde = 'scie';
   }
+  // la barre du navigateur, sur téléphone, prend tout de suite la couleur de la machine (le script de la page suit ensuite)
+  if (document.documentElement.dataset.onde === 'carre') document.querySelector('meta[name="theme-color"]').content = '#1a1a1c';
 </script>
 </head>
 <body>
