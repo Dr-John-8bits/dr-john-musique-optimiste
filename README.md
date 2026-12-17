@@ -37,9 +37,16 @@ Puis ouvrir http://localhost:4173.
 
 1. Le dépôt : [Dr-John-8bits/dr-john-musique-optimiste](https://github.com/Dr-John-8bits/dr-john-musique-optimiste), branche `main`.
 2. Dans le dépôt : **Settings → Pages → Build and deployment**, source **Deploy from a branch**, branche `main`, dossier `/ (root)`.
-3. Le site est publié à https://dr-john-8bits.github.io/dr-john-musique-optimiste/ après une minute ou deux.
+3. Le site est publié à https://drjohnmusiqueoptimiste.fr après une minute ou deux.
 
-Le fichier `.nojekyll` évite que GitHub transforme les fichiers. Pour un nom de domaine à soi, ajouter un fichier `CNAME` contenant le domaine, puis régler le DNS chez le registraire.
+Le fichier `.nojekyll` évite que GitHub transforme les fichiers.
+
+**Le nom de domaine** : drjohnmusiqueoptimiste.fr, acheté chez OVH le 17 décembre 2026, payé jusqu'en décembre 2029. Le fichier `CNAME` donne ce nom à GitHub ; l'ancienne adresse, https://dr-john-8bits.github.io/dr-john-musique-optimiste/, renvoie dessus. Dans la zone DNS d'OVH :
+
+- quatre lignes `A` pour le domaine lui-même : 185.199.108.153, 185.199.109.153, 185.199.110.153 et 185.199.111.153 (les adresses de GitHub Pages) ;
+- une ligne `CNAME` pour `www`, vers `dr-john-8bits.github.io.` ;
+- une ligne `TXT` `_github-pages-challenge-Dr-John-8bits`, qui prouve à GitHub que le domaine est à nous (réglages du compte → **Pages → Verified domains**) : personne d'autre ne peut le brancher sur un site GitHub ;
+- les lignes `MX` et `SPF` servent à l'adresse e-mail Zimbra fournie avec le domaine.
 
 ## Les choses à mettre à jour
 
@@ -147,7 +154,7 @@ L'écran de fin suit l'ordre du set de `data/morceaux.js` : il vient après le d
 La projection s'installe comme une application : elle garde une copie d'elle-même et s'ouvre ensuite sans connexion. La fiche technique ne demande donc pas de wifi. À faire une fois, avec une connexion, sur l'ordinateur de projection (le Dell sous Ubuntu, ou un Mac) :
 
 1. Installer Google Chrome : sur Ubuntu, le paquet `.deb` téléchargé sur le site de Google, plutôt que le Chromium de la logithèque : cette version (un « snap ») n'a pas accès au MIDI, et aucun réglage ne le lui donne.
-2. Ouvrir https://dr-john-8bits.github.io/dr-john-musique-optimiste/projection.html, puis cliquer sur le bouton « Installer » à droite de la barre d'adresse (ou, selon la version de Chrome, menu ⋮ → « Caster, enregistrer et partager » → « Installer… »). L'application « Dr. John — projection » apparaît dans le menu des applications.
+2. Ouvrir https://drjohnmusiqueoptimiste.fr/projection.html, puis cliquer sur le bouton « Installer » à droite de la barre d'adresse (ou, selon la version de Chrome, menu ⋮ → « Caster, enregistrer et partager » → « Installer… »). L'application « Dr. John — projection » apparaît dans le menu des applications. Si elle avait été installée depuis l'ancienne adresse (github.io), la désinstaller d'abord : elle garderait sa vieille copie sans jamais se mettre à jour.
 3. Brancher la TR-6S en USB (ou l'UM-ONE mk2, sélecteur sur TAB, sur une sortie MIDI du Kenton), ouvrir l'application, cliquer sur « Brancher le MIDI » et autoriser.
 
 Ensuite, la répétition, wifi coupé : ouvrir l'application depuis le menu, lancer la TR-6S ; la page doit s'ouvrir, recevoir l'horloge et reconnaître le morceau. L'application se met à jour toute seule quand elle a une connexion : l'ouvrir une fois chez soi avant le concert suffit pour qu'elle ait la dernière version.
