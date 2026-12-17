@@ -61,7 +61,7 @@ Le fichier `.nojekyll` évite que GitHub transforme les fichiers.
   ```
 
   Le script imprime `index.html?impression=fiche` avec Google Chrome en mode sans fenêtre : la page n'affiche alors que la fiche, en une page A4. Une seule source pour le site et le PDF.
-- **Le booking** : l'adresse est assemblée dans `js/site.js` (constante `COURRIEL`), pour ne pas la laisser en clair aux robots. Le PDF, lui, la porte en clair.
+- **Le booking** : contact@drjohnmusiqueoptimiste.fr (la boîte Zimbra fournie avec le domaine). L'adresse est assemblée dans `js/site.js` (constante `COURRIEL`), pour ne pas la laisser en clair aux robots. Le PDF, lui, la porte en clair.
 - **L'image de partage** (`og:image`) pointe vers la pochette du site, à son adresse GitHub Pages : la changer si le site passe un jour sur un nom de domaine à soi.
 
 Le site ne contient rien qui dépende des morceaux : le schéma des machines tourne seul, sur des motifs fixes. Un nouveau morceau ne demande aucune mise à jour du site. Les textes visibles s'adressent au public : pas de commentaire sur le site lui-même.

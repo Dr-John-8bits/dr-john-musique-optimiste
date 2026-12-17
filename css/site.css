@@ -486,7 +486,7 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 .prise .trou { fill: #0b0b0c; }
 .prise .broche { fill: #c8b27a; }
 .booking-texte { flex: 1; min-width: 240px; }
-.courriel { font-size: clamp(20px, 3.4vw, 40px); letter-spacing: .02em; text-decoration: none; border-bottom: var(--filet) solid var(--encre); overflow-wrap: anywhere; }
+.courriel { font-size: min(clamp(20px, 3.4vw, 40px), 5.7vw - 15px); letter-spacing: .02em; text-decoration: none; border-bottom: var(--filet) solid var(--encre); overflow-wrap: anywhere; }
 .courriel:hover { color: var(--led); border-color: var(--led); }
 
 /* ---------- le pied ---------- */
@@ -521,7 +521,7 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
   .bandeau { font-size: 11px; letter-spacing: .1em; }
   .apropos { font-size: 16px; }
   .booking-texte { flex-basis: 100%; }
-  .courriel { overflow-wrap: normal; }
+  .courriel { overflow-wrap: normal; font-size: min(20px, 5.5vw - 2px); }   /* l'adresse entière sur une ligne, même sur un écran de 320 px */
   .chiffre .afficheur svg { height: 30px; }
   .sorties-table { font-size: 12.5px; }
   .plan-svg { min-width: 560px; }

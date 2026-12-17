@@ -14,7 +14,7 @@
 
   /* ---------- le booking ---------- */
   // L'adresse est assemblée ici pour ne pas la laisser en clair aux robots qui ramassent les courriels.
-  const COURRIEL = ['john.berckaede', 'gmail.com'].join('@');
+  const COURRIEL = ['contact', 'drjohnmusiqueoptimiste.fr'].join('@');
   $$('[data-courriel]').forEach(a => {
     a.href = 'mailto:' + COURRIEL + (a.dataset.sujet ? '?subject=' + encodeURIComponent(a.dataset.sujet) : '');
     if (a.dataset.courriel === 'texte') a.textContent = COURRIEL;
