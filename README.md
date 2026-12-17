@@ -2,7 +2,7 @@
 
 Le site de Dr. John : une page unique, dessinée comme la façade d'une machine (aluminium, sérigraphie, touches de séquenceur, afficheurs à LED), avec la fiche technique en PDF, plus la page de vidéoprojection pour les concerts.
 
-Aucun son sur le site : la musique, c'est sur [Bandcamp](https://drjohnmusiqueoptimiste.bandcamp.com/album/musique-optimiste-by-dr-john), le reste sur [Linktree](https://linktr.ee/drjohnmusiqueoptimiste) (Instagram, YouTube, SoundCloud), et sur scène.
+Aucun son sur le site : la musique, c'est sur [Bandcamp](https://drjohnmusiqueoptimiste.bandcamp.com/), [SoundCloud](https://soundcloud.com/drjohnmusiqueoptimiste) et [YouTube](https://www.youtube.com/@drjohnmusiqueoptimiste), liés en bas de l'À propos avec [Instagram](https://www.instagram.com/drjohnmusiqueoptimiste), et sur scène.
 
 ## Ce qu'il y a dedans
 
@@ -50,7 +50,7 @@ Le fichier `.nojekyll` évite que GitHub transforme les fichiers.
 
 ## Les choses à mettre à jour
 
-- **Le jour de la sortie de l'album** : dans `index.html`, section `#disque`, supprimer la balise `<img>` de la pochette et retirer les marques de commentaire autour de l'`<iframe>` Bandcamp, déjà prête (album 1279858892). Changer aussi la ligne « Album prochainement disponible ». Tant que l'album n'a pas de piste en ligne, Bandcamp affiche « Sorry, this track or album is not available », d'où le commentaire.
+- **Le jour de la sortie du single** : dans `index.html`, section `#disque`, la pochette et son « YOUPI ! » restent ; le lecteur Bandcamp vient à côté, sous le titre. Il est déjà écrit, en commentaire : y mettre l'identifiant du single (sur Bandcamp, « Partager / Intégrer » donne le code, avec `album=…` ou `track=…` ; celui qui y est, 1279858892, est celui de l'album), retirer les marques de commentaire, puis ajuster la hauteur (`.disque-texte .bandcamp` dans `css/site.css`) au nombre de pistes. Changer aussi la ligne « Single Amour / Stop ! prochainement disponible ». Tant que la sortie n'a pas de piste en ligne, Bandcamp affiche « Sorry, this track or album is not available », d'où le commentaire.
 - **La pochette** : `assets/pochette-album.jpg`. Pour la changer, remplacer ce fichier en gardant son nom. S'il venait à manquer, le site et la projection prendraient celle de Bandcamp.
 - **Les concerts** : une ligne `<tr data-date="AAAA-MM-JJ">` par date dans `index.html`. Les dates passées s'estompent toutes seules.
 - **À propos** : le texte se change dans `index.html`, section `#apropos`. Sous le titre, un bandeau de mots en capitales (« Solo · Machines · Pas à pas · Projection »), puis une phrase d'accroche en plus gros et le texte. Il parle de 2026 et 2027 : à relire une fois la fête commencée.
