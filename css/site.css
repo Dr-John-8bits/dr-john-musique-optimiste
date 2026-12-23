@@ -354,7 +354,7 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 .afficheur .on { fill: #ff3a2a; filter: url(#lueur); }
 
 /* ---------- le schéma : le câblage, qui tourne au tempo (120 bpm) ---------- */
-.schema-cadre { margin-top: 56px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.schema-cadre { margin-top: 56px; overflow-x: auto; -webkit-overflow-scrolling: touch; content-visibility: auto; contain-intrinsic-block-size: auto min(408px, (100vw - 57.5px) * 4 / 11); }   /* loin de l'écran, il ne se dessine pas ; sa place est gardée */
 .schema { display: block; width: 100%; height: auto; }
 .schema * { vector-effect: non-scaling-stroke; }
 .schema rect, .schema path { fill: none; stroke: var(--encre); stroke-width: 1.5; }
@@ -512,12 +512,15 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
   .clavier-nav a::after { width: 13vw; height: 22px; }
   .bandeau { font-size: 11px; letter-spacing: .1em; }
   .apropos { font-size: 16px; }
+  .plateformes { justify-content: space-between; gap: 20px 6px; }   /* les quatre sur une ligne, même sur un écran de 320 px */
+  .plateformes a { font-size: 9px; letter-spacing: .06em; }
   .booking-texte { flex-basis: 100%; }
   .courriel { overflow-wrap: normal; font-size: min(20px, 5.5vw - 2px); }   /* l'adresse entière sur une ligne, même sur un écran de 320 px */
   .chiffre .afficheur svg { height: 30px; }
   .sorties-table { font-size: 12.5px; }
   .plan-svg { min-width: 560px; }
   .schema { min-width: 900px; }
+  .schema-cadre { contain-intrinsic-block-size: auto 328px; }
 }
 @media (max-width: 350px) {
   .clavier-nav { gap: 3px; padding-left: 4px; padding-right: 4px; }
@@ -540,6 +543,7 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body::before, .clavier-nav, .evitement, .ciel, .chat, .amoureux, .autocollant, .vhs, .coeur-vol, .schema .faisceau, .schema .pixels, .fiche-actions { display: none !important; }
+  .schema-cadre { content-visibility: visible; }
 }
 
 /* La fiche seule, en une page A4 : index.html?impression=fiche, que outils/fiche-pdf.sh imprime en PDF. */

@@ -23,15 +23,15 @@
   if (copier) {
     copier.addEventListener('click', async () => {
       const etiquette = $('span', copier);
-      try {
-        await navigator.clipboard.writeText(COURRIEL);
-        copier.classList.add('allumee');
-        etiquette.textContent = 'Copié';
-        volee(copier);
-        setTimeout(() => { copier.classList.remove('allumee'); etiquette.textContent = 'Copier'; }, 1800);
-      } catch (e) {
-        location.href = 'mailto:' + COURRIEL;
+      try { await navigator.clipboard.writeText(COURRIEL); }
+      catch (e) {      // le navigateur refuse : l'adresse est sélectionnée, et copiée à l'ancienne ; à défaut, elle reste prête à copier
+        getSelection().selectAllChildren($('.courriel'));
+        if (!document.execCommand('copy')) return;
       }
+      copier.classList.add('allumee');
+      etiquette.textContent = 'Copié';
+      volee(copier);
+      setTimeout(() => { copier.classList.remove('allumee'); etiquette.textContent = 'Copier'; }, 1800);
     });
   }
 
