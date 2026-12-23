@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dr. John — projection</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="projection.webmanifest">
 <meta name="theme-color" content="#000000">
@@ -70,7 +71,7 @@
   #b-ligne, #b-message { margin-top: 3px; font: 10.5px/1.4 Menlo, Monaco, "Courier New", monospace; letter-spacing: .03em; text-transform: uppercase; }
   #b-ligne { opacity: .75; }
   #b-message { color: #c68bc9; min-height: 1.4em; }
-  #b-titre, #b-ligne, #b-message { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #b-titre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }      /* le reste passe à la ligne : on y lit la cadence d'images, et la valeur de V et R */
   #b-temps { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: #3a1512; vertical-align: 1px; }
   #b-temps.on { background: #ff3a2a; box-shadow: 0 0 8px #ff3a2a; }
   #b-pas { display: grid; column-gap: .7vw; row-gap: 8px; }
@@ -107,34 +108,34 @@
     <div>
       <h1>Dr. John — projection</h1>
       <button id="brancher" type="button">Brancher le MIDI</button>
-      <div id="midi-etat" data-niveau="eteint"><i></i><span>Pas de MIDI : la page tourne seule, au tempo du morceau.</span></div>
+      <div id="midi-etat" data-niveau="eteint"><i></i><span>Pas de MIDI : la page tourne seule, au tempo du morceau.</span></div>
       <button id="commencer" type="button">Commencer en plein écran</button>
-      <h2 class="espace">En concert : START, STOP, et la flèche →</h2>
+      <h2 class="espace">En concert : START, STOP, et la flèche →</h2>
       <table class="deroule">
-        <tr><td>Avant</td><td>la façade dit bonsoir ; → : le chat présente les mondes</td></tr>
-        <tr><td>START</td><td>la page reconnaît le morceau à son tempo, dans l'ordre qu'on veut ; son titre se dresse, puis les scènes tournent seules</td></tr>
+        <tr><td>Avant</td><td>la façade dit bonsoir ; → : le chat présente les mondes</td></tr>
+        <tr><td>START</td><td>la page reconnaît le morceau à son tempo, dans l'ordre qu'on veut ; son titre se dresse, puis les scènes tournent seules</td></tr>
         <tr><td>STOP</td><td>un gag, puis la carte des mondes, où le chat passe au morceau suivant</td></tr>
-        <tr><td>Fin</td><td>au STOP de « Stop ! », puis de chaque rappel : merci, au revoir, et des cœurs</td></tr>
-        <tr><td>Rappel</td><td>→ : le chat présente les mondes qui restent, jusqu'au START</td></tr>
+        <tr><td>Fin</td><td>au STOP de « Stop ! », puis de chaque rappel : merci, au revoir, et des cœurs</td></tr>
+        <tr><td>Rappel</td><td>→ : le chat présente les mondes qui restent, jusqu'au START</td></tr>
       </table>
     </div>
     <div>
       <h2>Si besoin, à la main</h2>
       <table class="essentiel">
-        <tr><td>→</td><td>la carte des mondes ; elle reste jusqu'au START</td></tr>
-        <tr><td>← ←</td><td>l'accueil, et le set repart du début : après la balance</td></tr>
-        <tr><td>I</td><td>la barre de commande : le morceau, la scène, la façade, la carte, la fin, et les infos</td></tr>
+        <tr><td>→</td><td>la carte des mondes ; elle reste jusqu'au START</td></tr>
+        <tr><td>← ←</td><td>l'accueil, et le set repart du début : après la balance</td></tr>
+        <tr><td>I</td><td>la barre de commande : le morceau, la scène, la façade, la carte, la fin, et les infos</td></tr>
         <tr><td>9</td><td>l'écran de fin, quand tu veux (9 encore pour en sortir)</td></tr>
-        <tr><td>0</td><td>la façade, avec un gag, comme au STOP ; 0 encore, la carte des mondes</td></tr>
+        <tr><td>0</td><td>la façade, avec un gag, comme au STOP ; 0 encore, la carte des mondes</td></tr>
         <tr><td>F</td><td>plein écran</td></tr>
         <tr><td>H</td><td>cette aide</td></tr>
       </table>
       <details>
         <summary>Toutes les touches</summary>
         <table>
-          <tr><td>← →</td><td>→ : la carte des mondes (→ encore : retour au morceau, s'il joue) ; ← : en arrière, la façade, puis l'accueil, et le set repart du début. Sans machine branchée, → lance le morceau qui vient, puis le suivant, et ← le précédent</td></tr>
-          <tr><td>1 2 3 4 5 6 7</td><td>scène : titre · pas (les notes de la basse, en tours) · trame (la pochette) · soleil · ondes · mot (le titre du morceau, debout) · jeu (celui du morceau : le looping dans « Encore », le roller dans « Amour », où 7 une deuxième fois passe au match, la jungle dans « Tigre », le surf dans « Vibrations », les moutons dans « Rêves », le flipper dans « Diable », la course dans « Stop ! » et ailleurs ; dans son morceau, il revient de lui-même)</td></tr>
-          <tr><td>0</td><td>la façade (avant le premier morceau : l'accueil) ; 0 encore : la carte des mondes, puis la façade, tour à tour</td></tr>
+          <tr><td>← →</td><td>→ : la carte des mondes (→ encore : retour au morceau, s'il joue) ; ← : en arrière, la façade, puis l'accueil, et le set repart du début. Sans machine branchée, → lance le morceau qui vient, puis le suivant, et ← le précédent. Une télécommande de présentation fait pareil</td></tr>
+          <tr><td>1 2 3 4 5 6 7</td><td>scène : titre · pas (les notes de la basse, en tours) · trame (la pochette) · soleil · ondes · mot (le titre du morceau, debout) · jeu (celui du morceau : le looping dans « Encore », le roller dans « Amour », où 7 une deuxième fois passe au match, la jungle dans « Tigre », le surf dans « Vibrations », les moutons dans « Rêves », le flipper dans « Diable », la course dans « Stop ! » et ailleurs ; dans son morceau, il revient de lui-même)</td></tr>
+          <tr><td>0</td><td>la façade (avant le premier morceau : l'accueil) ; 0 encore : la carte des mondes, puis la façade, tour à tour</td></tr>
           <tr><td>9</td><td>l'écran de fin</td></tr>
           <tr><td>A</td><td>rotation automatique des scènes, toutes les 16 mesures</td></tr>
           <tr><td>I</td><td>la barre de commande (elle se replie seule au bout de 15 secondes)</td></tr>
@@ -142,26 +143,28 @@
           <tr><td>E</td><td>soleils, étoiles, planètes qui surgissent, et le ciel étoilé</td></tr>
           <tr><td>K</td><td>le chat noir</td></tr>
           <tr><td>L</td><td>le titre du morceau en cours, en haut à gauche</td></tr>
-          <tr><td>S</td><td>les phrases qui surgissent de temps en temps (« En 2027 on fait la fête »…)</td></tr>
-          <tr><td>Entrée</td><td>lancer une phrase tout de suite ; sur la carte des mondes, lancer le morceau qui vient (si le MIDI fait des siennes)</td></tr>
-          <tr><td>Espace</td><td>marche / arrêt ; avec le MIDI : repasser sur l'horloge interne</td></tr>
-          <tr><td>T</td><td>tap tempo (quatre frappes), recale le premier temps</td></tr>
-          <tr><td>+ −</td><td>tempo ± 1 BPM (ou les deux touches à droite du 0)</td></tr>
+          <tr><td>S</td><td>les phrases qui surgissent de temps en temps (« En 2027 on fait la fête »…)</td></tr>
+          <tr><td>Entrée</td><td>lancer une phrase tout de suite ; sur la carte des mondes, lancer le morceau qui vient (si le MIDI fait des siennes)</td></tr>
+          <tr><td>Espace</td><td>marche / arrêt ; avec le MIDI : repasser sur l'horloge interne (le prochain START ou STOP, ou M, reprend la machine)</td></tr>
+          <tr><td>T</td><td>sans machine : tap tempo (quatre frappes), recale le premier temps</td></tr>
+          <tr><td>+ −</td><td>sans machine : tempo ± 1 BPM (ou les deux touches à droite du 0)</td></tr>
+          <tr><td>V R</td><td>l'image un peu plus tôt (V) ou un peu plus tard (R), si elle n'est pas pile sur le son : certains vidéoprojecteurs ont du retard. Le réglage est gardé</td></tr>
           <tr><td>M</td><td>brancher le MIDI (comme le bouton)</td></tr>
-          <tr><td>P</td><td>MIDI : le Program Change choisit le morceau (éteint par défaut)</td></tr>
-          <tr><td>C</td><td>couleurs : affiche (lilas) · pochette (crème) · 808</td></tr>
+          <tr><td>P</td><td>MIDI : si la TR-6S envoie son Program Change, le morceau est reconnu à sa banque, et plus à son tempo (éteint par défaut)</td></tr>
+          <tr><td>C</td><td>couleurs : affiche (lilas) · pochette (crème) · 808</td></tr>
           <tr><td>N</td><td>noir complet</td></tr>
           <tr><td>F</td><td>plein écran</td></tr>
           <tr><td>H</td><td>cette aide</td></tr>
-          <tr><td>Échap</td><td>fermer l'aide et la barre</td></tr>
+          <tr><td>Échap</td><td>fermer l'aide et la barre (en plein écran, Chrome en sort aussi : H et I les ferment sans en sortir)</td></tr>
         </table>
       </details>
       <details>
         <summary>Bon à savoir</summary>
-        <p>Le MIDI : n'importe quelle machine ou interface qui envoie une horloge MIDI convient, la TR-6S en USB, ou une interface USB-MIDI branchée sur une sortie du Kenton (la Roland UM-ONE mk2, sélecteur sur TAB sous Ubuntu). Dans Chrome. La permission ne se donne qu'une fois : ensuite, la page se rebranche toute seule.</p>
-        <p>Chaque morceau est reconnu au tempo de sa banque ; on peut donc les jouer dans n'importe quel ordre, et la carte des mondes suit. Si un titre se trompe, la barre le corrige. Une fois le MIDI autorisé, l'accueil attend le START aussi longtemps qu'il faut ; sans MIDI, la page part seule au bout d'une minute, au tempo du morceau.</p>
-        <p>Les notes et les grosses caisses dessinées sont tes vrais patterns ; comme tu bascules à la main, la page fait tourner les patterns du morceau toutes les quatre mesures, sans prétendre savoir lequel joue.</p>
-        <p>Sans internet : installée dans Chrome (bouton « Installer » de la barre d'adresse), la page garde une copie d'elle-même et s'ouvre ensuite hors ligne, comme une application. L'écran ne se met pas en veille.</p>
+        <p>Le MIDI : n'importe quelle machine ou interface qui envoie une horloge MIDI convient, la TR-6S en USB, ou une interface USB-MIDI branchée sur une sortie du Kenton (la Roland UM-ONE mk2, sélecteur sur TAB sous Ubuntu). Dans Chrome. La permission ne se donne qu'une fois : ensuite, la page se rebranche toute seule. Quand une TR-6S est branchée, la page n'écoute qu'elle.</p>
+        <p>Chaque morceau est reconnu au tempo du pattern sur lequel il démarre ; on peut donc les jouer dans n'importe quel ordre, et la carte des mondes suit. Même sans STOP entre deux : le nouveau titre arrive au bout de deux mesures (sauf « Vibrations », et « Stop ! » juste après lui, qui demandent un STOP). Si un titre se trompe, la barre le corrige. Une fois le MIDI autorisé, l'accueil attend le START aussi longtemps qu'il faut ; sans MIDI, la page part seule au bout d'une minute, au tempo du morceau.</p>
+        <p>Les notes et les grosses caisses dessinées sont tes vrais patterns ; comme tu bascules à la main, la page fait tourner les patterns du morceau toutes les quatre mesures, sans prétendre savoir lequel joue. Si la TR-6S envoie aussi ses notes, la grosse caisse à l'écran est la vraie : coupée, l'image se calme ; de retour, tout rebat.</p>
+        <p>La barre dit aussi combien d'images par seconde l'ordinateur dessine. S'il ne suit pas, la page allège sa toile d'elle-même : l'image devient un peu plus douce, et ne saccade plus.</p>
+        <p>Sans internet : installée dans Chrome (bouton « Installer » de la barre d'adresse), la page garde une copie d'elle-même et s'ouvre ensuite hors ligne, comme une application. L'écran ne se met pas en veille.</p>
       </details>
     </div>
   </div>
@@ -208,7 +211,8 @@
   ];
   const GLITCH = ['#ff2bd6', '#00e5ff', '#ffe600'];   // magenta, cyan, jaune
   const JAUNE = '#ffd21f';                             // les yeux du chat
-  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const RVB = new Map();      // chaque couleur n'est lue qu'une fois : rgba sert des centaines de fois par image
+  const rgb = h => { let c = RVB.get(h); if (!c) { if (RVB.size > 1000) RVB.clear(); RVB.set(h, c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))); } return c; };
   const rgba = (h, a) => { const [r, v, b] = rgb(h); return `rgba(${r},${v},${b},${a})`; };
   const hasard = (a, b) => a + Math.random() * (b - a);
   const parmi = liste => liste[Math.floor(Math.random() * liste.length)];
@@ -249,13 +253,17 @@
     entracte: false,       // la TR-6S est arrêtée entre deux morceaux : la façade et la carte des mondes (voir pause)
     morceauConnu: !!q.get('morceau'),  // le titre ne s'affiche que si l'on sait quel morceau joue
     detecter: false,       // reconnaître le morceau à son tempo, deux temps après START
+    debut: 0,              // la mesure où la machine est (re)partie : la chaîne 1+8 des TB-03 se compte de là
+    repris: false,         // la machine est repartie sans STOP avant : les tempos qu'elle avait, ou true (voir repartir)
+    banque: null,          // la banque de la TR-6S, si elle envoie ses Program Change (touche P)
+    avance: 35,            // en millisecondes : de combien l'image devance l'horloge, le temps qu'elle arrive sur l'écran (touches V et R)
     autoMorceau: true,     // faux quand on a choisi le morceau à la main (jusqu'au START suivant)
     avantSet: !q.get('scene'), // avant le premier START : la séquence de démarrage (mot d'accueil, test des diodes, le chat qui dort)
     dejaStart: false,
     depart: null,          // le départ d'un morceau : le chat bondit sur le point rouge, puis le titre (voir preparerDepart)
     temps: 0, posAvant: 0,         // le temps des écrans hors des morceaux, en noires (voir avancerTemps)
     ecran: null, ecranDepuis: 0,   // ce qui est à l'écran, et depuis quand (dans ce temps-là)
-    pauseDepuis: 0, pauses: 0, arretA: 0,   // le dernier STOP, dans ce temps-là ; combien il y en a eu ; et à quelle heure
+    pauseDepuis: 0, pauses: 0, arretA: 0,   // le dernier STOP, dans ce temps-là ; combien il y en a eu ; et à quelle heure (celle de la page, plus sommeil : elle ne saute pas si l'ordinateur se remet à l'heure)
     gagDepuis: -1e9,               // la façade demandée à la main en plein morceau : depuis quand
     chatX: null,           // le chat qui court après le point laser
     filantes: [],          // les étoiles filantes
@@ -268,8 +276,10 @@
     stopJoue: false,       // « Stop ! » a été joué, ou tout l'album : la fin viendra toute seule
     enRappel: false,       // le dernier morceau joué est un rappel : leurs mondes ont déjà montré leur titre
     joues: new Set(),      // ce qu'on a joué depuis le début du set, dans l'ordre où on l'a joué (voir noterPlace)
-    avantNote: null,       // où en était le set avant le dernier START : la barre corrige un titre qui s'est trompé
-    attente: false,        // le morceau part après plus de cinq minutes sans musique (la balance est finie, le concert commence)
+    avantNote: null,       // où en était le set avant le morceau qui joue : trop court, il ne compte pas, et la barre corrige un titre qui s'est trompé (voir placeDuSet)
+    attente: 0,            // le morceau part après plus de cinq minutes sans musique (1), ou assez pour que la balance soit finie (2) : le concert commence (voir longueAttente)
+    plusLong: 0,           // ce qu'on a joué de plus long sans s'arrêter depuis le début du set, en secondes
+    perdue: 0,             // la machine s'est tue en plein morceau, sans STOP (éteinte, ou son câble arraché) : à quelle heure ; 0 : elle est là, ou l'on a repris la main
     coeurs: [], coeursAcc: [0, 0],           // les cœurs de la fin
     scenesSansJeu: 3, avantJeu: null,        // le jeu d'un morceau revient après trois autres scènes
     autreJeu: 0,                             // lequel, quand un morceau en a plusieurs (voir JEUX)
@@ -282,26 +292,43 @@
   // L'écran de fin vient tout seul au STOP de « Stop ! » et de chaque rappel, une fois « Stop ! » reconnu à son tempo.
   const finAuto = () => S.entracte && S.morceauConnu && S.stopJoue;
   // Où en est le set. On joue dans l'ordre qu'on veut : S.joues retient ce qu'on a joué. L'album est fini quand on l'a joué en entier, ou
-  // quand vient « Stop ! », sauf s'il arrive trop tôt : ni après le morceau qui le précède, ni passé la moitié de l'album. sur : on a
-  // reconnu le tempo (un tempo inconnu ne finit jamais le set) ; rappel : le morceau part de la carte des rappels.
+  // quand vient « Stop ! », sauf s'il arrive trop tôt : ni juste après le morceau qui le précède, ni passé la moitié de l'album. sur : on a
+  // reconnu le tempo (un tempo inconnu ne finit jamais le set) ; rappel : la suite du même set, à coup sûr : le morceau part de la
+  // carte des rappels, ou la machine ne s'est pas arrêtée.
   function noterPlace(i, sur = true, rappel = false) {
-    const deja = S.joues.has(i), avant = S.joues.size ? S.morceau : -1;
+    const deja = S.joues.has(i), avant = S.joues.size && !S.attente ? S.morceau : -1;
     // un nouveau set : le premier morceau rejoué après d'autres, ou, une fois l'album fini, n'importe lequel de ses morceaux
-    // (le même deux fois de suite, non : c'est un faux départ, ou « une autre ! ») ; et plus tôt encore après une longue attente
-    if (i <= dernierLie && !rappel && (S.stopJoue || i === premierMorceau ? (deja && i !== avant) || S.attente : deja && S.attente)) { S.joues.clear(); S.stopJoue = false; nouveauTirage(); }
+    // (le même deux fois de suite, non : c'est un faux départ, ou « une autre ! ») ; plus tôt après cinq minutes sans musique, et avec
+    // n'importe quel morceau quand la balance est finie
+    if (S.attente > 1 || (i <= dernierLie && (!rappel || S.attente) && (S.stopJoue || i === premierMorceau ? (deja && i !== avant) || S.attente : deja && S.attente))) { S.joues.clear(); S.stopJoue = false; S.plusLong = 0; nouveauTirage(); }
+    if (S.stopJoue && !deja && i < dernierLie && !S.joues.has(dernierLie)) S.stopJoue = false;      // la fin demandée à la main avant « Stop ! », et un morceau de l'album repart : le set continue
     S.enRappel = albumFini(); S.joues.add(i);
     const reste = resteAlbum().length;
     if (sur && (!reste || (i === dernierLie && (avant === i - 1 || reste < ALBUM.length / 2)))) S.stopJoue = true;
   }
+  // Où en est le set avant le morceau qui commence à la position de. suite : c'est la suite du même set, à coup sûr ; ecran : l'écran d'où il
+  // part, s'il faut y revenir (la fin, la carte des rappels) ; attente : voir preparerDepart.
+  const placeDuSet = (de, plus) => ({ joues: [...S.joues], stopJoue: S.stopJoue, enRappel: S.enRappel, morceau: S.morceau, morceauConnu: S.morceauConnu, plusLong: S.plusLong, pal: S.pal, attente: 0, de, suite: false, ecran: null, ...plus });
+  const rendreSet = ({ joues, stopJoue, enRappel, morceau, morceauConnu, plusLong }) => Object.assign(S, { joues: new Set(joues), stopJoue, enRappel, morceau, morceauConnu, plusLong });
+  function noterDepuis(n, i, sur) {      // noter le morceau qui joue, parti de n
+    noterPlace(i, sur, n.suite);
+    if (n.ecran === 'fin' && sur && i > dernierLie && S.attente < 2) S.stopJoue = true;      // un rappel, lancé de l'écran de fin : l'album est fini, même s'il en restait
+  }
+  // Moins de huit mesures : un faux départ, ou la mauvaise banque. Il ne compte pas : le set reprend où il en était, avec les mêmes couleurs.
+  function oublierCourt() {
+    const n = S.avantNote;
+    if (!n || (S.pos - n.de) * ressenti() >= 128) return null;
+    rendreSet(n); S.pal = n.pal; return n;
+  }
   const bande = () => (morceauCle() === 'diable' ? 5 : 1);   // pour « Diable », toute une bande de chats (rangé par titre, comme les jeux)
-  const SALUTS = () => [new Date().getHours() >= 18 ? 'BONSOIR' : 'BONJOUR', 'HELLO', 'SALUT'];
+  const SALUTS = () => [new Date().getHours() >= 18 || new Date().getHours() < 5 ? 'BONSOIR' : 'BONJOUR', 'HELLO', 'SALUT'];
 
   function choisirMorceau(i, garderPos) {
     S.morceau = (i + M.length) % M.length;
     S.autreJeu = 0;
     const m = M[S.morceau];
     if (S.source === 'interne') S.bpm = m.bpm;
-    if (!garderPos) { temps0(); S.dernierPas = -1; S.sceneDepuis = 0; pulses = 0; S.depart = null; remiseAZero(); }
+    if (!garderPos) { temps0(); S.dernierPas = -1; S.sceneDepuis = S.debut = 0; cadence.n = -1; S.depart = null; remiseAZero(); }
     S.changement = performance.now();
     if (S.glitch) S.rafale = S.pos + 2;
     const tous = [...m.tb1, ...m.tb2].flat().filter(p => p && p.n).map(p => p.n);
@@ -317,7 +344,7 @@
   // mesure depuis le START (chaine, dans les données) ; ailleurs, la projection les fait tourner toutes les quatre mesures.
   function patternTB(liste, mes = mesure()) {
     if (!liste.length) return null;
-    const k = M[S.morceau].chaine ? mes : Math.floor(mes / 4);
+    const k = M[S.morceau].chaine ? mes - S.debut : Math.floor(mes / 4);
     return liste[((k % liste.length) + liste.length) % liste.length];
   }
   function notes(pattern) {           // [{i, n, long, a, s}]
@@ -333,12 +360,16 @@
     }
     return out;
   }
-  function kicks() {
+  // La grosse caisse : celle des données, ou la vraie, si la TR-6S envoie aussi ses notes (voir surMidi). Au bout de quatre coups, on la connaît,
+  // et elle bat à l'écran pile sur ses pas, d'après la mesure d'avant ; coupée à la main, l'image se calme ; de retour, tout rebat.
+  function kicksEcrits() {
     const m = M[S.morceau];
     const avecBD = m.batterie.filter(b => b.voix.BD);
     const b = cycle(avecBD);
     return b ? b.voix.BD : 'x...x...x...x...';
   }
+  const entendus = new Array(16).fill(-9); let coupsBD = 0;      // entendus : pour chaque pas, la dernière mesure où elle a sonné
+  const kicks = () => (coupsBD > 3 && machineEnMarche() ? entendus.map(m => (m >= mesure() - 1 && m <= mesure() + 1 ? 'x' : '.')) : kicksEcrits());
   // 1 = en train de sonner, entre 0 et 1 = déjà joué dans ce cycle, 0 = pas encore
   function eclat(nt, pasCourant) {
     if (pasCourant >= nt.i && pasCourant < nt.i + nt.long) return 1;
@@ -414,9 +445,10 @@
     if (dg) deguiser(dg, 'corps', s, formes, membres, tete, queue, P);
     // les yeux jaunes, qui clignent de temps en temps
     const ouvert = (t % 3.7) < 0.13 ? 0.15 : 1;
-    g.shadowColor = JAUNE; g.shadowBlur = s * 0.12; g.fillStyle = JAUNE;
+    for (const [ex, ey] of yeux) lueur(ex * s, ey * s, 0.12 * s, JAUNE, 0.5);
+    g.fillStyle = JAUNE;
     for (const [ex, ey] of yeux) { g.beginPath(); g.ellipse(ex * s, ey * s, 0.032 * s, 0.042 * s * ouvert, 0, 0, Math.PI * 2); g.fill(); }
-    g.shadowBlur = 0; g.fillStyle = '#000';
+    g.fillStyle = '#000';
     if (ouvert === 1) for (const [ex, ey] of yeux) { g.beginPath(); g.ellipse(ex * s, ey * s, 0.009 * s, 0.034 * s, 0, 0, Math.PI * 2); g.fill(); }
     // les yeux fermés : deux petits arcs jaunes
     if (fermes.length) {
@@ -453,6 +485,19 @@
   const TITRE = 'MUSIQUE OPTIMISTE BY DR. JOHN';
 
   // Le titre qui défile, superposé à lui-même en couleurs de glitch, et le chat qui lui court après.
+  // La grande rangée, écrite d'avance dans chacune de ses couleurs, avec ses O ou avec des ✺ (sur la façade, voir dessinerImage), puis
+  // recopiée. Au bout du titre, on la voit par le trou, à une taille nouvelle à chaque image : le navigateur retaillerait toutes ses
+  // lettres à chaque fois, et l'image se figeait. Sur un écran très fin (4K), ces copies pèseraient trop : elle s'écrit directement.
+  const RANGEES = new Map(), TITRES = [TITRE, TITRE.replace(/O/g, '✺')]; let lettresPretes = false;      // la police est chargée, et les grandes lettres sont découpées (voir preparerLettres)
+  function rangeeEcrite(texte, coul) {
+    const cle = coul + texte; let r = RANGEES.get(cle); if (r || H > 1600) return r;
+    const toile = document.createElement('canvas'), x = toile.getContext('2d'), taille = H * 0.19, marge = Math.ceil(taille * 0.1), base = Math.ceil(taille * 1.05); x.font = POLICE(taille);
+    toile.width = Math.ceil(x.measureText(texte).width) + 2 * marge; toile.height = Math.ceil(taille * 1.4); x.font = POLICE(taille); x.textBaseline = 'alphabetic'; x.fillStyle = coul; x.fillText(texte, marge, base);
+    RANGEES.set(cle, r = { toile, marge, base }); return r;
+  }
+  function preparerRangees() {      // une par image ; posée dans un coin, sous le dessin, pour que le navigateur l'écrive vraiment
+    for (const t of TITRES) for (const c of [GLITCH[0], GLITCH[1], ...PALETTES.map(p => p.trait)]) if (!RANGEES.has(c + t)) { const r = rangeeEcrite(t, c); if (r) g.drawImage(r.toile, 0, 0, 1, 1); return; }
+  }
   function sceneTitre(P, pasF) {
     const rafale = S.pos < S.rafale;
     const taille = H * 0.19, yBase = H * 0.46;
@@ -468,12 +513,14 @@
     }
     // la grande rangée : échos décalés au-dessus et au-dessous, puis l'aberration chromatique
     g.font = POLICE(taille);
-    const texte = rafale && Math.random() < 0.5 ? TITRE.replace(/O/g, '✺') : TITRE;
+    const texte = TITRES[rafale && Math.random() < 0.5 ? 1 : 0];
     const larg = g.measureText(TITRE).width, ecart = taille * 1.9, periode = larg + ecart, vitesse = W / 32;
     const depart = f => -((pasF * vitesse * f) % periode);
-    const rangee = (coul, dx, dy, alpha, mode, f) => {
+    const opaque = g.globalAlpha, rangee = (coul, dx, dy, alpha, mode, f) => {
       g.globalCompositeOperation = mode; g.fillStyle = rgba(coul, alpha);
-      for (let x = depart(f); x < W + periode; x += periode) g.fillText(texte, x + dx, yBase + dy);
+      const r = rangeeEcrite(texte, coul); if (r) g.globalAlpha = opaque * alpha;
+      for (let x = depart(f); x < W; x += periode) if (r) g.drawImage(r.toile, x + dx - r.marge, Math.round(yBase + dy - r.base)); else g.fillText(texte, x + dx, yBase + dy);
+      g.globalAlpha = opaque;
     };
     rangee(GLITCH[0], 0, -taille * 0.62, 0.45, 'screen', 1.07);
     rangee(GLITCH[1], 0, taille * 0.62, 0.45, 'screen', 0.93);
@@ -523,10 +570,8 @@
     }
     // le point laser, et le chat qui lui court après
     if (S.chat) {
-      const t = pasF * 0.13;
-      const lx = W * (0.5 + 0.42 * Math.sin(t * 0.9)), ly = H * (0.42 + 0.13 * Math.sin(t * 1.9 + 1));
-      g.fillStyle = '#ff2a1f'; g.shadowColor = '#ff2a1f'; g.shadowBlur = H * 0.025;
-      g.beginPath(); g.arc(lx, ly, H * 0.008, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0;
+      const ou = x => [W * (0.5 + 0.42 * Math.sin(x * 0.117)), H * (0.42 + 0.13 * Math.sin(x * 0.247 + 1)), 1], [lx, ly] = ou(pasF);
+      pointRouge({ pt: o => o }, [lx, ly, 1], H * 0.016 * (1 + 0.25 * S.kick), 1, tracer3(ou, pasF, 14, 0.35));      // le même point rouge que dans les autres scènes
       const sol = H * 0.68, sc = H * 0.1;
       if (S.chatX === null) S.chatX = W * 0.2;
       const dx = lx - S.chatX;
@@ -543,6 +588,8 @@
   function sceneSoleil(P, pasF) {
     const m = M[S.morceau], pc = Math.floor(pasF) % 16;
     const cx = W / 2, cy = H * 0.62, R = H * 0.17 * (1 + 0.07 * S.kick);
+    // la lumière du soleil, dans le ciel seulement : elle enfle sur la grosse caisse
+    g.save(); g.beginPath(); g.rect(0, 0, W, cy); g.clip(); lueur(cx, cy, R * (2.6 + 0.8 * S.kick), P.c[2], 0.28 + 0.32 * S.kick); g.restore();
     // anneaux lancés par la grosse caisse
     for (const an of S.anneaux) {
       const r = R * (1.15 + an.t * 3.4);
@@ -612,7 +659,8 @@
   // Les emblèmes se dessinent dans le repère des esquisses : 160 × 100, centré sur (80, 50) ; R est la demi-hauteur à l'écran.
   function repere(cx, cy, R) { g.save(); g.translate(cx, cy); g.scale(R / 50, R / 50); g.translate(-80, -50); g.lineCap = 'round'; g.lineJoin = 'round'; }
   function yeuxQuiLuisent(points, r) {
-    g.save(); g.shadowColor = JAUNE; g.shadowBlur = r * 4 * zoomActuel(); g.fillStyle = JAUNE;
+    for (const [x, y] of points) lueur(x, y, r * 4, JAUNE, 0.6);
+    g.save(); g.fillStyle = JAUNE;
     for (const [x, y] of points) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
     g.restore();
   }
@@ -735,8 +783,8 @@
     g.fillStyle = rgba(P.trait, 0.3); g.beginPath(); g.moveTo(27, 45); g.lineTo(27, 59); g.lineTo(38, 52); g.closePath(); g.fill();
     rond(112, 34, 34, 36, 4); g.stroke();
     g.fillStyle = rgba(ROUGE, 0.35); g.beginPath(); g.arc(129, 52, 6, 0, 7); g.fill();
-    g.save(); g.shadowColor = ROUGE; g.shadowBlur = 10 * zoomActuel() * (1 - b); g.fillStyle = rgba(ROUGE, 1 - 0.85 * b);
-    g.beginPath(); g.arc(80, 20, 3.5, 0, 7); g.fill(); g.restore();
+    lueur(80, 20, 13, ROUGE, 0.7 * (1 - b)); g.fillStyle = rgba(ROUGE, 1 - 0.85 * b);
+    g.beginPath(); g.arc(80, 20, 3.5, 0, 7); g.fill();
     g.fillStyle = P.trait; rond(58, 30 + enfonce, 44, 44, 5); g.fill();
     g.fillStyle = '#000'; g.fillRect(73, 45 + enfonce, 14, 14);
     g.font = POLICE(10); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = P.trait;
@@ -923,7 +971,7 @@
     [...texte].forEach((c, k) => {
       const tours = 4 + k * 2, n = Math.floor(age / duree), u = (age % duree) / duree;
       // un indice toujours dans l'alphabet, même avec une graine négative (le surf, avant l'arrivée de la vague)
-      const lettre = i => (i >= tours ? c : ALPHABET_VOLETS[(((k * 131 + i * 7919 + Math.floor(graine) * 31) % ALPHABET_VOLETS.length) + ALPHABET_VOLETS.length) % ALPHABET_VOLETS.length]);
+      const lettre = i => (i >= tours ? c : age < 1 ? ' ' : ALPHABET_VOLETS[(((k * 131 + i * 7919 + Math.floor(graine) * 31) % ALPHABET_VOLETS.length) + ALPHABET_VOLETS.length) % ALPHABET_VOLETS.length]);
       if (n >= tours) volet(x, y, cw, ch, c, c, 1, P, decal);
       else volet(x, y, cw, ch, lettre(n), lettre(n + 1), u, P, decal);
       x += cw + esp;
@@ -934,12 +982,13 @@
   /* ---------- la pochette, en points de trame, comme la photo de l'affiche ---------- */
   // Sans lire un seul pixel : la photo en gris, multipliée par une grille de points, passée au seuil, puis colorée.
   const pochette = new Image();
-  let pochetteOK = false, trameCache = null, trameSortie = null;
+  let pochetteOK = false, trameCache = null, trameSortie = null, trameEtat = '';
   pochette.onload = () => { pochetteOK = true; trameCache = null; };
   pochette.onerror = () => { if (!pochette.src.includes('bcbits')) pochette.src = 'https://f4.bcbits.com/img/a0762391613_10.jpg'; };
   pochette.src = 'assets/pochette-album.jpg';
   const coteTrame = () => Math.round(Math.min(H * 0.8, W * 0.6));
   function preparerTrame(cote) {
+    trameEtat = '';
     trameCache = document.createElement('canvas'); trameCache.width = trameCache.height = cote;
     trameSortie = document.createElement('canvas'); trameSortie.width = trameSortie.height = cote;
     const a = trameCache.getContext('2d'), cell = Math.max(5, Math.round(cote / 72));
@@ -958,14 +1007,19 @@
     if (!pochetteOK) return sceneTitre(P, pasF);
     const cote = coteTrame();
     if (!trameCache || trameCache.width !== cote) preparerTrame(cote);
-    const b = trameSortie.getContext('2d');
-    b.globalCompositeOperation = 'source-over';
-    b.filter = `brightness(${1.1 + 0.2 * S.kick}) contrast(10)`;   // la grosse caisse éclaircit : les points rétrécissent
-    b.drawImage(trameCache, 0, 0); b.filter = 'none';
-    b.globalCompositeOperation = 'multiply'; b.fillStyle = P.c[0]; b.fillRect(0, 0, cote, cote);
-    b.globalCompositeOperation = 'source-over';
+    const clair = Math.round(S.kick * 20) / 20, etat = clair + P.c[0];
+    if (etat !== trameEtat) {      // entre deux grosses caisses, rien ne change : on ne refait pas la trame
+      trameEtat = etat;
+      const b = trameSortie.getContext('2d');
+      b.globalCompositeOperation = 'source-over';
+      b.filter = `brightness(${1.1 + 0.2 * clair}) contrast(10)`;   // la grosse caisse éclaircit : les points rétrécissent
+      b.drawImage(trameCache, 0, 0); b.filter = 'none';
+      b.globalCompositeOperation = 'multiply'; b.fillStyle = P.c[0]; b.fillRect(0, 0, cote, cote);
+      b.globalCompositeOperation = 'source-over';
+    }
     const d = H * 0.006 + S.kick * H * 0.012, k = 1 + 0.015 * S.kick;
-    g.save(); g.translate(W / 2, H * 0.44); g.rotate(-0.04); g.scale(k, k);
+    const m = M[S.morceau], finTitre = S.piste && S.morceauConnu ? W * 0.035 + H * 0.045 * (m.num.length * 0.75 + 0.35 + [...m.titre].length * 1.05) : 0;
+    g.save(); g.translate(W / 2, H * (finTitre > W / 2 - cote * 0.53 ? 0.49 : 0.44)); g.rotate(-0.04); g.scale(k, k);      // le titre, en haut à gauche, toucherait la pochette (écran 4:3, titre long) : elle descend un peu
     if (S.glitch) {
       g.fillStyle = rgba(GLITCH[0], 0.75); g.fillRect(-cote / 2 + d, -cote / 2, cote, cote);
       g.fillStyle = rgba(GLITCH[1], 0.75); g.fillRect(-cote / 2 - d, -cote / 2 + d * 0.4, cote, cote);
@@ -1469,8 +1523,8 @@
     const segment = n => {
       const m = Q[n][3] || Q[n + 1][3], clair = Math.floor((b0 + n) / C.parPas) % 2 === 0, b = m ? brumeDe(m[3]) * (1 - 0.6 * entre01(m[1] / H * 5 - 3.9)) : 0.4;
       if (b <= 0 || (m && Math.max(...[0, 7].map(i => (Q[n][i] || m)[0])) < 0) || (m && Math.min(...[0, 7].map(i => (Q[n][i] || m)[0])) > W)) return;
-      bande(n, 0, 7, '#000'); if (clair) bande(n, 0, 7, rgba(P.c[1], 0.055 * b));
-      bande(n, 2, 5, rgba(P.trait, (clair ? 0.13 : 0.07) * b));
+      bande(n, 0, 7, '#000'); if (clair) bande(n, 0, 7, rgba(P.c[1], 0.09 * b));
+      bande(n, 2, 5, rgba(P.trait, (clair ? 0.24 : 0.09) * b));
       const bord = clair ? rgba(P.c[0], b) : rgba(P.trait, claire * b); bande(n, 1, 2, bord); bande(n, 5, 6, bord);
       if (clair) bande(n, 3, 4, rgba(P.c[2], b));
     };
@@ -1488,7 +1542,7 @@
         g.fillStyle = rgba(P.c[((k % 4) + 4) % 4], b); g.beginPath(); g.arc(e[0], e[1], Math.max(1, 0.16 * e[2]), 0, Math.PI * 2); g.fill();
       });
       if (k >= 7 && p > chatP) poser(p, C.demi * 0.5 * Math.cos(Math.PI * k), 0.56 + 0.1 * Math.sin(u * 0.8 + k), (m, q, b) => {
-        const r = 0.32 * q[2];
+        const r = 0.32 * q[2]; b *= entre01((q[3] - 0.8) / 1.4);      // de face, il arrive de derrière la caméra : il naît en fondu, il ne surgit pas
         if (S.glitch) { g.globalCompositeOperation = 'screen'; forme('coeur', q[0] + r * 0.12, q[1], r, 0, GLITCH[0], GLITCH[0], 0.6 * b); forme('coeur', q[0] - r * 0.12, q[1], r, 0, GLITCH[1], GLITCH[1], 0.6 * b); g.globalCompositeOperation = 'source-over'; }
         forme('coeur', q[0], q[1], r, 0, P.c[0], P.c[0], b);
       });
@@ -1542,7 +1596,7 @@
     // le chat ; sur chaque temps, le cœur attrapé éclate en petits cœurs
     const kb = Math.floor(u / 4), e = u - kb * 4, fete = ui >= longue - C.fete ? (ui - (longue - C.fete)) / 4 : -1;   // l'arrivée : une gerbe plus grande, une mesure durant
     if (S.chat) poser(chatP, ecart, 0, m => {
-      const cote = -C.demi * 0.5 * vit * Math.sin(Math.PI * u / 4) * Math.PI / 4, vite = C.parPas * C.seg * Math.max(0.3, vit), pose = meler(POSES_CHAT.debout, galop(Math.PI * u / 2 + 0.6), vit), saut = fete >= 0 ? 0.55 * Math.abs(Math.sin(Math.PI * u / 4)) ** 1.5 : 0;
+      const cote = -C.demi * 0.5 * vit * Math.sin(Math.PI * u / 4) * Math.PI / 4, vite = C.parPas * C.seg * Math.max(0.3, vit), pose = { ...meler(POSES_CHAT.debout, galop(Math.PI * u / 2 + 0.6), vit) }, saut = fete >= 0 ? 0.55 * Math.abs(Math.sin(Math.PI * u / 4)) ** 1.5 : 0;
       pose.qr = 0.22 * Math.cos(Math.PI * u / 2) * (0.4 + 0.6 * vit); if (saut > 0) Object.assign(pose, meler(pose, POSES_CHAT.saut, Math.min(1, saut * 2.4)));
       const pente = Math.atan2(carte(ROUTE.y, chatP + 1) - carte(ROUTE.y, chatP - 1), 2 * C.seg);
       felin(V, { p: va(m, [0, 1, 0], saut), s: 1, axes: axesChat(Math.PI / 2 - carte(ROUTE.cap, chatP) - 0.8 * Math.atan2(cote, vite), pente, 0.06 * carte(ROUTE.courb, chatP) - 0.1 * vit * Math.sin(Math.PI * u / 4)), pose, trait: P.trait, dg: 'echarpe', vent: 0.15 + 0.85 * vit, tete: { yeux: fete >= 0 ? 'joie' : u < C.feu && u % 4 < 0.5 ? 'rond' : 'ouvert', bouche: fete >= 0 ? 'rire' : '', salle: 0.5 } });
@@ -1569,7 +1623,9 @@
     g.fillText('BPM', xv + hh * 2.45, yh + hh);
 
     // le compte à rebours, « ON Y VA ! » sur le panneau à volets, et à l'arrivée « ON A GAGNÉ ! »
-    if (premiere && u < C.feu) { const h7 = H * 0.15; chiffre7(String(3 - Math.floor(u / 4)), W / 2 - h7 * 0.32, H * 0.015, h7); }
+    if (premiere && u < C.feu && pasF >= S.sceneDepuis * 16) {      // chaque chiffre arrive en grand, sur le temps ; lancée en pleine mesure, la course attend la suivante sans compter
+      const h7 = H * 0.2, k = 1 + 0.25 * pic(u / 4 % 1); g.save(); g.translate(W / 2, H * 0.015); g.scale(k, k); chiffre7(String(3 - Math.floor(u / 4)), -h7 * 0.32, 0, h7); g.restore();
+    }
     if (premiere && u >= C.feu && u < C.feu + 36) {
       const texte = 'ON Y VA !', { ch, xm, yP } = placerPanneau(texte.length, H * 0.085, H * 0.025);
       const cw = ch * 0.74, esp = ch * 0.08, larg = texte.length * (cw + esp) - esp;
@@ -1580,9 +1636,9 @@
       g.font = POLICE(H * 0.1);
       const taille = H * 0.1 * Math.min(1, W * 0.8 / g.measureText(texte).width);
       g.font = POLICE(taille);
-      const bx = g.measureText(texte).width / 2 + taille * 0.45, bh = taille * 1.15;
+      const bx = g.measureText(texte).width / 2 + taille * 0.45, bh = taille * 1.15, accent = taille * 0.17;      // un peu plus haut, pour l'accent du É
       g.save(); g.translate(W / 2, H * 0.2); g.rotate(-0.04); g.scale(k, k);
-      g.fillStyle = P.c[0]; g.fillRect(-bx, -bh / 2, bx * 2, bh);
+      g.fillStyle = P.c[0]; g.fillRect(-bx, -bh / 2 - accent, bx * 2, bh + accent);
       g.fillStyle = '#000'; g.textAlign = 'center'; g.fillText(texte, 0, taille * 0.36);
       g.restore(); g.textAlign = 'start';
     }
@@ -1700,7 +1756,7 @@
   }
   // sa place et ses axes : le nez (f), le haut (u), qui se penche dans les virages et pointe vers le centre des loopings
   function avionLooping(ui) {
-    const C = LOOPING, p = placeAvion(ui), f = unit(va(placeAvion(ui + 0.2), placeAvion(Math.max(0, ui - 0.2)), -1)), e = 0.7;
+    const C = LOOPING, p = placeAvion(ui), f = unit(va(placeAvion(ui + 0.6), placeAvion(Math.max(0, ui - 0.6)), -1)), e = 0.7;
     const q = va(placeAvion(ui + e), placeAvion(Math.max(0, ui - e)), 1, p, -2), acc = va(NUL, q, 1 / (e * e)), b = ui < 1 ? 0 : (ui >= C.boucles && ui < C.retour ? 1.6 : 0.52 / (1 + Math.hypot(...acc) / 6));
     const h = va([0, 1, 0], acc, b), u = unit(va(h, f, -scal(h, f)));
     return { p, f, u };
@@ -1898,6 +1954,7 @@
     const u = Math.max(0, pasF - S.sceneDepuis * 16), ui = u % longue;
     const bat = Math.max(0, 1 - (ui / 2 - Math.floor(ui / 2)) * 2.5);   // un éclat sur chaque croche : le double temps
     const enBoucles = ui >= C.boucles && ui < C.retour, A = avionLooping(ui), V = cameraLooping(ui, A);
+    if (u >= longue && ui < 2 && uneFois('looping-tour', S.sceneDepuis + '/' + Math.floor(u / longue)) && S.glitch) S.rafale = S.pos + 2;      // choisi à la main, il recommence : par un glitch
 
     // le ciel : les étoiles, le soleil qui se lève en seize mesures, les collines ; puis le pays
     ciel3(V, P, 1 - 0.5 * ui / longue);
@@ -1942,7 +1999,8 @@
       const vv = ui - C.boucles, tours = Math.min(8, Math.floor(vv / 8)), e = (vv - tours * 8) / 8;
       if (tours >= 1 && e < 1) {
         const z = placeAvion(Math.min(C.retour - 1e-3, C.boucles + tours * 8))[2], c = [C.x, C.y, z];
-        poser([C.x, C.y, z + 0.2], () => { g.beginPath(); V.chemin(cercle3(c, C.r * (1 + 0.7 * e), [1, 0, 0], [0, 1, 0], 40), true); g.strokeStyle = rgba(P.trait, 0.45 * (1 - e)); g.lineWidth = 0.3 * V.F / Math.max(1, V.loin(c)); g.stroke(); });
+        const d = V.loin([C.x, C.y, z + 0.2]);
+        if (d > 0.5) objets.push([ui >= C.bord && ui < C.axe ? Math.max(d, V.loin(A.p) + 6) : d, () => { g.beginPath(); V.chemin(cercle3(c, C.r * (1 + 0.7 * e), [1, 0, 0], [0, 1, 0], 40), true); g.strokeStyle = rgba(P.trait, 0.45 * (1 - e)); g.lineWidth = 0.3 * V.F / Math.max(1, V.loin(c)); g.stroke(); }]);      // à bord, l'écho passe derrière l'avion et le chat
       }
     }
 
@@ -2040,7 +2098,7 @@
       for (let k = 2; k <= w; k++) frapper(t0 + k, (k - 1) % 2, 0.25 + 0.65 * fixe(p * 17 + k, 3), k === w ? 'gagnant' : 'coup', k);
       CHEMINS[perdant].push({ t: t0 + w + 0.7, ou: 'coup', loin: 0.95 });
       ATTITUDES[perdant].push({ de: t0 + w + 0.7, a: t0 + w + 1.3, pose: 'saut' }, { de: t0 + w + 1.3, a: t0 + 12.5, pose: 'assis' });
-      ATTITUDES[gagnant].push({ de: t0 + w + 1, a: t0 + 12.5, pose: 'joie' });
+      ATTITUDES[gagnant].push({ de: t0 + w + 1, a: t0 + 12, pose: 'joie' });      // un nombre entier de bonds : il finit les pattes au sol
       for (const q of [0, 1]) CHEMINS[q].push({ t: t0 + 12.5, ou: 'reste' }, { t: t0 + 14, ou: 'fond' });
     });
     servir(MATCH.finale);
@@ -2136,12 +2194,12 @@
     const e = { x, y: sol, dir: q ? -1 : 1, pose: 'course', phase: foulee, pente: 0, angle: PRETE, avant: null, posee: false };
     if (at && at.pose === 'saut') {
       const v = (b - at.de) / (at.a - at.de);
-      Object.assign(e, { y: sol - H * 0.09 * Math.sin(Math.PI * v), pose: 'saut', pente: 1 - 2 * v, angle: -1.45 });
+      Object.assign(e, { y: sol - H * 0.09 * Math.sin(Math.PI * v), pose: 'saut', pente: 1 - 2 * v, angle: PRETE + (-1.45 - PRETE) * lisse(entre01(v * 4)) });
     } else if (at && at.pose === 'assis') {
       Object.assign(e, { pose: 'assis', posee: true });
     } else if (at && at.pose === 'joie') {
       const h = Math.abs(Math.sin(Math.PI * (b - at.de)));
-      Object.assign(e, { y: sol - H * 0.045 * h, pose: h > 0.25 ? 'saut' : 'course', phase: 0, angle: -1.95 + 0.35 * Math.sin(2 * Math.PI * (b - at.de)) });
+      Object.assign(e, { y: sol - H * 0.045 * h, pose: h > 0.25 ? 'saut' : 'course', phase: 0, angle: PRETE + (-1.95 - PRETE + 0.35 * Math.sin(2 * Math.PI * (b - at.de))) * lisse(entre01(5 * Math.min(b - at.de, at.a - b))) });
     } else {
       for (const c of COUPS) {
         if (c.t > b + 1) break;
@@ -2228,6 +2286,8 @@
     const enVolees = b >= C.volees && b < C.chandelle, enCoeur = b >= C.coeur, coeur = Math.max(0, Math.min(1, (b - C.coeur) * 2));
     const tour = Math.PI / 8 * (b + Math.max(0, Math.min(b, C.chandelle) - C.volees) + 2 * Math.max(0, b - C.coeur));
     if (enCoeur && uneFois('match', S.sceneDepuis + '/' + Math.floor(u / longue)) && S.glitch) S.rafale = S.pos + 1.5;
+
+    if (u >= longue && ui < 2 && uneFois('match-tour', S.sceneDepuis + '/' + Math.floor(u / longue)) && S.glitch) S.rafale = S.pos + 2;      // choisi à la main, il recommence : par un glitch
 
     // le panneau du score, suspendu au plafond ; la boule à facettes descend dessous pendant la première mesure
     const ch = Math.min(H * 0.062, W * 0.4 / (13 * 0.82)), cw = ch * 0.74, esp = ch * 0.08, pad = ch * 0.2, yP = H * 0.022;
@@ -2354,12 +2414,12 @@
     });
 
     // la balle et sa traînée ; l'éclat de chaque frappe, sur le temps
-    const rB = H * 0.015;
+    const rB = H * 0.021;
     if (balle) {
-      for (let k = 4; k >= 1; k--) {
-        const t = balleDuMatch(b - 0.03 * k, s, sol, yBoule);
+      for (let k = 7; k >= 1; k--) {
+        const t = balleDuMatch(b - 0.025 * k, s, sol, yBoule);
         if (!t) continue;
-        g.fillStyle = rgba(JAUNE, 0.3 * (1 - k / 5)); g.beginPath(); g.arc(t.x, t.y, rB * (1 - k * 0.12), 0, Math.PI * 2); g.fill();
+        g.fillStyle = rgba(JAUNE, 0.55 * (1 - k / 8)); g.beginPath(); g.arc(t.x, t.y, rB * (1 - k * 0.1), 0, Math.PI * 2); g.fill();
       }
       g.fillStyle = JAUNE; g.beginPath(); g.arc(balle.x, balle.y, rB, 0, Math.PI * 2); g.fill();
       g.save(); g.clip();
@@ -2889,7 +2949,7 @@
     [0, 0, 0, 0.96, 0.42, 0.65], [14, 0, 0, 0.96, 0.42, 0.65], [20, -0.6, 0, 1.0, 0.41, 0.65], [27, 0, 0, 1.16, 0.36, 0.67],
     [28.7, 0, 0, 1.5, 0.3, 0.69], [36, 0, 0, 1.6, 0.29, 0.69], [41, 0.3, 0, 1.36, 0.34, 0.68], [46, 0.6, 0.4, 1.06, 0.4, 0.67], [56, 0, 0, 0.97, 0.42, 0.65],
     [79, 0, 0, 0.96, 0.42, 0.65], [82, 0, -0.5, 1.3, 0.36, 0.69], [85.5, 0, -0.5, 1.24, 0.36, 0.69], [88, 0, 0, 1, 0.4, 0.67], [91, 0, 0, 0.98, 0.35, 0.69], [95.5, 0, 0, 1, 0.38, 0.68],
-    [101, 0, 0, 0.98, 0.98, 0.5], [108, 0, 0, 0.98, 1, 0.5], [112, 0, -0.35, 1.12, 0.74, 0.565], [128, 0, -0.35, 1.18, 0.7, 0.57],
+    [101, 0, 0, 0.93, 0.98, 0.52], [104.5, 0, 0, 0.92, 0.99, 0.53], [108, 0, 0, 0.93, 1, 0.525], [112, 0, -0.35, 1.12, 0.74, 0.565], [128, 0, -0.35, 1.18, 0.7, 0.57],
   ];
   function cameraRoller(B) {
     let i = 0;
@@ -2929,6 +2989,7 @@
     // des glitchs quand ils se rentrent dedans, quand leurs regards se croisent, et au cœur
     const moments = [C.chute, C.amour, C.final], vus = moments.filter(e => B >= e).length;
     if (vus && uneFois('roller', S.sceneDepuis + '/' + tour + '/' + vus) && S.glitch) S.rafale = S.pos + [0.75, 0.5, 1.5][vus - 1];
+    if (tour && ui < 2 && uneFois('roller-tour', S.sceneDepuis + '/' + tour) && S.glitch) S.rafale = S.pos + 2;      // choisi à la main, il recommence : par un glitch, comme un changement de scène
     const cam = cameraRoller(B), vue = vuePiste(cam), prj = vue.prj, enCoeur = B >= C.final;
     const e0 = etatPatineur(0, B, cam.th), e1 = etatPatineur(1, B, cam.th);
     joindre(e0, e1, B);
@@ -2978,10 +3039,10 @@
       const [xa, ya, k] = prj(-xB, zF, 0.95), [xb, yb] = prj(xB, zF, 0), hB = (yb - ya) * 0.62, y0 = ya + (yb - ya) * 0.52;
       if (hB > 3) {
         g.save(); g.beginPath(); g.rect(xa, ya, xb - xa, yb - ya); g.clip();
-        g.translate(0, y0); g.scale(1, hB / (0.52 * k)); g.font = POLICE(0.4 * k); g.textBaseline = 'middle'; g.textAlign = 'start';
+        g.translate(xa, y0); g.scale(k / 100, hB / 52); g.font = POLICE(40); g.textBaseline = 'middle'; g.textAlign = 'start';      // toujours la même taille de police, mise à l'échelle : la caméra bouge à chaque image
         g.fillStyle = rgba(P.c[0] === P.trait ? P.trait : P.c[0], 0.85);
-        const motif = 'ROLLER DISCO ♥ MUSIQUE OPTIMISTE ♥ ', lm = g.measureText(motif).width, dm = (B * k * 0.2) % lm;
-        for (let x = xa - dm; x < xb; x += lm) g.fillText(motif, x, 0);
+        const motif = 'ROLLER DISCO ♥ MUSIQUE OPTIMISTE ♥ ', lm = g.measureText(motif).width, dm = (B * 20) % lm;
+        for (let x = -dm; x < (xb - xa) * 100 / k; x += lm) g.fillText(motif, x, 0);
         g.restore(); g.textBaseline = 'alphabetic';
       }
     }
@@ -2996,7 +3057,7 @@
     const allumees = Math.min(C.larg, ui), lum = Array.from({ length: C.larg }, () => new Array(C.prof).fill(null));
     const allumer = (i, j, a, coul) => { if (i < 0 || j < 0 || i >= allumees || j >= C.prof || a <= 0.015) return; const c = lum[i][j]; if (!c || c[0] < a) lum[i][j] = [a, coul]; };
     const veille = 1 - 0.85 * lisse(entre01((B - 100) / 3));          // pendant le cœur, la piste se tait
-    for (let i = 0; i < C.larg; i++) for (let j = 0; j < C.prof; j++) if ((i + j + tps) % 2 === 0) allumer(i, j, (0.045 + 0.05 * pic(fb)) * veille, P.c[(j + 1) % 4]);
+    for (let i = 0; i < C.larg; i++) for (let j = 0; j < C.prof; j++) if ((i + j + tps) % 2 === 0) allumer(i, j, (0.05 + 0.2 * pic(fb)) * veille, P.c[(j + 1) % 4]);
     const hauteurs = [...new Set(m.tb1.flat().filter(q => q && q.n).map(q => q.n))].sort((a, b) => a - b);
     const rang = n => Math.round(hauteurs.indexOf(n) * (C.prof - 1) / Math.max(1, hauteurs.length - 1)), N = notes(patternTB(m.tb1)), p = ((pasF % 16) + 16) % 16;
     if (veille > 0.2) N.forEach((nt, k) => {
@@ -3074,6 +3135,13 @@
       bouleAFacettes(bx, by, R, rot, B, P, 0);
     }
 
+    // le choc : une grande étoile éclate derrière eux, sur le temps
+    if (S.chat && B >= C.chute && B < C.chute + 1) {
+      const v = B - C.chute, [x, y, k] = prj(0, 0, T * 0.5), r = k * 2.5 * rebond(Math.min(1, 0.2 + v * 4)), f = 1 - lisse(entre01((v - 0.4) / 0.6));
+      g.save(); g.translate(x, y); g.rotate(0.12 + 0.25 * v); g.globalAlpha = f;
+      for (const [q, coul] of [[1, ROUGE], [0.78, ORANGE], [0.56, JAUNE]]) { etoile(11, r * q, r * q * 0.62); g.fillStyle = coul; g.fill(); }
+      g.restore();
+    }
     // les deux chats, le plus loin d'abord ; sous eux, leur ombre claire
     const etats = [e0, e1].sort((a, b) => b.z - a.z || a.y - b.y), robes = [P.trait, autre], patins = [ROUGE, autre];
     if (e1.y > T * 0.4) etats.sort((a, b) => a.y - b.y);
@@ -3334,11 +3402,10 @@
   }
   // Le décor, en volume et en silhouettes noires au trait de couleur. Une feuille part de c dans la direction d (à plat), monte de
   // m, retombe de c2, longue de l et large de w ; n : le nombre de points.
+  const CONTOURS = [];      // le tour d'une feuille de 2, 3, 4 ou 5 points : calculé une fois, il sert à toutes
   function feuille3(V, chemin, c, d, l, m, c2, w, n) {
-    const cote = [d[2], 0, -d[0]], pts = [];
-    for (let i = 0; i <= n; i++) { const v = i / n; pts.push(va(c, d, l * v * (1 - 0.18 * v), [0, 1, 0], l * (m * v - c2 * v * v), cote, w * Math.sin(Math.PI * Math.pow(v, 0.8)))); }
-    for (let i = n - 1; i > 0; i--) { const v = i / n; pts.push(va(c, d, l * v * (1 - 0.18 * v), [0, 1, 0], l * (m * v - c2 * v * v), cote, -w * Math.sin(Math.PI * Math.pow(v, 0.8)))); }
-    V.chemin(pts, true, chemin);
+    if (!CONTOURS[n]) CONTOURS[n] = Array.from({ length: 2 * n }, (_, j) => { const v = (j <= n ? j : 2 * n - j) / n; return [v * (1 - 0.18 * v), v, (j <= n ? 1 : -1) * Math.sin(Math.PI * Math.pow(v, 0.8))]; });
+    V.chemin(CONTOURS[n].map(([a, v, k]) => [c[0] + d[0] * l * a + d[2] * w * k, c[1] + l * (m * v - c2 * v * v), c[2] + d[2] * l * a - d[0] * w * k]), true, chemin);
   }
   // k : le numéro de la plante, qui tire sa forme au sort ; loin : elle se simplifie
   function plante3(V, type, p, h, coul, lw, t, k, loin) {
@@ -3386,10 +3453,10 @@
   // Les plans, en temps : [quand, lacet, tangage, distance, et le point visé : devant le chat, et au-dessus du sol].
   const PLANS_JUNGLE = [
     [0, -0.08, 0.1, 7.6, 1, 1.15], [8, -0.22, 0.13, 7.3, 1, 1.1], [15, -0.8, 0.17, 6.8, 0.6, 1.05], [22, -1.2, 0.14, 6.4, 0, 1.1], [28, -1.24, 0.1, 6.8, -1, 1.45], [31.5, -0.72, 0.1, 7.6, -1.5, 1.4],
-    [34, -0.2, 0.14, 7.6, -0.6, 1.2], [39, 0.95, 0.28, 6.3, 1.2, 1], [44, 1.33, 0.36, 6.1, 1.8, 0.9], [49, 1.12, 0.75, 8.4, 1.5, 0.5], [53, 0.5, 1.2, 11, 0.9, 0], [57, 0.72, 0.86, 10, -0.6, 0.6],
+    [34, -0.2, 0.14, 7.6, -0.6, 1.2], [39, 0.95, 0.28, 5.7, 0.5, 0.75], [44, 1.33, 0.36, 5.1, 0.4, 0.45], [49, 1.12, 0.75, 8.4, 1.5, 0.5], [53, 0.5, 1.2, 11, 0.9, 0], [57, 0.72, 0.86, 10, -0.6, 0.6],
     [60, 0.92, 0.34, 9, -0.9, 1.4], [64, 0.98, 0.2, 7.6, -0.5, 1.35], [66, 1.02, 0.2, 7.2, 0, 1.2], [71, 0.4, 0.1, 6.6, 1, 1.05], [76, -0.35, 0.05, 6.3, 0.8, 1.05], [81, -0.2, 0.6, 9, 0.6, 0.6],
-    [85.5, -0.35, 1.02, 11, 0, 0.2], [89, -1, 0.3, 8, -0.4, 1.2], [92.5, -1.33, -0.02, 6.7, -0.9, 1.6], [95.5, -0.8, 0.03, 8.2, -1.9, 1.75], [98, -0.12, 0.12, 8, -0.9, 1.35], [103, 0.9, 0.3, 6.6, 1.2, 1],
-    [108, 1.26, 0.42, 6.4, 1.4, 0.9], [113, 0.85, 0.26, 6.2, 0.3, 1], [118, 0.36, 0.1, 5.1, -0.45, 1.15], [128, 0.2, 0.04, 4.4, -0.45, 1.12],
+    [85.5, -0.35, 1.02, 11, 0, 0.2], [89, -1, 0.3, 8, -0.4, 1.2], [92.5, -1.33, -0.02, 6.7, -0.9, 1.6], [95.5, -0.8, 0.03, 8.2, -1.9, 1.75], [98, -0.12, 0.12, 8, -0.9, 1.35], [103, 0.9, 0.3, 6.6, -0.1, 0.75],
+    [108, 1.26, 0.42, 6.4, -0.5, 0.35], [113, 0.85, 0.26, 6.2, -0.6, 0.9], [118, 0.36, 0.1, 5.1, -0.45, 1.15], [128, 0.2, 0.04, 4.4, -0.45, 1.12],
   ];
   function sceneJungle(P, pasF) {
     const C = JUNGLE, U = C.pas, longue = C.mesures * 16;
@@ -3403,6 +3470,7 @@
     C.rencontres.forEach((E, k) => { if (b >= E - 8 && b < E + 2) j = k; });
     const E = j >= 0 ? C.rencontres[j] : -99;
     if (j >= 0 && uneFois('jungle-bete', passage * 4 + j) && S.glitch) S.rafale = S.pos + 1;
+    if (u >= longue && ui < 2 && uneFois('jungle-tour', S.sceneDepuis + '/' + Math.floor(u / longue)) && S.glitch) S.rafale = S.pos + 2;      // choisi à la main, il recommence : par un glitch
     // la caméra ; plus la TR-6S accélère, plus l'image s'élargit
     const [lacet, tangage, dist, devant, haut] = mouvement(PLANS_JUNGLE, b), xV = dC * U + devant;
     const V = orbite({ x: xV, y: haut, z: zJungle(dC * U) * 0.75 + zJungle(xV) * 0.25, d: dist * large * (1 - 0.1 * Math.min(1, vit)), lacet, tangage, f: 1.2 - 0.16 * Math.min(1, vit), cy: 0.53, pres: 0.4 });
@@ -3417,7 +3485,7 @@
     soleil3(V, [0.42, 0.055 + 0.045 * b / 128 + 0.07 * leve, 1], 0.165, P.c[2], S.kick, 0);
     sol3(V);
     const bosses = (n, h0, h1, k) => a => { const v = a / (2 * Math.PI) * n, i = Math.floor(v), f = v - i, c = fixe(((i % n) + n) % n, k); return h0 + h1 * c + h1 * 0.9 * Math.sqrt(Math.max(0, 1 - (2 * f - 1) ** 2)) * (0.6 + 0.4 * c); };
-    collines3(V, bosses(60, 0.05, 0.05, 11), rgba(P.c[0], 0.5), lw * 1.6, 480); collines3(V, bosses(48, 0.005, 0.045, 12), rgba(P.c[1], 0.35), lw * 1.2, 480);
+    collines3(V, bosses(60, 0.05, 0.05, 11), rgba(P.c[0], 0.45 + 0.55 * S.kick), lw * (1.6 + 1.2 * S.kick), 480); collines3(V, bosses(48, 0.005, 0.045, 12), rgba(P.c[1], 0.35 + 0.35 * S.kick), lw * 1.2, 480);      // la canopée bat avec la grosse caisse
 
     // le sol : les bords du sentier, des touffes d'herbe ; les ravins le coupent, avec de l'eau au fond
     const x0 = xC - 44, x1 = xC + 46, dC3 = V.loin([xC, 0.4, pC[2]]), visible = (p, m) => { const q = V.pt(p); return q && q[0] > -m * q[2] && q[0] < W + m * q[2] && q[1] > -m * q[2] && q[1] < H + m * q[2] ? q : null; };
@@ -3453,9 +3521,11 @@
     // les plantes, de chaque côté ; celles qui cacheraient le chat s'écartent
     const planter = (type, x, z, h, coul, k, r) => {
       const p = [x, 0, z], q = visible(p, h * 1.3); if (!q || q[3] < 1.2 || q[3] > 46 || dansTrou(x)) return;
-      if (q[3] < dC3 + 0.3 && qC) { const e = V.prj(x, h, z); if (!e || (Math.abs(q[0] - qC[0]) < (r + 1.9) * q[2] && e[1] < qC[1] + 0.25 * qC[2]) || (q[3] < 3 && type !== 'fougere')) return; }
+      let ec = entre01(type === 'fougere' ? (q[3] - 1.2) / 0.6 : 1);      // devant le chat, elle s'efface peu à peu
+      if (q[3] < dC3 + 0.6 && qC) { const e = V.prj(x, h, z); if (!e) return; ec *= lisse(entre01(Math.max((Math.abs(q[0] - qC[0]) / q[2] - r - 1.5) / 0.8, ((e[1] - qC[1]) / qC[2] - 0.05) / 0.4, (q[3] - dC3) / 0.6))); if (type !== 'fougere') ec *= entre01((q[3] - 2.6) / 1.2); if (type === 'palmier') ec *= lisse(entre01((Math.hypot(e[0] - qC[0], e[1] - qC[1] + 0.4 * qC[2]) - 0.5 * h * e[2] - 0.5 * qC[2]) / (0.8 * e[2]))); }
+      if (ec < 0.03) return;
       const pale = entre01(1.15 - q[3] / 42);
-      poser(p, () => plante3(V, type, p, h, rgba(coul, (type === 'fougere' ? 0.42 : 0.6) * pale), Math.min(lw, lw * (0.45 + 6 / q[3])), t, k, q[3] > 14));
+      poser(p, () => { g.globalAlpha = ec; plante3(V, type, p, h, rgba(coul, (type === 'fougere' ? 0.42 : 0.6) * pale), Math.min(lw, lw * (0.45 + 6 / q[3])), t, k, q[3] > 14); g.globalAlpha = 1; });
     };
     for (const c of [-1, 1]) {
       for (let i = Math.floor(x0 / 1.25); i < x1 / 1.25; i++) { const k = i * 2 + (c > 0 ? 1 : 0), x = (i + fixe(k, 51) * 0.8) * 1.25; planter('fougere', x, zJungle(x) + c * (1.75 + 1.7 * fixe(k, 53)), 0.4 + 0.45 * fixe(k, 52), P.trait, k, 0.5); }
@@ -3549,7 +3619,7 @@
       if (b >= C.fin + 2 && (tps + k) % 2 === 0) hop = 0.28 * 4 * fb * (1 - fb);
       const cap = tourner(capJungle(p[0]) + Math.PI * demi(E2), versNous(p), nouveau ? 1 - entre01((b - ne - 0.6) / 0.2) : lisse(entre01((b - C.fin - 0.6) / 0.8)));
       poser(p, () => tigre3(V, [p[0], hop, p[2]], sc * (b < ne + 0.3 ? rebond((b - ne) / 0.3) : 1), al, cap, 2 * Math.PI * (dC + k * 0.37 + (arrive > 0 ? 1.2 * arrive : 0) + 1.5 * venu), vite, P, { suit, assis: nouveau ? 1 - lisse(entre01((b - ne - 0.55) / 0.25)) : lisse(entre01((b - C.fin - 1) / 0.6)), penche, decal: k + 1 }), -0.05);
-      if (b >= ne + 0.15 && b < ne + 1.3) poser(p, () => { const q = V.pt([p[0], sc * 1.35, p[2]]); if (q) bulle('MIAOU !', Math.max(H * 0.14, Math.min(W - H * 0.14, q[0] + q[2] * 0.4)), Math.max(H * 0.17, q[1] - H * 0.045), H * 0.03, P, false, b < ne + 0.4 ? rebond((b - ne - 0.15) / 0.25) : 1); }, -30);
+      if (b >= ne + 0.15 && b < ne + 1.6) poser(p, () => { const q = V.pt([p[0], sc * 1.35, p[2]]); if (q) bulle('MIAOU !', Math.max(H * 0.14, Math.min(W - H * 0.14, q[0] + q[2] * 0.4)), Math.max(H * 0.17, q[1] - H * 0.045), H * 0.03, P, false, b < ne + 0.4 ? rebond((b - ne - 0.15) / 0.25) : 1 - lisse(entre01((b - ne - 1.35) / 0.25))); }, -30);
     });
     // le chat : il arrive en courant, file, se retourne face à la Bête ; à la fin, il s'assoit
     const capC = tourner(capJungle(xC) + Math.PI * demi(), versNous(pC), repos), alC = allureJungle(N, dC);
@@ -3568,7 +3638,7 @@
         }
         if (R > 1) embTigre(q[0], q[1] - 0.08 * R, R, P, 64 * n + (v < 1 ? 16 + 4 * v : 32 + 4 * Math.min(1, v - 1)), true);
       }, -0.7);
-      if (v < 1.15) poser(tete, () => { const T2 = H * 0.05, d = V.pt(placeBete(Math.min(k, 2), b)), c = sens > 0 || !d || d[0] < q[0] ? 1 : -1; bulle('GRAOU !', Math.max(T2 * 3.2, Math.min(W - T2 * 3.2, q[0] + c * (R * 1.5 + T2 * 1.7))), Math.max(H * 0.2, q[1] - R * 1.9), T2, P, true, v < 0.3 ? rebond(v / 0.3) : 1); }, -40);
+      if (v < 1.25) poser(tete, () => { const T2 = H * 0.05, d = V.pt(placeBete(Math.min(k, 2), b)), c = sens > 0 || !d || d[0] < q[0] ? 1 : -1; bulle('GRAOU !', Math.max(T2 * 3.2, Math.min(W - T2 * 3.2, q[0] + c * (R * 1.5 + T2 * 1.7))), Math.max(H * 0.2, q[1] - R * 1.9), T2, P, true, v < 0.3 ? rebond(v / 0.3) : 1 - lisse(entre01((v - 1) / 0.25))); }, -40);
     }
     objets.sort((a, z) => z[0] - a[0]).forEach(o => o[1]());
     // à la fin, il pleut des cœurs et des étoiles
@@ -3665,7 +3735,7 @@
   };
   // Le jeu commence au premier 1 de la boucle (une mesure multiple de huit depuis le START) ; le temps dans le jeu est
   // négatif tant qu'on l'attend.
-  const departSurf = () => Math.ceil(S.sceneDepuis / 8) * 8;
+  const departSurf = () => Math.ceil((S.sceneDepuis - S.debut) / 8) * 8 + S.debut;
   function tempsSurf(pas) {
     const B = pas / 4 - departSurf() * 4;
     return B < 0 ? B : B % (SURF.mesures * 4);
@@ -3790,13 +3860,15 @@
     const lead = houleSurf(m.tb2, Math.floor((pasF - 40 / C.v - 16) / 16), Math.floor((pasF + C.R / C.v + 16) / 16)), basse = houleSurf(m.tb1, Math.floor((pasF - 40 / C.v - 16) / 16), Math.floor((pasF + C.R / C.v + 16) / 16));
     const mer = merSurf(lead, basse, B, pasF), enTube = B >= C.tube && B < C.sortie + 2;
     if (B >= C.sortie && uneFois('surf', S.sceneDepuis + '/' + tour) && S.glitch) S.rafale = S.pos + 1.5;
+    if (tour > 0 && B < 0.5 && uneFois('surf-tour', S.sceneDepuis + '/' + tour) && S.glitch) S.rafale = S.pos + 2;      // choisi à la main, il recommence : par un glitch
 
     // le chat : sur l'eau, il godille ; la planche suit la pente de la vague
     const surfe = lisse(entre01((B - C.debout - 1) / 3)) * (1 - lisse(entre01((B - 82) / 3)) * (1 - lisse(entre01((B - 104) / 3))));
     const cap0 = mouvement(CAP_SURF, B0)[0], cap = cap0 + 0.34 * surfe * Math.cos(Math.PI * B / 8), zC = 0.9 * surfe * Math.sin(Math.PI * B / 8), av2 = [Math.cos(cap), Math.sin(cap)];
     const eau = pas => {      // la planche posée sur l'eau : sa hauteur, sa pente, son dévers ; en moyenne autour de chaque point (cinq places, toutes décalées), pour qu'une crête la soulève au lieu de la faire sauter
       const h = (a, b) => mer.haut(a * av2[0] + b * av2[1], zC + a * av2[1] - b * av2[0], pas), moy = (a, b) => [0, -2, 1, 2, -1].reduce((s, l, k) => s + h(a + 0.11 * (k - 2), b + 0.11 * l) / 5, 0), yt = moy(-0.58, 0), yn = moy(0.58, 0);
-      return { y: Math.min(moy(0, 0), (yt + yn) / 2) + 0.03, a: Math.max(-0.5, Math.min(0.5, Math.atan2(yn - yt, 1.16))), d: Math.max(-0.4, Math.min(0.4, Math.atan2(moy(0, -0.3) - moy(0, 0.3), 0.6) * 0.7)) };
+      const bord = x => [-0.3, -0.15, 0, 0.15, 0.3].reduce((s, l) => s + mer.haut(x + l, zC, pas) / 5, 0), creux = Math.min(bord(-1.1), bord(1.1)) - 0.2;      // un creux étroit entre deux crêtes (un silence d'une double croche) : la planche l'enjambe, et le chat ne disparaît pas sous l'eau
+      return { y: Math.max(creux, Math.min(moy(0, 0), (yt + yn) / 2)) + 0.03, a: Math.max(-0.5, Math.min(0.5, Math.atan2(yn - yt, 1.16))), d: Math.max(-0.4, Math.min(0.4, Math.atan2(moy(0, -0.3) - moy(0, 0.3), 0.6) * 0.7)) };
     };
     const ici = eau(pasF);
     let y = ici.y, ang = ici.a, vrille = 0, accroupi = 0, envol = null;
@@ -4017,9 +4089,9 @@
       g.font = POLICE(taille);
       let lm = g.measureText(mot).width;
       if (lm > W * 0.8) { taille *= W * 0.8 / lm; g.font = POLICE(taille); lm = g.measureText(mot).width; }
-      const bx = lm / 2 + taille * 0.45, bh = taille * 1.15;
+      const bx = lm / 2 + taille * 0.45, bh = taille * 1.15, accent = taille * 0.17;
       g.save(); g.translate(W / 2, H * 0.3); g.rotate(-0.04); g.scale(k, k);
-      g.fillStyle = P.c[0]; g.fillRect(-bx, -bh / 2, bx * 2, bh);
+      g.fillStyle = P.c[0]; g.fillRect(-bx, -bh / 2 - accent, bx * 2, bh + accent);
       g.fillStyle = '#000'; g.textAlign = 'center'; g.fillText(mot, 0, taille * 0.36);
       g.restore(); g.textAlign = 'start';
     }
@@ -4184,7 +4256,7 @@
   const PLANS_REVES = [
     [0, 0.14, 0.07, 10, 0, 1.08, 0, -2, 0.6, 0.2], [5, -0.05, 0.03, 9.4, 0.3, 1.05, 0, -1.6, 0.61, 0.2], [8.5, 0, -0.06, 8.4, 1.2, 0.95, 0, -0.3, 0.62, 0.25], [14, 0.2, -0.15, 8.4, 1.5, 0.95, 0, 0, 0.62, 0.3], [22, 0.15, 0.12, 8, 0.8, 1.05, 0, 0, 0.57, 0.3], [28, 0.1, 0.26, 8.6, 0.9, 1.05, 0, 0, 0.55, 0.35],
     [33, 0.3, 0.62, 9.4, 0.6, 1, 0, 0, 0.54, 0.55], [40, 3.1, 1.26, 11.6, 0, 0.92, 0, 0, 0.57, 1], [47, 6.1, 0.7, 9.4, 0.5, 1, 0, 0, 0.55, 0.6], [52, PI2 + 0.5, 0.06, 8, 0.9, 1.02, 0, 0, 0.57, 0.35], [58, PI2 + 0.15, -0.42, 7.6, 2.2, 0.8, 0, 0, 0.62, 0.35], [64, PI2 - 0.1, -0.08, 9, 0.9, 1.02, 0, 0, 0.56, 0.4],
-    [72, PI2 + 0.3, 0.14, 9.4, 0.7, 1.02, 1.3, 0, 0.53, 0.4], [80, PI2 + 0.5, 0.04, 9.6, 0.7, 1.02, Math.PI, 0, 0.52, 0.4], [88, PI2 + 0.2, 0, 9.4, 0.7, 1.02, 5, 0, 0.53, 0.4], [95, PI2 + 0.1, -0.2, 8.6, 1.4, 0.92, PI2, 0, 0.6, 0.4], [100, PI2 + 0.1, -0.56, 8, 3.2, 0.82, PI2, 0, 0.62, 0.4], [106, PI2, -0.3, 9, 2.8, 0.95, PI2, 0, 0.58, 0.7],
+    [72, PI2 + 0.3, 0.14, 9.4, 0.7, 1.02, 1.3, 0, 0.53, 0.4], [80, PI2 + 0.5, 0.04, 9.6, 0.7, 1.02, Math.PI, 0, 0.52, 0.4], [88, PI2 + 0.2, 0, 9.4, 0.7, 1.02, 5, 0, 0.53, 0.4], [95, PI2 + 0.1, -0.2, 8.6, 1.4, 0.92, PI2, 0, 0.6, 0.4], [100, PI2 + 0.1, -0.5, 8.4, 3, 0.82, PI2, 0, 0.56, 0.4], [106, PI2, -0.3, 9, 2.8, 0.95, PI2, 0, 0.58, 0.7],
     [111, PI2 - 0.1, -0.02, 10.6, 3.2, 1.08, PI2, 0, 0.5, 1], [114.5, PI2 + 0.05, 0.14, 11.4, 3.7, 1.08, PI2, 0, 0.44, 1], [121, PI2 + 0.3, 0.26, 12.2, 3.6, 1.08, PI2, 0, 0.45, 1], [128, PI2 - 0.2, 0.18, 12.4, 3.6, 1.08, PI2, 0, 0.45, 1],
   ];
   function sceneMoutons(P, pasF) {
@@ -4194,6 +4266,7 @@
     const teinte = P.c[0] !== P.trait ? P.c[0] : JAUNE;   // le mouton qui rue : la couleur de la palette, ou, quand elle est crème, le jaune des yeux du chat
     const parties = [32, 64, 96, C.lune].filter(e => B >= e).length;   // une rafale de glitchs à chaque partie, une plus longue dans la Lune
     if (parties && uneFois('reves', S.sceneDepuis + '/' + tour + '/' + parties) && S.glitch) S.rafale = S.pos + (parties === 4 ? 1.5 : 0.5);
+    if (tour && B < 0.5 && uneFois('reves-tour', S.sceneDepuis + '/' + tour) && S.glitch) S.rafale = S.pos + 2;      // choisi à la main, il recommence : par un glitch
 
     const [cote, tangage, dist, vy, f, roulis, vx, cy, milieu] = mouvement(PLANS_REVES, B), large = Math.max(1, (1.15 + 0.35 * lisse(entre01((B - 104) / 8))) / (W / H));
     const aC = angleCamera(B), rho = C.rayon * (1 - milieu), recul = dist * large, yCam = C.monte * cameraReves(B), lune = luneReves(B);
@@ -4275,6 +4348,8 @@
       const p = va(m.p, Y, houle(k, B) + leve);
       poser(p, () => mouton3(V, p, w * sc, axesChat(m.cap, cabre, m.penche), P, { teinte: rue(k) ? teinte : null, e: ecraseReves(k, B), foulee: m.foulee }), 0.3);
     }
+    // chaque fois qu'il se pose, un rond s'ouvre autour du mouton, comme sur l'eau
+    if (B >= C.depart && B < C.lune) { let k = 0; while (MARCHES[k + 1] <= B) k++; const age = B - MARCHES[k]; if (age < 0.9) { const c = va(moutonReves(k, B).p, Y, -0.45), v = age / 0.9; poser(c, () => { g.beginPath(); if (V.chemin(cercle3(c, 0.7 + 1.7 * Math.sqrt(v), undefined, undefined, 32), true)) { g.strokeStyle = rgba(rue(k) ? teinte : JAUNE, 0.9 * (1 - v) * Math.min(1, 0.35 + 5 * Math.abs(V.av[1]))); g.lineWidth = Math.max(1.5, lw * (2.6 - 1.6 * v)); g.stroke(); } }, 0.8); } }
     // autour de la Lune : la ronde des moutons, un de plus à chaque temps ; un tour en seize temps, et de petits bonds
     if (B >= C.lune) for (let j = 1; j <= 15; j++) {
       const age = B - (C.lune - 1 + j); if (age < 0) continue;
@@ -4549,7 +4624,7 @@
   const PLANS_FLIPPER = [
     [0, -0.3, 0.26, 1.42, 0.86, 0.23, 0.62, 1, 0.57], [4, -0.26, 0.22, 1.32, 0.88, 0.23, 0.66, 1, 0.57], [6, -0.2, 0.55, 3.6, 0.3, 0.1, 1.9, 1.05, 0.55], [8.5, -0.14, 0.84, 5.05, 0, 0, 1.95, 1.1, 0.57], [14, 0.12, 0.8, 4.95, 0, 0, 1.95, 1.1, 0.57],
     [19, -1.4, 1.4, 3.8, 0, 0, 2.02, 1.1, 0.52], [23.5, -1.62, 1.36, 3.7, 0, 0, 2.02, 1.1, 0.52], [27.5, -1.35, 0.32, 2.4, 0, 0.12, 2.35, 1.05, 0.56], [31, -0.75, 0.27, 2.2, 0, 0.14, 2.2, 1.05, 0.56],
-    [34, -0.2, 0.36, 2.35, 0, 0.12, 1.25, 1, 0.58], [43, 0.3, 0.38, 2.35, 0, 0.12, 1.3, 1, 0.58], [50, 0.8, 0.55, 2.5, 0, 0.08, 1.65, 1, 0.56], [55.5, 0.32, 0.45, 2.3, 0, 0.2, 2.6, 1, 0.56], [58.8, 0.05, 0.48, 1.55, 0, 0.36, 3.3, 0.92, 0.56], [61, 0, 0.24, 1, 0, 0.42, 3.5, 0.8, 0.56], [62.4, 0, 0.13, 0.9, 0, 0.44, 3.5, 0.78, 0.56],
+    [34, -0.2, 0.36, 2.35, 0, 0.12, 1.25, 1, 0.58], [43, 0.3, 0.38, 2.35, 0, 0.12, 1.3, 1, 0.58], [50, 0.8, 0.55, 2.5, 0, 0.08, 1.65, 1, 0.56], [55.5, 0.32, 0.45, 2.3, 0, 0.2, 2.6, 1, 0.56], [58.8, 0.05, 0.48, 1.55, 0, 0.36, 3.3, 0.92, 0.56], [61, 0, 0.24, 1, 0, 0.42, 3.5, 0.72, 0.6], [62.4, 0, 0.13, 0.9, 0, 0.44, 3.5, 0.7, 0.62],
     [65, -0.1, 0.6, 2.3, 0, 0.28, 2.8, 0.97, 0.56], [68, -0.5, 0.62, 4.6, 0, 0, 1.95, 1.1, 0.56], [73.5, -1.7, 0.3, 4.5, 0, 0, 1.95, 1.1, 0.56], [80, -Math.PI, 0.56, 4.8, 0, 0, 1.95, 1.1, 0.55], [86.5, -4.6, 0.32, 4.5, 0, 0, 1.95, 1.1, 0.56], [92, -6, 0.75, 4.9, 0, 0, 1.95, 1.1, 0.57],
     [97, -6.2, 0.6, 3.8, 0, 0.15, 2.1, 1.05, 0.56], [102.5, -6.24, 0.5, 3, 0, 0.25, 2.2, 1, 0.56], [104.2, -6.28, 0.42, 2.2, 0, 0.3, 1.9, 1, 0.56], [105.2, -6.28, 0.34, 1.6, 0, 0.42, 3, 1, 0.55], [106, -6.28, 0.2, 1, 0, 0.42, 3.5, 1, 0.55], [107, -6.28, 0, 0.45, 0, 0.42, 4.05, 1, 0.55],
     [107, -9.36, 0.8, 3.4, 0, 0.1, 1.5, 1, 0.52], [110, -9.38, 0.26, 1.5, 0, 0.3, 0.42, 1, 0.66], [113, -9.52, 0.2, 1.38, 0, 0.3, 0.42, 1, 0.66], [117.5, -10.95, 0.72, 2.2, 0, 0.06, 1.15, 1, 0.55], [122, -12.35, 0.92, 2.3, 0, 0, 1.45, 1, 0.55], [128, -12.866, 0.26, 1.42, 0.86, 0.23, 0.62, 1, 0.57],
@@ -4782,7 +4857,8 @@
       if (age > 1.2 || cp.quoi === 'bumper' || cp.quoi === 'sling') continue;
       const grand = cp.quoi === 'porte', q = pt(cp.x, cp.z, cp.h + (grand ? 0.12 + 0.15 * age : 0.25 + 0.4 * age)), a = 1 - lisse(entre01((age - 0.7) / 0.5));
       if (!q) continue;
-      g.font = POLICE(H * (grand ? 0.042 : 0.03)); g.lineJoin = 'round'; g.lineWidth = H * (grand ? 0.008 : 0.006);
+      const gros = 0.25 + 0.75 * rebond(entre01(age / 0.3));      // le nombre éclate sur le temps
+      g.font = POLICE(H * (grand ? 0.095 : 0.052) * gros); g.lineJoin = 'round'; g.lineWidth = H * (grand ? 0.014 : 0.009) * gros;
       g.strokeStyle = rgba('#000000', 0.8 * a); g.strokeText(milliers(cp.points), q[0], q[1]); g.fillStyle = rgba(grand ? JAUNE : P.trait, a); g.fillText(milliers(cp.points), q[0], q[1]);
     }
     g.textAlign = 'start'; g.textBaseline = 'alphabetic';
@@ -4794,7 +4870,7 @@
 
     // le panneau, suspendu à deux câbles ; pendant la deuxième partie, il épelle PARADIS, lettre après lettre
     let texte = 'ON LANCE !', depuis = 0;
-    for (const [d, mot] of [[6, 'ÇA CHAUFFE !'], [32, ''], [C.ouvre, "C'EST OUVERT !"], [C.multi, 'TROIS BILLES !'], [96, 'ON MONTE !'], [C.bonus, 'BONUS'], [C.rejoue, 'ON REJOUE !']]) if (B >= d) { texte = mot; depuis = d; }
+    for (const [d, mot] of [[6, 'ÇA CHAUFFE !'], [32, ''], [C.ouvre, "C'EST OUVERT !"], [C.multi + 4, 'TROIS BILLES !'], [96, 'ON MONTE !'], [C.bonus, 'BONUS'], [C.bonus + 6, 'ON REJOUE !']]) if (B >= d) { texte = mot; depuis = d; }
     // au milieu ; s'il y touchait le titre du morceau, à droite du titre, ou, sur un écran trop étroit, dessous
     const NB = 14, hp = H * 0.045, m = M[S.morceau];
     const finTitre = S.piste && S.morceauConnu ? W * 0.035 + hp * (m.num.length * 0.75 + 0.35 + [...m.titre].length * 1.05) : 0;
@@ -4863,10 +4939,13 @@
   // Les lettres des titres se préparent d'avance, une à la fois, pour qu'aucune image n'attende ; Jost arrivée, on retrace.
   function preparerLettres() {
     const file = [...new Set(M.map(m => m.titre.toUpperCase()).join('').replace(/\s/g, ''))];
-    const suite = () => { if (file.length) { glyphe(file.pop(), POLICE); setTimeout(suite, 40); } };
+    const suite = () => {
+      if (file.length) { glyphe(file.pop(), POLICE); setTimeout(suite, 40); }
+      else { g.save(); g.font = POLICE(40); g.measureText('✺☀♡♥∿'); g.restore(); lettresPretes = true; }      // les signes que la police n'a pas : le navigateur les cherche une fois, longtemps ; mieux vaut maintenant qu'en entrant dans la première scène
+    };
     setTimeout(suite, 500);
   }
-  if (document.fonts) document.fonts.load('bold 40px Jost').then(() => { GLYPHES.clear(); preparerLettres(); }).catch(preparerLettres); else preparerLettres();
+  if (document.fonts) document.fonts.load('bold 40px Jost').then(() => { GLYPHES.clear(); ECRITS.clear(); RANGEES.clear(); preparerLettres(); }).catch(preparerLettres); else preparerLettres();
   function glyphe(c, police) {
     const cle = police(1) + c;
     if (GLYPHES.has(cle)) return GLYPHES.get(cle);
@@ -4875,6 +4954,10 @@
     const cap = x.measureText('H').actualBoundingBoxAscent, mes = x.measureText(c), l = mes.width, av = Math.max(0, mes.actualBoundingBoxLeft);
     const w = t.width = Math.ceil(av + Math.max(l, mes.actualBoundingBoxRight) + 2 * m), h = t.height = Math.ceil(cap * 1.75 + 2 * m), x0 = m + av, y0 = Math.round(cap * 1.4 + m);
     x.font = police(T); x.fillStyle = '#fff'; x.fillText(c, x0, y0);
+    if (police === HELVETICA) {      // sans Helvetica Neue (Windows, Ubuntu), les lettres du nom sont plus maigres : on les épaissit jusqu'à celles de l'affiche
+      const I = x.measureText('I'), gras = 0.175 * cap - I.actualBoundingBoxLeft - I.actualBoundingBoxRight;
+      if (gras > 1) { x.strokeStyle = '#fff'; x.lineWidth = Math.min(gras, 2 * m - 2); x.lineJoin = 'miter'; x.strokeText(c, x0, y0); }
+    }
     const d = x.getImageData(0, 0, w, h).data, A = (i, j) => d[4 * (j * w + i) + 3] / 255 - 0.5, suite = new Map(), ou = new Map();
     // les bords passent entre les pixels pleins et les vides ; chaque morceau de bord mène au suivant
     const coin = (i, j, vertical) => {
@@ -5289,7 +5372,7 @@
       [8.6, u => ({ p: vers(P1, P2, u), cap: Math.PI + 0.06, pose: galop((P1[0] - P2[0]) * u * 2.6, 0.55), yeux: 'ouvert', bouche: '', salle: 0.6 })],
       [9.8, reste(P2, Math.PI + 0.1, { ...POSES_FACADE.guet, hu: 0.4, tu: 0.2, tf: 0.45 }, { yeux: 'ouvert', salle: 0.3, tangage: -0.25 })],
       [11.2, reste(P2, Math.PI + 0.7, PC.assis, { yeux: 'joie', bouche: 'rire', salle: 0.5 })], [12.6, saute(P2, lit, 1.5)],
-      [14.2, (u, x) => ({ p: lit, cap: Math.PI + 2 * Math.PI * lisse(u), pose: galop(u * 9, 0.35), yeux: 'ouvert', salle: 0.4 })],
+      [14.2, (u, x) => ({ p: lit, cap: Math.PI + 2 * Math.PI * lisse(entre01((x - 12.85) / 1.35)), pose: galop(u * 9, 0.35), yeux: 'ouvert', salle: 0.4 })],
       [1e9, reste(lit, Math.PI, PC.dort, (u, x) => { const k = (x - 14.2) % 32, oeil = x > 20 && k > 24 && k < 27; return { yeux: oeil ? ['ouvert', 'dort'] : 'dort', salle: 0.95, zz: entre01((x - 15) / 2) * (oeil ? 0 : 1) }; })],
     ];
     const chat = jouer(role, t), e = { ...planDe(PLANS_FIN, t), lettres: {}, cote: basculeDe(Math.min(t, 16)), chat };
@@ -5319,15 +5402,17 @@
     const F = FACADE, c0 = e0.chat, d = c0 && e0.point.p[0] > c0.p[0] + 0.3 ? 1 : -1, ici = c0 ? c0.p : [2, F.h, 0], Q = [ici[0] + d * 3.6, Math.max(F.h, ici[1]) + 2.1, -1.6];
     const ou = x => vers(vers(e0.point.p, [(e0.point.p[0] + Q[0]) / 2, Q[1] + 1.4, -1.6], lisse(entre01(x / 0.32))), Q, lisse(entre01((x - 0.12) / 0.5)));
     const w = lisse(entre01((b - 0.35) / 1.2)), cam = e0.cam.map((v, i) => { const but = [Q[0] - d * 0.9, Q[1] + 0.5, Q[2], 9.2, -d * 0.4, 0.04, 0.9, 0.5][i]; return i === 3 ? Math.exp(Math.log(v) + (Math.log(but) - Math.log(v)) * w) : v + (but - v) * w; });
-    const e = { ...e0, cam, relief: Math.max(e0.relief, lisse(entre01(b / 0.6))), nuit: 0, secousse: 0, lettres: {}, etoiles: false, diodeRouge: null, point: { p: ou(b), a: 1, r: F.r * (1 + 0.5 * battre(b * 2, 4)), trace: tracer3(ou, b, 10, 0.04) }, diode: k => (Math.abs(k - 7.5) < b * 8 ? 1 : 0) };
+    const e = { ...e0, cam, relief: Math.max(e0.relief, lisse(entre01(b / 0.6))), nuit: (e0.nuit || 0) * (1 - lisse(entre01(b / 0.7))), secousse: 0, lettres: {}, etoiles: false, diodeRouge: null, point: { p: ou(b), a: 1, r: F.r * (1 + 0.5 * battre(b * 2, 4)), trace: tracer3(ou, b, 10, 0.04) }, diode: k => (Math.abs(k - 7.5) < b * 8 ? 1 : 0) };
     const lancer = entre01((b - 1) / 0.6);
     RANG.forEach((i, k) => { const m = (e0.lettres && e0.lettres[i]) || {}; e.lettres[i] = { t: (m.t || 0) * (1 - lisse(entre01(b / 0.8))), saut: (m.saut || 0) * (1 - b) + 2.6 * lancer * lancer + 0.12 * k * lancer }; });
     if (c0) {
       const cap = d > 0 ? -0.3 : Math.PI + 0.3, guet = { ...c0, p: ici, cap, cabre: 0.05 * Math.sin(b * 34) * entre01((b - 0.3) / 0.2), pose: meler(c0.pose, POSES_FACADE.guet, lisse(entre01(b / 0.3))), yeux: 'rond', bouche: '', vise: ou(b), zz: 0, penche: 0, derriere: false };
       if (b < 0.85) { const a = c0.cap || 0, dd = Math.atan2(Math.sin(cap - a), Math.cos(cap - a)); guet.cap = a + dd * lisse(entre01(b / 0.3)); e.chat = guet; }
-      else e.chat = { ...saute(ici, [Q[0] - d * 1, Q[1] - 1.1, Q[2]], 0.9)(entre01((b - 0.85) / 0.75)), cap };
+      else e.chat = { ...bondir(saute(ici, [Q[0] - d * 1, Q[1] - 1.1, Q[2]], 0.9), b - 0.85, 0.75, false), cap };
     }
-    return dessinerFacade(P, e);
+    const V = dessinerFacade(P, e);
+    if (e.nuit > 0) nuitFacade(V, e);
+    return V;
   }
   // la boule : le point, immense, le chat en plein vol devant lui, et les lettres du nom qui volent en éclats
   const ECLATS = [[2.55, 0.9, 0.3], [-2.35, 0.75, 0.5], [0, 0, 0], [2.05, 0.55, -0.2], [0.62, 0.8, 0.4], [-0.68, 0.7, -0.3], [-0.1, 0.95, 0.2]];
@@ -5436,7 +5521,7 @@
   function sceneCarton(P, u, monde) {
     const T = leTitre(motTitre()), F = TITRE3, h = F.h, [cx, cy, cz] = T.C, n = T.L.length, trouee = T.io >= 0, lz = Math.log(T.cadre), fin = Math.log(1.45 / Math.hypot(1 / T.rx, H / W / T.ry));
     const [zoom, lacet, tangage] = mouvement([[-0.5, Math.log(0.42), 0, 0], [0, Math.log(0.5), 0, 0], [1.8, lz, -0.2, 0.05], [4.5, lz - 0.03, 0.22, 0.08], [8.3, lz - 0.1, -0.16, 0.1], [12, fin, 0, 0], [12.7, fin - 0.7, 0, 0]], u), vu = Math.exp(zoom), loin = u < 6 ? entre01((vu - 0.5) / (T.cadre - 0.5)) : entre01((vu - Math.exp(fin)) / (T.cadre * 0.9 - Math.exp(fin))), prof = u < 6 ? 0 : F.prof * lisse(entre01((u - 9.5) / 2.5));
-    const cam = [cx * (1 - loin), cy + (h * 0.51 - cy) * loin, prof, zoom, lacet, tangage, 0.9, 0.5];
+    const cam = [cx * (1 - loin), cy + (h * 0.51 - cy) * loin, prof, zoom, lacet, tangage, 0.9, 0.5, 0.5 + 0.33 * lacet * loin];      // vu de biais, le mot glisse vers le bord : on le recentre
     // les autres lettres se dressent, de proche en proche, sur les croches (les doubles croches, si le mot est long)
     const ordre = T.L.map((q, i) => i).filter(i => i !== T.io).sort((a, b) => Math.abs(T.L[a].m - cx) - Math.abs(T.L[b].m - cx)), pas = n > 7 ? 0.25 : 0.5, lettres = {};
     ordre.forEach((i, k) => { const v = (u - 1 - k * pas) / 0.6; lettres[i] = { couche: v <= 0 ? Math.PI / 2 : Math.PI / 2 * (1 - rebond(Math.min(1, v))) }; });
@@ -5503,7 +5588,7 @@
     const lettres = {}, k0 = Math.floor(b * 2);
     for (let i = 0; i < n; i++) { const d = ((k0 - i) % n + n) % n, v = d * 0.5 + b * 2 % 1 * 0.5; if (v < 1.2 && i !== T.io) lettres[i] = { saut: v < 0.5 ? 0.42 * 4 * (v / 0.5) * (1 - v / 0.5) : 0, coul: meleCouleur(P.trait, ['#df4a30', '#ee8c2b', '#f1c83e'][(k0 - d + 300) % 3], Math.exp(-2.6 * v)) }; }
     if (T.io >= 0) lettres[T.io] = { ecrase: -0.05 * S.kick };
-    dessinerTitre(P, { T, cam: mouvement(plans, B), lettres, chats, dg: deguisement(), point: { p: ou(b), r: 0.14, trace: tracer3(ou, b, 20, 0.03) }, enseigne: emb && (B < 14 || B >= 57) ? [emb, 0, h + 0.55 * T.cadre * H / W * 0.62 + 0.9, 4, T.cadre * H / W * 0.2] : null });
+    dessinerTitre(P, { T, cam: mouvement(plans, B), lettres, chats, dg: COSTUMES[morceauCle()] || null, point: { p: ou(b), r: 0.14, trace: tracer3(ou, b, 20, 0.03) }, enseigne: emb && (B < 14 || B >= 57) ? [emb, 0, h + 0.55 * T.cadre * H / W * 0.62 + 0.9, 4, T.cadre * H / W * 0.2] : null });
   }
 
   /* ---------- la carte des mondes ---------- */
@@ -5889,15 +5974,31 @@
     }
     g.restore(); return r;
   }
-  function titreIlot(V, c, titre, coul, vu = 1) {
+  function titreIlot(V, c, titre, coul, force, vu = 1) {      // coul, à cette force : la couleur des lettres, sur leur liseré noir
     const D = CARTE.D, bas = [[-D, -D], [D, -D], [D, D], [-D, D]].map(([x, z]) => V.pt([c[0] + x, -1, c[2] + z])), q = V.pt(va(c, Y3, -1)), p = V.pt(va(c, FO3, -D, Y3, -1));
     if (!q || !p || bas.some(b => !b)) return;
     const { lignes, l } = lignesTitre(titre), k = p[2] * CARTE.titre / 100 * Math.min(1, PLACE_TITRE / l) * (titre === '?' ? 1.4 : 1);
     const y = Math.max(...bas.map(b => b[1])) + 0.28 * p[2], larg = k * l / 2;
-    g.save(); g.font = POLICE(100); if ('letterSpacing' in g) g.letterSpacing = '4px';
-    g.globalAlpha = vu * (1 - entre01(1 + Math.max(larg - q[0], q[0] + larg - W, y + (108 * lignes.length - 28) * k - H) / (38 * k)));
-    g.translate(q[0], y); g.scale(k, k); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.strokeStyle = '#000'; g.lineWidth = 26; g.fillStyle = coul;
-    for (const f of ['strokeText', 'fillText']) lignes.forEach((x, i) => g[f](x, 0, 74 + 108 * i)); g.restore();
+    const a = vu * (1 - entre01(1 + Math.max(larg - q[0], q[0] + larg - W, y + (108 * lignes.length - 28) * k - H) / (38 * k)));
+    if (a <= 0) return;
+    const { fond, lettres, l: lt, h: ht } = titreEcrit(lignes, l, coul, k), z = k * lt, h = k * ht;
+    g.save(); g.globalAlpha = a; g.drawImage(fond, q[0] - z / 2, y - 50 * k, z, h); g.globalAlpha = a * force; g.drawImage(lettres, q[0] - z / 2, y - 50 * k, z, h); g.restore();
+  }
+  // Un titre, écrit une fois pour chacune de ses quelques tailles, puis recopié : l'écrire à chaque image, à une taille toujours
+  // nouvelle, coûtait plus cher que tout le reste de la carte. → le liseré noir, les lettres ; l, h : la place prise, en centièmes
+  const ECRITS = new Map();
+  function titreEcrit(lignes, large, coul, k) {
+    const e = Math.min(H / 1080, 2 ** (Math.ceil(2 * Math.log2(Math.max(0.1, k))) / 2)), cle = [lignes.join('|'), Math.round(large), coul, e.toFixed(3)].join('/'); let r = ECRITS.get(cle);
+    if (r) return r;
+    const l = large + 60, h = 108 * lignes.length + 70;      // la place de l'accent de « RÊVES », et de son liseré
+    const [fond, lettres] = ['strokeText', 'fillText'].map(f => {
+      const t = document.createElement('canvas'), x = t.getContext('2d', { willReadFrequently: true }); t.width = Math.ceil(l * e); t.height = Math.ceil(h * e);
+      x.scale(t.width / l, t.height / h); x.font = POLICE(100); if ('letterSpacing' in x) x.letterSpacing = '4px';
+      x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.strokeStyle = '#000'; x.lineWidth = 26; x.fillStyle = f === 'fillText' ? coul : '#000';
+      lignes.forEach((m, i) => { x.fillText(m, l / 2, 124 + 108 * i); if (f === 'strokeText') x.strokeText(m, l / 2, 124 + 108 * i); }); return t;
+    });
+    if (ECRITS.size > 60) ECRITS.clear();
+    ECRITS.set(cle, r = { fond, lettres, l, h }); return r;
   }
   // Le chat ne sort jamais de l'écran : quand il s'approche d'un bord, toute l'image glisse de ce qu'il faut.
   function garder(cam, c) {
@@ -5927,7 +6028,7 @@
       choses.push([d, () => { g.save(); (ILOTS[nom] || ILOTS.autre)(o); g.restore(); g.lineJoin = 'round'; g.lineCap = 'round'; }]);
       // le titre : devant les câbles, et devant les îlots d'à côté (les palmiers cachaient « AMOUR »), mais derrière le chat quand il passe là
       const ch = e.chat ? va(e.chat.p, c, -1) : NUL, passe = Math.max(Math.abs(ch[0]), Math.abs(ch[2])) > D && Math.hypot(...va(ch, FO3, 1.4 * D, Y3, 1.6)) < 4.2;
-      choses.push([passe ? d - 2 : Math.min(d - 2, ...[i - 1, i + 1].filter(j => M[j]).map(j => V.loin(ilot(j)) - 0.02)), () => titreIlot(V, c, e.secrets[i] || a === 0 ? '?' : m.titre, meleCouleur('#000000', P.trait, 0.42 + 0.56 * a), e.plonge && i !== e.ici ? 1 - e.plonge : 1)]);
+      choses.push([passe ? d - 2 : Math.min(d - 2, ...[i - 1, i + 1].filter(j => M[j]).map(j => V.loin(ilot(j)) - 0.02)), () => titreIlot(V, c, e.secrets[i] || a === 0 ? '?' : m.titre, P.trait, 0.42 + 0.56 * a, e.plonge && i !== e.ici ? 1 - e.plonge : 1)]);
       // le câble vers le suivant : allumé, il porte un signal, sur chaque temps
       if (i < dernierLie) choses.push([Math.max(d, V.loin(ilot(i + 1))) - 1.9, () => {
         const pts = cableCarte(i), n = Math.round(40 * e.fils[i]), coul = FILS[i % 4], k2 = (V.pt(pts[20]) || [0, 0, k])[2], sombre = Math.max(a, e.lum[i + 1]) < 0.3 ? 0.14 : 0.26;
@@ -6035,7 +6136,7 @@
     const F = VILLE, m = M[S.morceau], t = pasF, mes = Math.floor(t / 16), dx = F.dx, B = ((t / 4) % 64 + 64) % 64, trait = P.trait, nb = bande();
     const nom = m.tb1.some(p => notes(p).length) ? 'tb1' : 'tb2', [bas, haut] = etendue(m, nom), [bas2, haut2] = etendue(m, 'tb2');
     let ev = voixDe(m[nom], mes - 2, mes + 2);
-    if (!ev.length) { const bd = kicks(); for (let k = mes - 2; k <= mes + 2; k++) for (let i = 0; i < 16; i++) if (bd[i] === 'x') ev.push({ t0: 16 * k + i, t1: 16 * k + i + 2, n: bas, k }); }      // pas de basse : la grosse caisse
+    if (!ev.length) { const bd = kicksEcrits(); for (let k = mes - 2; k <= mes + 2; k++) for (let i = 0; i < 16; i++) if (bd[i] === 'x') ev.push({ t0: 16 * k + i, t1: 16 * k + i + 2, n: bas, k }); }      // pas de basse : la grosse caisse
     for (const e of ev) e.y = F.bas + (e.n - bas) / Math.max(5, haut - bas) * (F.haut - F.bas);
     const R = toitsDuChat(ev, 2.4), air = nom === 'tb1' ? voixDe(m.tb2, mes - 1, mes + 2) : [];
     for (const e of air) e.y = F.air + (e.n - bas2) / Math.max(5, haut2 - bas2) * F.ciel;
@@ -6075,7 +6176,7 @@
       if (!c || c[3] < 4) continue;
       const pose = u > 0 ? meler(PC.groupe, PC.saut, Math.sin(Math.PI * Math.min(1, u * 1.1)) ** 0.7) : galop(tj * Math.PI, 0.95), cible = [(t + 0.9) * dx, F.air + 0.6, F.zAir], d = unit(va(cible, va(p, Y3, 0.6 * F.s), -1));
       let ordre = Math.abs(x - xo); for (const e of ev) if (e.x1 > x - 0.62 * F.s && e.x0 < x + 0.62 * F.s && (e.y < q.y + 0.2 || q.z < -1)) ordre = Math.min(ordre, rang(e));
-      choses.push([ordre - 0.001 * (nb - j), () => felin(V, { p, s: F.s, axes: axesChat(0, u > 0 ? 0.62 * Math.atan2(q.pente, q.large) : 0), pivot: 0.38, pose, trait, dg: deguisement(), decal: j * 0.8, lw: Math.max(1.4, 0.034 * F.s * c[2]), tete: { yeux: u > 0 ? 'rond' : 'ouvert', bouche: u > 0 ? 'rire' : '', salle: 0.42, tangage: j ? 0 : 0.12, vise: j ? null : [d[0], -d[1]] } })]);
+      choses.push([ordre - 0.001 * (nb - j), () => felin(V, { p, s: F.s, axes: axesChat(0, u > 0 ? 0.62 * Math.atan2(q.pente, q.large) : 0), pivot: 0.38, pose, trait, dg: COSTUMES[morceauCle()] || null, decal: j * 0.8, lw: Math.max(1.4, 0.034 * F.s * c[2]), tete: { yeux: u > 0 ? 'rond' : 'ouvert', bouche: u > 0 ? 'rire' : '', salle: 0.42, tangage: j ? 0 : 0.12, vise: j ? null : [d[0], -d[1]] } })]);
     }
     choses.sort((a, b) => b[0] - a[0]).forEach(q => q[1]());
   }
@@ -6095,6 +6196,11 @@
   }
 
   /* ---------- le déroulé, hors des morceaux : l'accueil, les pauses, le départ, la fin ---------- */
+  // Assez longtemps sans musique pour que le set d'avant soit fini, en millisecondes : vingt minutes ; ou cinq, si l'on n'a joué que des bouts de morceaux, de
+  // moins de deux minutes : c'était la balance.
+  const VINGT_MINUTES = 1200000, balance = () => S.plusLong < 120, longueAttente = () => (balance() ? 300000 : VINGT_MINUTES);
+  const silence = () => (S.entracte ? performance.now() + sommeil - S.arretA : 0);      // depuis le STOP
+  const compterJoue = () => { S.plusLong = Math.max(S.plusLong, S.pos * 15 / S.bpm); };
   const enPause = v => ['accueil', 'facade', 'carte', 'fin'].includes(v);      // les écrans d'où part un morceau
   // Leur temps à eux, S.temps, en noires : celui du morceau quand il joue, au double si on le ressent au double (« Encore », que la
   // machine compte à 67) ; et quand rien ne joue, 120 à la minute, quel que soit le dernier tempo.
@@ -6102,7 +6208,11 @@
   function avancerTemps(dt) {
     const d = S.pos - S.posAvant; S.posAvant = S.pos;
     if (S.entracte || S.avantSet) S.temps += S.marche ? dt * 2 : 0;
-    else if (d > 0 && d < 4) S.temps += d / 4 * ressenti();
+    else if (d) {      // un saut (l'onglet était caché, la machine est repartie) ne compte pas ; mais, quoi qu'il arrive, même « Encore » enchaîné, on reste sur les noires du morceau
+      if (d > 0 && d < 4) S.temps += d / 4 * ressenti();
+      const x = S.pos / 4 * ressenti() - S.temps, e = x - Math.round(x);
+      S.temps += e < -0.01 ? e + 1 : e;
+    }
   }
   const temps0 = () => { S.pos = 0; S.posAvant = 0; S.temps = Math.ceil(S.temps); };      // un morceau commence : les noires se recalent sur lui
   // Une pause, depuis le STOP : un gag sur la façade, un autre à chaque fois (32 temps) ; la carte des mondes, où le chat passe au
@@ -6121,7 +6231,7 @@
   // L'état de la façade ou de la carte, à cet instant : ce que l'écran v dessine, et d'où part le prochain START.
   function etatEcran(v) {
     const [quoi, t] = pauseLibre() && v !== 'fin' ? pause() : v === 'facade' && auGag() ? ['gag', S.temps - S.gagDepuis] : [v, S.temps - S.ecranDepuis];
-    const e = quoi === 'fin' ? etatFin(t) : quoi === 'carte' ? etatCarte(t) : quoi === 'gag' ? GAGS[(S.morceauConnu ? S.morceau : S.pauses) % GAGS.length](t) : etatCalme(t);
+    const e = quoi === 'fin' ? etatFin(t) : quoi === 'carte' ? etatCarte(t) : quoi === 'gag' ? GAGS[(S.pauses + 2) % GAGS.length](t) : etatCalme(t);
     if (!S.chat) { e.chat = null; e.etoiles = false; }
     return e;
   }
@@ -6129,8 +6239,9 @@
   function sceneFacade(P) {
     const v = ecranVisible(), e = etatEcran(v), V = dessinerFacade(P, e);
     if (e.etoiles && e.chat) etoilesTete(V, e.chat);
-    if (v === 'fin') { nuitFacade(V, e); panneau(MOTS_DE_FIN, 4 * (S.temps - S.ecranDepuis), 13, P); }
-    else if (v === 'accueil') panneau(SALUTS(), 4 * S.temps, 7, P);
+    const chatDevant = () => { if (e.chat && !e.chat.zz && !e.nuit && V.loin(e.point.p) >= V.loin(e.chat.p) - 0.2) chatFacade(V, P, e.chat); };      // quand il saute, il passe devant le panneau, pas derrière
+    if (v === 'fin') { nuitFacade(V, e); panneau(MOTS_DE_FIN, 4 * (S.temps - S.ecranDepuis), 13, P); chatDevant(); }
+    else if (v === 'accueil') { panneau(SALUTS(), 4 * S.temps, 7, P); chatDevant(); }
     else if (e.relief < 0.98) {
       const tt = H * 0.026;
       g.fillStyle = rgba(P.trait, 0.7 * (1 - e.relief)); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
@@ -6162,11 +6273,11 @@
   // temps la flèche ou le point s'y pose ; cible : le morceau. Le chat plonge un temps après.
   function preparerDepart(v) {
     if (v === 'depart') return { ...S.depart, choix: null };      // il change en route : le chat rebondit
-    S.attente = S.entracte && Date.now() - S.arretA > 300000;
+    S.attente = silence() > longueAttente() ? 2 : +(silence() > 300000);
     if (!enPause(v)) return null;
     const etat = etatEcran(v), c = etat.chat, carte = v === 'carte', rappel = carte && !!etat.fleche;
     if (!etat.point) etat.point = { p: surDiode(etat.diodeRouge >= 0 && etat.diodeRouge < 16 ? etat.diodeRouge : 7), a: 1 };      // caché sous une diode : il en jaillit
-    return { de: 0, boule: true, etat, carte, sens: carte || (c && etat.point.p[0] > c.p[0] + 0.3) ? 1 : -1, pal: S.pal, connu: null, rappel, tirage: rappel, detour: null, choix: null, cible: 0, su: 0, vif: 0 };
+    return { de: 0, boule: true, etat, carte, sens: carte || (c && etat.point.p[0] > c.p[0] + 0.3) ? 1 : -1, pal: S.pal, connu: null, rappel, enPlus: carte && S.dejaStart && S.morceauConnu && albumFini(), fin: v === 'fin', tirage: rappel, detour: null, choix: null, cible: 0, su: 0, vif: 0 };
   }
   const departNeuf = (d, de, connu) => ({ ...d, de, connu, tirage: d.rappel, detour: null, choix: null, su: 0, vif: 0 });
   const PAS_BOULE = 16, PAS_TITRE = 48, PAS_OUVERTURE = 8;      // en doubles croches
@@ -6186,6 +6297,7 @@
     }
     const x = depuisBoule();
     if (x < 0) return;
+    if (S.detecter && !d.connu && coups.length > 24) { reconnaitre(); d.connu = S.morceauConnu; S.detecter = S.repris = true; }      // le titre va paraître : on se contente de ce qu'on a, et on vérifiera
     if (d.connu === null) d.connu = S.morceauConnu && !S.detecter;
     if (!d.vif) d.vif = ressenti();
     if (x < (d.connu ? PAS_TITRE : PAS_OUVERTURE) / d.vif) return;
@@ -6193,18 +6305,14 @@
     if (d.connu) { S.changement = performance.now(); if (S.glitch) S.rafale = S.pos + 2; }      // le petit titre, en haut à gauche, prend le relais
   }
   // À peine parti, un autre tempo que celui du morceau i ? Quelques impulsions ne disent pas encore quel morceau joue, mais elles disent
-  // déjà que ce n'est pas lui (à 2,5 % près au bout d'un demi-temps, puis de plus en plus finement ; jamais plus que reconnaitre). La
-  // pente des moindres carrés : une impulsion en retard ne compte presque pas.
-  function autreTempo(i) {
-    const n = impulsions.length, m = (n - 1) / 2; if (n < 13) return false;
-    let h = 0, v = 0; impulsions.forEach((t, k) => { h += (k - m) * (t - impulsions[0]); v += (k - m) ** 2; });
-    return Math.abs(60000 / (24 * h / v) - M[i].bpm) > Math.max(1.5, M[i].bpm * 0.33 / n);
-  }
+  // déjà que ce n'est pas lui (à 2,5 % près au bout d'un demi-temps, puis de plus en plus finement ; jamais plus que reconnaitre).
+  const autreTempo = i => coups.length >= 13 && Math.abs(2500 / cadence.p - M[i].bpm) > Math.max(1.5, M[i].bpm * 0.33 / coups.length);
   function sceneDepart(P) {
     const d = S.depart, x = tempsDepart(d), t = d.choix ? d.choix + 1 : d.tirage ? 1e9 : 0, b = x - t;
     if (b >= 1.5) sceneBoule(P, b, d.sens, d.etat.habits ? costume(d.choix ? d.cible : d.etat.ici) : null); else if (b < 0) dessinerCarte(P, etatTirage(d, x)); else if (d.carte) departCarte(P, t ? etatTirage(d, t) : d.etat, b); else departFacade(P, d.etat, b);
   }
-  const premiereScene = P => () => { if (S.pops) ciel(P); (DESSIN[S.scene] || sceneTitre)(P, S.pos); };      // ce qu'on voit par le trou
+  const titreSeul = () => ({ de: 4 * Math.floor(S.pos / 4), boule: false, connu: true });      // en plein morceau : le titre, sans le chat, sur le temps
+  const premiereScene = P => () => { if (S.pops && !peintSonCiel(S.scene)) ciel(P); (DESSIN[S.scene] || sceneTitre)(P, S.pos); };      // ce qu'on voit par le trou
   const tempsTitre = () => depuisBoule() / 4 * (S.depart.vif || 1);
   const sceneTitreDepart = P => sceneCarton(P, tempsTitre(), premiereScene(P)), sceneOuvrir = P => sceneOuverture(P, tempsTitre(), premiereScene(P));
   // Un jeu qu'on verra derrière le titre attend la mesure où il s'efface.
@@ -6213,8 +6321,11 @@
   // Les flèches du clavier. → : la suite. D'un écran d'attente, la carte des mondes ; de la carte, le morceau qui vient (si une machine
   // est branchée, c'est son START qui le lance, et Entrée au besoin). ← : en arrière. De la carte, l'écran d'avant ; d'une pause, la
   // façade, puis l'accueil, et le set repart du début. Pendant un morceau, sans machine, le suivant et le précédent ; quand la machine
-  // joue, la carte et retour : une flèche tapée trop tôt, juste avant le STOP, ne change jamais de morceau (la barre le fait).
-  const machineEnMarche = () => S.source === 'midi' && !S.entracte && !S.avantSet;
+  // joue, la carte et retour : une flèche tapée trop tôt, juste avant le STOP, ne change jamais de morceau (la barre le fait). Si elle s'est
+  // éteinte en plein morceau, ← vaut un STOP.
+  const machineEnMarche = () => S.source === 'midi' && S.dejaStart && !S.entracte && !S.avantSet;
+  const avecMachine = () => S.source === 'midi' || machineBranchee() || (S.dejaStart && S.autoMorceau);      // branchée, ou qui l'était au dernier START (éteinte, câble arraché)
+  const morceauEnCours = () => avecMachine() && S.dejaStart && !S.entracte && !S.avantSet;      // parti au START, ou lancé à la main
   // Le morceau de l'îlot où le chat attend : le suivant dans l'ordre du set, parmi ceux qu'on n'a pas encore joués (à défaut, le premier
   // de ceux-là) ; après l'album, le premier des rappels pas encore joués.
   function prochain() {
@@ -6225,25 +6336,36 @@
   function auMorceau() { S.forcage = null; dire('retour'); }
   function avancer() {
     const v = ecranVisible();
-    if (machineEnMarche()) { if (S.depart) dire('le morceau commence'); else if (v === 'carte') auMorceau(); else montrerPause('carte'); }
-    else if (enPause(v) && v !== 'carte') montrerPause('carte');
-    else if (v === 'carte' && (S.source === 'midi' || machineBranchee())) dire('le morceau part au START de la machine (ou avec Entrée)');
+    if (morceauEnCours()) { if (S.depart) dire('le morceau commence'); else if (v === 'carte') auMorceau(); else montrerPause('carte'); }
+    else if (v !== 'carte' && (enPause(v) || avecMachine())) {      // d'un écran d'attente, ou d'une scène montrée en attendant
+      if (v === 'fin' && S.dejaStart && S.morceauConnu) S.stopJoue = true;      // après la fin, même demandée à la main avant le bout de l'album : les rappels
+      montrerPause('carte');
+    } else if (v === 'carte' && avecMachine()) {
+      if (pauseLibre()) { S.ecranDepuis = S.temps - pause()[1]; S.forcage = 'carte'; }      // elle ne faisait que passer : elle reste, la visite continue
+      dire('la carte reste ; le morceau part au START de la machine (ou avec Entrée)');
+    }
     else jouerMorceau(v === 'carte' || !S.morceauConnu ? prochain() : S.morceau + 1);
   }
   function reculer() {
     const v = ecranVisible();
-    if (machineEnMarche()) { if (enPause(v)) auMorceau(); else dire('pour changer de morceau : la barre, touche I'); }
-    else if (!enPause(v)) jouerMorceau(S.morceauConnu ? S.morceau - 1 : M.length - 1);
+    if (morceauEnCours()) {
+      if (enPause(v)) auMorceau();
+      else if (S.perdue) { finirPerdue(); montrerPause('facade'); }      // la machine n'est plus là pour dire STOP
+      else dire('pour changer de morceau : la barre, touche I');
+    } else if (!enPause(v) && avecMachine()) { if (S.dejaStart) auMorceau(); else retourAccueil(); }      // une scène montrée en attendant : l'écran d'avant
+    else if (!enPause(v)) { if (S.morceauConnu) jouerMorceau(S.morceau - 1); else retourAccueil(); }      // rien n'a encore joué : l'accueil
     else if (v === 'accueil') dire('accueil');
     else if (v === 'carte' && S.forcage && (S.avantSet || finAuto())) auMorceau();      // l'accueil ou la fin, d'où l'on venait
     else if (S.forcage !== 'facade') montrerPause('facade');      // toujours deux fois avant l'accueil : une touche tapée par erreur ne perd pas le fil du set
     else retourAccueil();
   }
+  // Le morceau d'une machine éteinte, ou débranchée, sans STOP : il est fini, depuis qu'elle s'est tue.
+  function finirPerdue() { Object.assign(S, { entracte: true, arretA: S.perdue, perdue: 0, avantNote: null, depart: null, detecter: false, pauseDepuis: S.temps }); }
   // L'accueil, comme à l'ouverture de la page : après la balance, par exemple.
   function retourAccueil() {
-    rendreRotation(); S.source = 'interne'; sourceHorloge = null; dernierPulse = 0;
-    Object.assign(S, { avantSet: true, dejaStart: false, entracte: false, forcage: null, morceauConnu: false, detecter: false, autoMorceau: true, stopJoue: false, scene: 'titre', scenesSansJeu: 3, pasDemarrage: 0, marche: true, pal: palDepart });
-    S.joues.clear(); nouveauTirage(); choisirMorceau(premierMorceau); dire('accueil');
+    rendreRotation(); S.source = 'interne'; sourceHorloge = null;
+    Object.assign(S, { avantSet: true, dejaStart: false, entracte: false, forcage: null, arretA: 0, plusLong: 0, perdue: 0, avantNote: null, morceauConnu: false, detecter: false, autoMorceau: true, stopJoue: false, scene: 'titre', scenesSansJeu: 3, pasDemarrage: 0, marche: true, pal: palDepart });
+    S.joues.clear(); S.pauses = 0; nouveauTirage(); choisirMorceau(premierMorceau); dire('accueil');
   }
 
   /* ---------- le jeu de chaque morceau ---------- */
@@ -6267,6 +6389,7 @@
   const jeux = () => [JEUX[morceauCle()] || JEUX.stop].flat();
   const jeu = () => { const liste = jeux(); return liste[S.autreJeu % liste.length]; };
   const enJeu = v => v === 'jeu' || Object.values(JEUX).flat().some(j => j.nom === v);
+  const peintSonCiel = v => enJeu(v) && !['roller', 'match'].includes(v === 'jeu' ? jeu().nom : v);      // les jeux en relief ont leur ciel (ciel3) : l'autre serait peint pour rien
 
   const DESSIN = { titre: sceneTitre, pas: scenePas, trame: sceneTrame, ondes: sceneOndes, soleil: sceneSoleil, mot: sceneMot, jeu: (P, pasF) => jeu().dessin(P, pasF), course: sceneCourse, looping: sceneLooping, roller: sceneRoller, match: sceneMatch, jungle: sceneJungle, surf: sceneSurf, moutons: sceneMoutons, flipper: sceneFlipper, facade: sceneFacade, accueil: sceneFacade, fin: sceneFacade, carte: sceneCarte, depart: sceneDepart, carton: sceneTitreDepart, ouverture: sceneOuvrir };
 
@@ -6307,7 +6430,7 @@
   }
   const nombre7 = (texte, x, y, h) => [...texte].forEach((c, i) => chiffre7(c, x + i * h * 0.75, y, h));
   function dessinerPiste(P) {
-    if (!S.morceauConnu || estFacade(ecranVisible()) || ecranVisible() === 'mot') return;   // la façade reste nue ; « mot » affiche déjà le titre en grand
+    if (!S.morceauConnu || (S.detecter && !S.repris) || estFacade(ecranVisible()) || ecranVisible() === 'mot') return;   // la façade reste nue ; « mot » affiche déjà le titre en grand
     const m = M[S.morceau], h = H * 0.045, x0 = W * 0.035, y0 = H * 0.03;
     for (let k = 0; k < m.num.length; k++) chiffre7(m.num[k], x0 + k * h * 0.75, y0, h);
     // le titre, sur un panneau à volets qui tournent quand le morceau change
@@ -6345,16 +6468,16 @@
     g.font = POLICE(taille);
     let larg = g.measureText(p.texte).width;
     if (larg > W * 0.86) { taille *= W * 0.86 / larg; g.font = POLICE(taille); larg = g.measureText(p.texte).width; }
-    const bx = larg / 2 + taille * 0.45, bh = taille * 1.15, d = H * 0.006 + S.kick * H * 0.01;
+    g.textBaseline = 'alphabetic'; const accent = /[À-ÂÈ-ÊÎÔÙÛ]/.test(p.texte) ? taille * 0.17 : 0, sous = Math.max(0, g.measureText(p.texte).actualBoundingBoxDescent - taille * 0.16), bx = larg / 2 + taille * 0.45, bh = taille * 1.15 + accent + sous, haut = -taille * 0.575 - accent, d = H * 0.006 + S.kick * H * 0.01;      // un peu plus haut, pour l'accent d'un É
     g.save();
     g.translate(W / 2, H * p.y); g.rotate(p.angle); g.scale(k, k);
     if (S.glitch) {
       g.globalCompositeOperation = 'screen';
-      g.fillStyle = rgba(GLITCH[0], 0.7); g.fillRect(-bx + d, -bh / 2, bx * 2, bh);
-      g.fillStyle = rgba(GLITCH[1], 0.7); g.fillRect(-bx - d, -bh / 2 + d * 0.4, bx * 2, bh);
+      g.fillStyle = rgba(GLITCH[0], 0.7); g.fillRect(-bx + d, haut, bx * 2, bh);
+      g.fillStyle = rgba(GLITCH[1], 0.7); g.fillRect(-bx - d, haut + d * 0.4, bx * 2, bh);
       g.globalCompositeOperation = 'source-over';
     }
-    g.fillStyle = p.coul; g.fillRect(-bx, -bh / 2, bx * 2, bh);
+    g.fillStyle = p.coul; g.fillRect(-bx, haut, bx * 2, bh);
     g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     g.fillText(texte, 0, taille * 0.36);
     g.restore();
@@ -6444,24 +6567,30 @@
   }
 
   /* ---------- glitchs et dégradations ---------- */
-  const grainCv = document.createElement('canvas');
-  grainCv.width = grainCv.height = 256;
-  {
-    const gc = grainCv.getContext('2d'), id = gc.createImageData(256, 256);
-    for (let i = 0; i < id.data.length; i += 4) {
-      const v = Math.random() * 255;
-      id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = Math.random() < 0.5 ? 255 : 0;
-    }
-    gc.putImageData(id, 0, 0);
+  // Le grain : des points blancs, plus ou moins transparents. Le grain et les lignes de balayage sont fondus d'avance en une image un
+  // peu plus grande que l'écran, qu'on pose à chaque fois ailleurs : un seul passage, et presque rien à calculer là où la carte
+  // graphique n'aide pas. voileDoux : dans les scènes ; voileFort : sur le titre qui défile.
+  let motifGrain = null, voileDoux = null, voileFort = null, petit = null, pctx = null, copie = null, cctx = null;
+  const toile = (l, h) => { const t = document.createElement('canvas'); t.width = l; t.height = h; return t; };
+  function preparerGrain(r) {      // r : la finesse de l'écran
+    const bruit = toile(256, 256), gc = bruit.getContext('2d'), id = gc.createImageData(256, 256);
+    for (let i = 0; i < id.data.length; i += 4) { id.data[i] = id.data[i + 1] = id.data[i + 2] = 255; id.data[i + 3] = Math.random() < 0.5 ? Math.random() * 255 : 0; }
+    gc.putImageData(id, 0, 0); motifGrain = g.createPattern(bruit, 'repeat');
+    const pas = Math.max(3, Math.round(3 * r)), n = Math.ceil(256 / pas), voile = (a, b) => {      // a : la force du grain ; b : celle des lignes, une tous les « pas » pixels
+      const t = toile(W + 256, H + n * pas), x = t.getContext('2d');
+      x.globalAlpha = a; x.fillStyle = x.createPattern(bruit, 'repeat'); x.translate(0.21, 0.21); x.fillRect(-1, -1, t.width + 2, t.height + 2);
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = b; x.fillStyle = '#000'; for (let y = 0; y < t.height; y += pas) x.fillRect(0, y, t.width, Math.max(1, Math.round(r)));
+      return { t, pas, n };
+    };
+    voileDoux = voile(0.05, 0.22); voileFort = voile(0.08, 0.35);
   }
-  const motifGrain = g.createPattern(grainCv, 'repeat');
-  let motifLignes = null, petit = null, pctx = null;
-
   function grain(alpha, y, h) {
-    const dx = Math.random() * 256, dy = Math.random() * 256;
-    g.save(); g.globalAlpha = alpha; g.globalCompositeOperation = 'screen';
-    g.translate(dx, dy); g.fillStyle = motifGrain; g.fillRect(-dx, y - dy, W, h); g.restore();
+    const dx = Math.floor(Math.random() * 256), dy = Math.floor(Math.random() * 256);
+    g.save(); g.globalAlpha = alpha; g.translate(dx, dy); g.fillStyle = motifGrain; g.fillRect(-dx, y - dy, W, h); g.restore();
   }
+  // Une copie de l'image, d'où l'on tire les bandes et les blocs qui glissent : recopier la toile sur elle-même oblige le navigateur
+  // à la dupliquer tout entière à chaque fois, jusqu'à dix fois par image.
+  function copier() { cctx.drawImage(cv, 0, 0); return copie; }
   function degrader(P) {
     if (!S.glitch) return;
     const rafale = S.pos < S.rafale && !S.depart, fort = ecranVisible() === 'titre';
@@ -6470,10 +6599,10 @@
       const a = (S.pos - S.vhs.debut) / S.vhs.duree;
       if (a > 1 || a < 0) S.vhs = null;
       else {
-        const yb = a * H * 1.2 - H * 0.1, hb = H * 0.07;
+        const yb = a * H * 1.2 - H * 0.1, hb = H * 0.07, im = copier();
         for (let k = 0; k < 6; k++) {
           const y = yb + k * hb / 6;
-          if (y > 0 && y < H) g.drawImage(cv, 0, y, W, Math.min(hb / 6, H - y), hasard(-0.02, 0.02) * W, y, W, Math.min(hb / 6, H - y));
+          if (y > 0 && y < H) g.drawImage(im, 0, y, W, Math.min(hb / 6, H - y), hasard(-0.02, 0.02) * W, y, W, Math.min(hb / 6, H - y));
         }
         grain(0.35, yb, hb);
         g.fillStyle = rgba(P.trait, 0.25); g.fillRect(0, yb, W, Math.max(1, H * 0.002));
@@ -6481,15 +6610,15 @@
     }
     // la rafale : des bandes qui glissent, des blocs qui se déplacent, des couleurs qui s'inversent
     if (rafale || (fort && Math.random() < 0.035)) {
-      const n = 3 + Math.floor(Math.random() * 5);
+      const n = 3 + Math.floor(Math.random() * 5), im = copier();
       for (let k = 0; k < n; k++) {
         const h = H * hasard(0.006, 0.06), y = Math.random() * (H - h);
-        g.drawImage(cv, 0, y, W, h, hasard(-0.06, 0.06) * W, y, W, h);
+        g.drawImage(im, 0, y, W, h, hasard(-0.06, 0.06) * W, y, W, h);
       }
       if (rafale) {
         for (let k = 0; k < 3; k++) {
           const w = H * hasard(0.05, 0.27), h = w * hasard(0.25, 0.85);
-          g.drawImage(cv, Math.random() * (W - w), Math.random() * (H - h), w, h, Math.random() * (W - w), Math.random() * (H - h), w, h);
+          g.drawImage(im, Math.random() * (W - w), Math.random() * (H - h), w, h, Math.random() * (W - w), Math.random() * (H - h), w, h);
         }
         g.globalCompositeOperation = 'difference';
         g.fillStyle = parmi(GLITCH);
@@ -6505,8 +6634,8 @@
       g.imageSmoothingEnabled = false; g.drawImage(petit, 0, 0, W, H); g.imageSmoothingEnabled = true;
     }
     // le grain et les lignes de balayage, toujours là, discrets
-    grain(fort ? 0.08 : 0.05, 0, H);
-    if (motifLignes) { g.globalAlpha = fort ? 0.35 : 0.22; g.fillStyle = motifLignes; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+    const v = fort ? voileFort : voileDoux;
+    g.drawImage(v.t, -Math.floor(Math.random() * 256), -v.pas * Math.floor(Math.random() * v.n));
   }
 
   // Sur chaque temps : peut-être une rafale de glitchs, peut-être des soleils et des étoiles qui surgissent.
@@ -6532,14 +6661,14 @@
   /* ---------- le ciel étoilé, et les étoiles filantes ---------- */
   const ETOILES = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random(), z: hasard(0.15, 1), p: hasard(0, 6.28) }));
   function ciel(P) {
-    const t = performance.now() / 1000, k = W / 1280;
+    const t = performance.now() / 1000, k = W / 1280; let encours = '';
     for (const e of ETOILES) {
       const x = ((((e.x - t * 0.006 * e.z) % 1) + 1) % 1) * W, y = e.y * H * 0.72;
       const r = (0.6 + 1.6 * e.z) * k;
-      g.fillStyle = rgba(e.z > 0.85 ? P.c[0] : P.trait, (0.18 + 0.45 * e.z) * (0.65 + 0.35 * Math.sin(t * 1.7 + e.p)));
-      g.fillRect(x, y, r, r);
+      const coul = e.z > 0.85 ? P.c[0] : P.trait; if (coul !== encours) g.fillStyle = encours = coul;
+      g.globalAlpha = (0.18 + 0.45 * e.z) * (0.65 + 0.35 * Math.sin(t * 1.7 + e.p)); g.fillRect(x, y, r, r);
     }
-    filantes(P);
+    g.globalAlpha = 1; filantes(P);
   }
   function filantes(P) {
     const maintenant = performance.now();
@@ -6618,6 +6747,7 @@
   }
   function changerScene(nom) {
     S.scene = nom; S.sceneDepuis = mesure();
+    if (nom === 'jeu') { S.phrase = null; S.elements = []; }      // un jeu commence l'écran net : ni phrase ni soleil restés de la scène d'avant
     if (nom === 'jeu' && S.pos - 16 * S.sceneDepuis >= 2) S.sceneDepuis++;   // un jeu part sur une mesure entière : il attend la suivante
     if (SCENES.includes(S.forcage)) S.forcage = nom;   // une scène choisie à la main reste à l'écran, même machine arrêtée
     if (S.glitch) S.rafale = S.pos + 2;     // un changement de scène passe par un glitch
@@ -6638,12 +6768,13 @@
   // La touche 0 : la façade ; si elle est déjà là, la carte des mondes, et ainsi de suite.
   function montrerFacade() { const v = ecranVisible(); montrerPause(v === 'facade' || v === 'accueil' ? 'carte' : 'facade'); }
   function montrerPause(v) {
-    if (v === 'facade') S.gagDepuis = enPause(ecranVisible()) ? -1e9 : Math.floor(S.temps);      // en plein morceau : un gag d'abord, comme au STOP
-    S.forcage = v; S.depart = null; dire(v === 'carte' ? 'carte des mondes' : 'façade');
+    if (v === 'facade') { if (enPause(ecranVisible())) S.gagDepuis = -1e9; else { S.gagDepuis = Math.floor(S.temps); S.pauses++; } }      // en plein morceau : un gag d'abord, comme au STOP
+    S.forcage = v; S.depart = null; S.marche = true; dire(v === 'carte' ? 'carte des mondes' : 'façade');
   }
   function basculerFin() {   // l'écran de fin quand on veut ; une deuxième fois, on revient à ce qu'il y avait avant
-    S.depart = null;
+    S.depart = null; S.marche = true;
     if (ecranVisible() === 'fin') {
+      if (S.stopJoue && !S.joues.has(dernierLie) && resteAlbum().length) S.stopJoue = false;      // demandée trop tôt, par erreur, puis → : le set continue
       S.forcage = S.forcage === 'fin' ? S.avantFin : null;
       if (ecranVisible() === 'fin') S.forcage = 'facade';
     } else { S.avantFin = S.forcage; S.forcage = 'fin'; }
@@ -6654,8 +6785,8 @@
     if (estFacade(S.scene)) S.scene = 'titre';
     dire(S.auto ? 'rotation des scènes' : 'rotation arrêtée');
   }
-  // Un morceau choisi à la main (barre, flèches) : c'est lui qui joue maintenant, comme au START de sa banque.
-  function jouerMorceau(i) {
+  // Un morceau choisi à la main (barre, flèches) : c'est lui qui joue maintenant, comme au START de sa banque. auto : par le tempo (voir autreMorceau).
+  function jouerMorceau(i, auto = false) {
     i = (i + M.length) % M.length;
     rendreRotation();
     const v = ecranVisible(), facadeAvant = enPause(v), depart = preparerDepart(v), premier = !S.dejaStart;
@@ -6664,18 +6795,89 @@
     if (!premier && (i !== S.morceau || facadeAvant)) S.pal = (S.pal + 1) % PALETTES.length;
     const autreScene = !premier && facadeAvant && S.auto;
     S.scenesSansJeu = autreScene ? 2 : 3;                  // le premier jeu du morceau vient au bout d'une scène
-    if (autreScene || (S.auto && S.scene === 'mot')) S.scene = sceneSuivante('mot');
-    if (S.autoMorceau && S.avantNote && machineJoue && !facadeAvant && S.pos < 512) { S.joues = new Set(S.avantNote.joues); S.stopJoue = S.avantNote.stopJoue; S.morceau = S.avantNote.morceau; }      // le tempo s'était trompé de titre : on oublie ce qu'il avait noté
-    S.morceauConnu = true; S.autoMorceau = false; noterPlace(i, true, depart && depart.rappel);
-    S.avantSet = false; S.entracte = false; S.forcage = null; S.dejaStart = true; S.marche = true;
+    if (autreScene || (S.auto && (S.scene === 'mot' || S.scene === 'jeu'))) S.scene = sceneSuivante('mot');
+    const n = S.avantNote;
+    if (n && machineJoue && (auto || !facadeAvant) && S.pos - n.de < 512) { rendreSet(n); S.attente = n.attente; noterDepuis(n, i, true); }      // le titre s'était trompé (au tempo, ou à la main) : on oublie ce qu'il avait noté
+    else { noterPlace(i, true, machineJoue || (depart && depart.rappel)); if (!machineJoue) S.avantNote = null; }
+    S.morceauConnu = true; S.autoMorceau = auto;
+    S.avantSet = false; S.entracte = false; S.forcage = null; S.dejaStart = true; S.marche = true; S.perdue = 0;
     choisirMorceau(i, machineJoue);
     // depuis la façade ou la carte, le chat bondit sur le point rouge, puis le titre ; en plein morceau, le titre seul
-    partir(!depart ? { de: S.pos, boule: false, connu: true } : v === 'depart' && machineJoue ? { ...depart, connu: true } : departNeuf(depart, S.pos, true));
+    partir(!depart ? titreSeul() : v === 'depart' && machineJoue ? { ...depart, connu: true } : departNeuf(depart, S.pos, true));
   }
 
   /* ---------- horloge ---------- */
-  let avant = performance.now();
-  let pulses = 0, dernierPulse = 0, intervalle = 0, battue = 0;   // battue : toutes les impulsions reçues, pour la diode
+  let avant = performance.now(), reveil = -1e9;      // l'image d'avant ; et la dernière fois que l'ordinateur s'est figé
+  // Le capot refermé entre la balance et le concert : pendant la veille, l'horloge de la page s'arrête, celle de l'ordinateur non. sommeil : combien de
+  // temps il a dormi, en tout. Si l'heure saute sans que l'image se fige, il s'est seulement remis à l'heure : cela ne compte pas.
+  let sommeil = 0, montre = Date.now();
+  // Où en est la machine. Elle envoie 24 impulsions par noire ; la première après START est le premier temps. Chacune arrive un peu tôt ou
+  // un peu tard, et la page est parfois en train de dessiner à ce moment-là : on ne se fie donc pas à la dernière reçue, mais à la
+  // droite qui passe au milieu des plus récentes. n : le numéro de la dernière impulsion depuis le START (0 : le premier temps) ;
+  // t : son heure, sur la droite ; p : ce que dure une impulsion, en millisecondes ; p0 : dans la dernière mesure entière ; vu : quand on a reçu la dernière ; trou : il en a
+  // manqué, et la droite d'avant fait foi en attendant (voir compter).
+  const cadence = { n: -1, t: 0, p: 20, p0: 0, vu: 0, trou: false };
+  const coups = [];                          // les heures des dernières impulsions, sur deux temps
+  let avantTrou = [], venues = 0, paquet = false;      // et celles d'avant le trou ; combien il en est venu depuis ; si elles arrivent en paquet, elles n'étaient qu'en retard
+  let passe = [];                            // toutes celles des trois dernières mesures, avec leur numéro (voir enchaine)
+  let trouee = null;                         // le dernier trou d'un vingtième de seconde, ou plus : les impulsions vues avant, ce que durait chacune, p, et le numéro n où l'horloge est revenue ; devine : on ne sait pas combien il en a manqué (voir recompter) ; toutes : aucune, elles étaient en retard
+  const oublier = () => { coups.length = 0; avantTrou = []; passe = []; trouee = null; cadence.p0 = 0; cadence.trou = false; };
+  const perdre = () => { oublier(); cadence.trou = true; venues = -1e9; };      // l'horloge s'est tue, ou elle vient d'ailleurs : les compter ne dirait rien
+  // On connaît mieux le retard de la page (voir heure) : les heures déjà notées changent toutes ensemble, sinon le tempo serait faux.
+  function decaler(d) {
+    for (const l of [coups, avantTrou]) l.forEach((h, k) => { l[k] = h + d; });
+    for (const x of new Set([...passe, ...(trouee ? trouee.vues : [])])) x[1] += d;
+    cadence.t += d; if (jalon) jalon.t += d;
+  }
+  const mediane = l => { const v = [...l].sort((a, b) => a - b), k = v.length >> 1; return v.length % 2 ? v[k] : (v[k - 1] + v[k]) / 2; };
+  // La droite : la durée d'un temps, mesurée à chaque impulsion, puis l'heure de la dernière. Par la médiane plutôt que la moyenne : une
+  // impulsion en retard n'y change rien. Quand la machine change de tempo, on y est en un temps, sans jamais s'en écarter de 10 ms.
+  // Ce que dure une impulsion, dans cette suite : la moyenne des durées (d'une moitié à l'autre) qui sont près de leur médiane. La médiane seule
+  // se trompe d'un demi-BPM, et plus, quand les impulsions arrivent par paquets de quelques millisecondes.
+  function pente(l) {
+    const e = l.length >> 1, d = l.slice(e).map((t, k) => t - l[k]), m = e ? mediane(d) : 0, v = d.filter(x => Math.abs(x - m) < 0.6 * m / e);
+    return e ? (v.length ? v.reduce((a, b) => a + b) / v.length : m) / e : 0;
+  }
+  function caler() {
+    const p = pente(coups);
+    if (p > 6) cadence.p = p;      // toutes en paquet : on garde la durée d'avant
+    cadence.t = mediane(coups.slice(-9).map((t, k, l) => t + (l.length - 1 - k) * cadence.p));
+  }
+  // Une impulsion de plus, à l'heure h. Après un trou (un câble qui bouge, l'ordinateur qui s'étrangle), on ne sait pas combien il en a
+  // manqué, ni si elles ne vont pas arriver toutes ensemble : on attend qu'elles reviennent régulières. S'il en manque, c'est la droite
+  // d'avant qui dit leur numéro. L'image, elle, a continué au même pas : elle est restée sur le temps.
+  function compter(h) {
+    const ecart = coups.length ? h - coups[coups.length - 1] : 0;
+    if (ecart > (coups.length > 12 ? 2.5 * cadence.p : 150)) { if (!cadence.trou) { avantTrou = [...coups]; venues = 0; paquet = false; } cadence.trou = true; coups.length = 0; }
+    else if (cadence.trou && coups.length && ecart < 0.3 * cadence.p) paquet = true;
+    venues++;
+    if (coups.length && (h - coups[0]) / coups.length < 3) coups.length = 0;      // toutes en paquet : on les compte, mais elles ne disent rien du tempo
+    if (coups.push(h) > 49) coups.shift();
+    // deux durées de suite pareilles, et sans rapport avec celles d'avant : ce n'est pas un trou, mais un tout autre tempo (Tigre, puis Encore) ; on le suit déjà
+    const [x, y, z] = [...avantTrou, ...coups].slice(-3);
+    if (avantTrou.length + coups.length > 8 && (!cadence.trou || (coups.length === 2 && venues === 2)) && z - x > 12 && ecartes(z - y, y - x) < 0.12 && ecartes((z - x) / 2, cadence.p) > 0.4) {
+      cadence.n += cadence.trou ? 2 : 1; coups.splice(0, coups.length, x, y, z); cadence.trou = false; avantTrou = []; passe.push([cadence.n, z]); return caler();
+    }
+    // les six dernières : combien elles durent, et si elles sont régulières
+    const l = coups.slice(-6), e = l.slice(1).map((t, k) => t - l[k]), m = (h - l[0]) / 5, regulieres = e.length > 4 && m > 6 && Math.min(...e) > 0.5 * m && Math.max(...e) < 1.6 * m;
+    if (cadence.trou && !regulieres) return;
+    // autre : un tout autre tempo ; prevues : combien il en faudrait, d'après la droite ; lent : combien de fois plus espacées qu'avant
+    const n = cadence.n, autre = Math.abs(m / cadence.p - 1) > 0.15, prevues = (h - cadence.t) / cadence.p, lent = mediane(e) / cadence.p;
+    // bien plus lentes : pas un trou, un autre tempo ; toutes là, ou presque : l'ordinateur s'était figé, elles n'étaient qu'en retard, et on les compte (le tempo a pu changer entre-temps)
+    cadence.n = !cadence.trou ? n + 1 : Math.round(n + (lent > 1.4 || venues > (lent > 1.1 ? 0.6 : 0.85) * prevues ? Math.max(venues, coups.length) : prevues));
+    if (cadence.trou && l[0] - cadence.t > 50) trouee = { vues: passe.slice(-200), n: cadence.n, p: cadence.p0 || cadence.p, devine: ecartes(m, cadence.p) > 0.015 || cadence.n !== n + venues, toutes: paquet && cadence.n === n + venues };
+    if (cadence.trou) l.forEach((x, k) => passe.push([cadence.n - 5 + k, x])); else passe.push([cadence.n, h]);
+    if (passe.length > 300) passe.splice(0, passe.length - 300);
+    if (regulieres && (cadence.trou || autre)) coups.splice(0, coups.length - 6);      // on oublie celles d'avant…
+    if (cadence.trou && !autre) {      // … sauf si le trou est court : les manquantes, à leur place, et la mesure du tempo n'a rien perdu
+      const k = cadence.n - 5 - n, t0 = avantTrou[avantTrou.length - 1];
+      if (avantTrou.length && k > 0 && k < 40) coups.unshift(...avantTrou, ...Array.from({ length: k - 1 }, (_, i) => t0 + (coups[0] - t0) * (i + 1) / k));
+      while (coups.length > 49) coups.shift();
+    }
+    cadence.trou = false; avantTrou = []; caler();
+  }
+  // La position dans le morceau à l'instant t, en doubles croches, l'avance de l'image comprise. Sans impulsion, elle continue au même pas.
+  const position = t => (cadence.n === -1 ? 0 : Math.max(0, cadence.n + (t + S.avance - cadence.t) / cadence.p) / 6);
   const erreursVues = new Set();
   function image(maintenant) {
     requestAnimationFrame(image);           // d'abord l'image suivante : quoi qu'il arrive dans celle-ci, la projection continue
@@ -6687,21 +6889,27 @@
   }
   function dessinerImage(maintenant) {
     // jamais négatif : l'horodatage d'une image peut précéder l'instant où le script a démarré
-    const dt = Math.max(0, Math.min(0.1, (maintenant - avant) / 1000)); avant = maintenant;
-    S.dt = dt;
-    if (S.source === 'midi' && S.marche && !S.entracte && dernierPulse && maintenant - dernierPulse > 1500) {
+    const ecoule = Math.max(0, (maintenant - avant) / 1000), dt = Math.min(0.1, ecoule); avant = maintenant;
+    S.dt = dt; surveiller(ecoule);
+    if (ecoule > 0.5) reveil = maintenant;      // les impulsions de ce temps-là attendent encore d'être lues
+    const date = Date.now(), saut = date - montre - 1000 * ecoule; montre = date;
+    if (ecoule > 0.3 && saut > 60000) { sommeil += saut; if (saut > (S.entracte || S.avantSet ? longueAttente() : VINGT_MINUTES)) retourAccueil(); }      // au réveil, le public arrive : l'accueil, même après l'écran de fin
+    if (S.source === 'midi' && S.marche && !S.entracte && maintenant - cadence.vu > 1500 && maintenant - reveil > 300) {
       // plus d'impulsions depuis 1,5 s (câble débranché, machine éteinte) : la page continue seule, au dernier tempo
-      S.source = 'interne'; sourceHorloge = null; dernierPulse = 0;
+      S.source = 'interne'; sourceHorloge = null; enRoute = false; if (coups.length > 6) S.bpm = tempoSeul();      // enRoute : le prochain START sera un vrai départ
+      if (S.dejaStart) { S.perdue = maintenant + sommeil; compterJoue(); }
       dire("plus d'horloge MIDI : la page continue seule");
       if (accesMidi) ecouterEntrees();
     }
     if (S.source === 'midi' && !S.entracte) {
-      const frac = intervalle ? Math.max(0, Math.min(1, (maintenant - dernierPulse) / intervalle)) : 0;
-      S.pos = (pulses + (S.marche ? frac : 0)) / 6;
+      const p = position(maintenant);
+      if (p > S.pos || S.pos - p > 1) S.pos = p;      // un peu en arrière (moins d'un pas : la machine vient de ralentir) : on attend qu'elle nous rejoigne ; plus que ça, elle a sauté
     } else if (S.marche) {
-      S.pos += dt * S.bpm / 60 * 4;
+      S.pos += ecoule * S.bpm / 60 * 4;      // le vrai temps, même quand l'ordinateur peine : câble débranché, on reste avec la machine
     }
     avancerTemps(dt); suivreDepart();
+    if (S.perdue && maintenant + sommeil - S.perdue > VINGT_MINUTES) finirPerdue();      // aucun morceau ne dure aussi longtemps
+    if (!S.forcage && (!finAuto() || balance()) && silence() > longueAttente()) retourAccueil();      // la balance est finie, le public arrive
     // événements au pas
     const pasEntier = Math.floor(S.pos);
     if (pasEntier !== S.dernierPas) {
@@ -6742,8 +6950,9 @@
     g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
     if (!S.noir) {
       if (nue && !S.depart && pochetteOK && (!trameCache || trameCache.width !== coteTrame())) preparerTrame(coteTrame());      // d'avance, sur la façade
+      else if (nue && !S.depart && lettresPretes) preparerRangees();
       const P = PALETTES[v === 'depart' ? S.depart.pal : S.pal];      // les couleurs changent derrière la boule rouge
-      if (S.pops && !nue) ciel(P);
+      if (S.pops && !nue && !peintSonCiel(v)) ciel(P);
       (DESSIN[v] || sceneTitre)(P, S.pos);
       if (S.pops && !nue) dessinerElements();
       coeurs(P, v === 'fin');
@@ -6753,20 +6962,34 @@
     }
     majBarre(pasEntier);
   }
+  // Combien d'images par seconde, mesuré toutes les deux secondes (la barre le dit). Si l'ordinateur ne suit pas, faute de carte graphique, la
+  // toile perd un peu de finesse, une fois ou deux, sous un glitch : mieux vaut une image plus douce qu'une image qui saccade. Si elle
+  // n'en va pas plus vite, la finesse n'y était pour rien : on la lui rend, et on n'y touche plus.
+  let finesse = 1, ips = 0, lentes = 0, essai = null, film = { n: 0, t: 0 }, mesures = [];      // lentes : combien de mesures de suite sous 23 images par seconde ; essai : ce qu'on avait avant d'alléger
+  const aLEcran = () => ecranVisible() + (ecranVisible() === 'jeu' ? jeu().nom : '');
+  function surveiller(ecart) {      // ecart : le temps passé depuis l'image d'avant, en secondes
+    if (ecart > 0.4) { film = { n: 0, t: 0 }; return; }      // l'onglet était caché, ou l'ordinateur en veille : ça ne compte pas
+    film.n++; film.t += ecart; if (film.t < 2) return;
+    ips = Math.round(film.n / film.t); film = { n: 0, t: 0 }; lentes = ips < 23 ? lentes + 1 : 0;
+    mesures = [...mesures.slice(-2), ips]; const moyenne = mesures.reduce((a, b) => a + b) / mesures.length;
+    if (essai && essai.ou !== aLEcran()) { essai = null; lentes = 0; }      // un autre écran : on ne peut plus comparer
+    if (essai) { if (++essai.n < 4) return; if (moyenne < essai.moyenne * 1.1) { changerFinesse(essai.finesse); lentes = -1e9; } else lentes = 0; essai = null; }
+    else if (lentes >= 3 && finesse > 0.6) { essai = { finesse, moyenne, ou: aLEcran(), n: 0 }; changerFinesse(finesse * 0.72); }
+  }
+  function changerFinesse(f) { finesse = f; taille(); if (S.glitch && S.marche) S.rafale = S.pos + 2; }
   function taille() {
-    const r = window.devicePixelRatio || 1;
-    W = cv.width = Math.round(innerWidth * r); H = cv.height = Math.round(innerHeight * r);
-    // les lignes de balayage, à l'échelle de l'écran
-    const lignes = document.createElement('canvas');
-    lignes.width = 1; lignes.height = Math.max(3, Math.round(3 * r));
-    const lc = lignes.getContext('2d'); lc.fillStyle = '#000'; lc.fillRect(0, 0, 1, Math.max(1, Math.round(r)));
-    motifLignes = g.createPattern(lignes, 'repeat');
+    const r = (window.devicePixelRatio || 1) * finesse;
+    W = cv.width = Math.round(innerWidth * r); H = cv.height = Math.round(innerHeight * r); RANGEES.clear();
+    preparerGrain(r);      // le grain, et les lignes de balayage à l'échelle de l'écran
     // la petite toile de la mosaïque
     petit = document.createElement('canvas');
     petit.width = Math.max(32, Math.round(W / 14)); petit.height = Math.max(18, Math.round(H / 14));
     pctx = petit.getContext('2d');
+    copie = document.createElement('canvas'); copie.width = W; copie.height = H; cctx = copie.getContext('2d');
   }
   addEventListener('resize', taille);
+  // La carte graphique a redémarré (sortie de veille, pilote qui flanche) : les images gardées d'avance sont vides, on les refait.
+  cv.addEventListener('contextrestored', () => { CACHE7.clear(); ECRITS.clear(); trameCache = null; taille(); });
 
   /* ---------- ligne d'état ---------- */
   let minuterie;
@@ -6777,7 +7000,7 @@
       elMessage.textContent = extra; clearTimeout(minuterieMessage);
       minuterieMessage = setTimeout(() => { elMessage.textContent = AIDE_BARRE; }, 4000);
     }
-    if (!S.etatVisible || elBarre.classList.contains('vu')) return;
+    if (!S.etatVisible || document.fullscreenElement || S.source === 'midi' || machineBranchee() || elBarre.classList.contains('vu')) return;      // jamais en concert : devant une machine ou en plein écran, c'est la barre (I) qui donne les infos
     elEtat.classList.add('vu'); clearTimeout(minuterie);
     minuterie = setTimeout(() => elEtat.classList.remove('vu'), 2200);
   }
@@ -6825,7 +7048,7 @@
     if (!elBarre.classList.contains('vu')) return;
     const v = ecranVisible(), m = M[S.morceau], pas16 = ((pasEntier % 16) + 16) % 16;
     const horloge = S.source === 'midi' ? (S.entracte ? 'midi · stop' : 'midi') : 'interne';
-    const details = `${Math.round(S.bpm)} bpm · ${horloge}${S.marche ? '' : ' · arrêt'} · ${v === 'jeu' ? jeu().nom : NOMS[v] || v}${S.auto && SCENES.includes(v) ? ' (auto)' : ''}`;
+    const details = `${Math.round(S.bpm)} bpm · ${horloge}${S.marche ? '' : ' · arrêt'} · ${v === 'jeu' ? jeu().nom : NOMS[v] || v}${S.auto && SCENES.includes(v) ? ' (auto)' : ''}${ips ? ` · ${ips} images/s` : ''}${finesse < 1 ? ', toile allégée' : ''}`;
     const actifs = PAS.map(p => (p.actif(v) ? 1 : 0)).join('');
     const sig = [S.morceauConnu ? S.morceau : -1, details, pasEntier % 4 === 0, actifs, pas16].join('|');
     if (sig === signature) return;
@@ -6844,90 +7067,258 @@
   function barreActivite() {
     if (!elBarre.classList.contains('vu')) return;
     clearTimeout(replier);
-    replier = setTimeout(() => (elBarre.matches(':hover') ? barreActivite() : basculerBarre(false)), 15000);
+    replier = setTimeout(() => basculerBarre(false), 15000);      // même si la souris est restée dessus après un clic ; tant qu'elle bouge, la barre reste
   }
 
   /* ---------- MIDI : l'horloge de la TR-6S ---------- */
-  // Une seule source d'horloge : la première qui envoie des impulsions. Les autres entrées sont ignorées pour
-  // l'horloge, sinon deux sources (l'USB de la TR-6S et une interface MIDI, par exemple) feraient tout aller deux fois trop vite.
-  let sourceHorloge = null;
-  const impulsions = [];   // les instants des dernières impulsions d'horloge, pour un tempo précis au dixième
+  // Une seule source d'horloge à la fois. Si une TR-6S est branchée en USB, c'est elle, et on n'écoute rien d'autre ; sinon, la première
+  // entrée qui envoie des impulsions. Deux sources (l'USB de la TR-6S et une interface MIDI, par exemple) feraient tout aller deux
+  // fois trop vite.
+  let sourceHorloge = null, avecTR6S = false, battue = 0;      // battue : les impulsions reçues à l'arrêt, pour la diode
+  const estTR6S = e => /tr-?6s/i.test(e.name || '');
+  // L'heure d'une impulsion : celle que l'ordinateur lui a donnée en la recevant, car la page la lit parfois plus tard, après avoir fini de
+  // dessiner. Le plus petit retard des dernières ramène cette heure à l'horloge de la page, si les deux ne sont pas d'accord.
+  const retards = []; let lue = -1e9, retard = 0;      // lue : quand on a lu la dernière ; retard : le plus petit
+  function heure(ev, t) {
+    const r = t - (ev.timeStamp || t), k = retards.length;
+    if (k && t - lue < 3) retards[k - 1] = Math.min(retards[k - 1], r);      // lues à la suite, après que la page s'est figée : elles comptent pour une
+    else if (retards.push(r) > 48) retards.shift();
+    const m = Math.min(...retards);
+    if (k && m !== retard) decaler(m - retard);
+    lue = t; retard = m; return t - r + m;
+  }
 
-  // Reconnaître le morceau à son tempo : chaque banque de la TR-6S porte le tempo de son morceau.
+  // Quel morceau a ce tempo ? Celui dont c'est le tempo de départ, à 1,5 près (sur) ; ou le double : « Encore », si la machine le compte à
+  // 134. Si plusieurs l'ont, celui qu'on attend, puis un qu'on n'a pas encore joué. Sinon, un tempo voisin (« Tigre », parti sur un de
+  // ses patterns plus rapides) : celui qu'on attend, s'il est à 10 % près, ou le plus proche ; sûr aussi, si c'est le seul à être si près.
+  function auTempo(b, attendu) {
+    const ecart = m => Math.min(Math.abs(m.bpm - b), Math.abs(2 * m.bpm - b)), e = Math.min(...M.map(ecart)), tous = M.map((_, i) => i);
+    const parmi = l => (l.includes(attendu) ? attendu : l.find(i => !S.joues.has(i)) ?? l[0] ?? -1);
+    if (e <= 1.5) return { i: parmi(tous.filter(i => ecart(M[i]) < e + 0.35)), sur: true };
+    const loin = i => Math.abs(b / M[i].bpm - 1), voisins = tous.filter(i => b / M[i].bpm > 0.96 && b / M[i].bpm < 1.1).sort((i, j) => loin(i) - loin(j));
+    return { i: voisins.includes(attendu) ? attendu : voisins[0] ?? -1, sur: voisins.length === 1 };
+  }
+  // Avec le Program Change (touche P), la TR-6S dit elle-même sa banque : 8 banques de 16 patterns, une par morceau.
+  const parBanque = () => (S.pcActif && M[S.banque] ? S.banque : -1);
+  // Reconnaître le morceau, deux temps après START, à son tempo : chaque banque de la TR-6S porte celui de son morceau.
   // Si aucun morceau n'a ce tempo, on prend le suivant dans l'ordre du set (STOP, banque suivante, START).
   function reconnaitre() {
+    const repris = S.repris; S.repris = false;
     if (!S.autoMorceau) return;
-    let meilleur = -1, ecart = Infinity;
-    M.forEach((m, i) => { const e = Math.abs(m.bpm - S.bpm); if (e < ecart) { ecart = e; meilleur = i; } });
-    const sur = ecart <= 1.5;
-    const choix = sur ? meilleur : S.morceauConnu ? prochain() : -1;
+    const b = parBanque(), { i, sur } = b >= 0 ? { i: b, sur: true } : auTempo(S.bpm, repris ? S.morceau : prochain());
+    if (repris) { if (sur && i !== S.morceau && (b >= 0 || (!pasRegle() && (repris === true || repris.some(p => ecartes(cadence.p, p) > 0.015))))) autreMorceau(i, 16 * S.debut); return; }      // la machine est repartie sans s'être arrêtée : au même tempo, c'est le même morceau
+    const choix = i >= 0 ? i : S.morceauConnu ? prochain() : -1;
     if (choix < 0) return;
-    if (S.dejaStart) { S.avantNote = { joues: [...S.joues], stopJoue: S.stopJoue, morceau: S.morceau }; noterPlace(choix, sur, S.depart && S.depart.rappel); }
+    if (S.dejaStart) noterDepuis(S.avantNote || placeDuSet(0), choix, sur);
     S.morceauConnu = true;
     if (choix !== S.morceau) choisirMorceau(choix, true);
     else { S.changement = performance.now(); if (S.glitch) S.rafale = S.pos + 2; }   // même morceau : le titre se brouille quand même
+    if (S.dejaStart && !S.depart && !S.forcage) partir(titreSeul());      // parti d'une scène, sans le bond du chat : son titre, dès qu'on le connaît
   }
+  // Un autre morceau, sans STOP entre les deux, depuis la position de : son titre, tout de suite, comme si on l'avait choisi dans la barre. Au bout de
+  // huit mesures (seize à 125, le tempo des patterns jamais réglés), on a vraiment joué celui d'avant ; plus tôt, c'était un titre qui s'était
+  // trompé, ou la mauvaise banque, et on l'oublie.
+  function autreMorceau(i, de) {
+    const n = S.avantNote, m = M[S.morceau].bpm;
+    S.avantNote = n && (de - n.de) * (m < 90 ? 2 : 1) < (pasRegle(m) ? 256 : 128) ? { ...n, de } : placeDuSet(de, { suite: true });
+    jouerMorceau(i, true);
+  }
+  // La droite qui passe au milieu d'une suite d'impulsions [numéro, heure] : p, ce que dure chacune ; o, l'heure qu'aurait la numéro 0 ; bruit : de
+  // combien elles s'en écartent, en millisecondes, une fois retirée la courbe (un tempo qui glisse n'est pas du bruit). Sans les pires, une sur
+  // huit : il y en a toujours qui arrivent bien après les autres.
+  function droite(l) {
+    const e = l.length >> 1, p = mediane(l.slice(e).map(([n, h], k) => (h - l[k][1]) / (n - l[k][0]))), o = mediane(l.map(([n, h]) => h - n * p)), ecart = (d, [n, h]) => h - n * d.p - d.o, loin = x => Math.abs(ecart({ p, o }, x));
+    const v = [...l].sort((x, y) => loin(x) - loin(y)).slice(0, -Math.ceil(l.length / 8)), moyenne = f => v.reduce((t, x) => t + f(x), 0) / v.length, mn = moyenne(x => x[0]), mh = moyenne(x => x[1]), large = moyenne(([n]) => (n - mn) ** 2);
+    const d = { p: moyenne(([n, h]) => (n - mn) * (h - mh)) / large }; d.o = mh - d.p * mn;
+    const c = ([n]) => (n - mn) ** 2 - large, courbe = moyenne(x => ecart(d, x) * c(x)) / moyenne(x => c(x) ** 2); d.bruit = Math.sqrt(moyenne(x => (ecart(d, x) - courbe * c(x)) ** 2));
+    return d;
+  }
+  // Ces écarts restent-ils près de zéro d'un bout à l'autre, à net millisecondes près ? Douze par douze : leur médiane, ou le quart le plus bas, car une
+  // impulsion peut être en retard, jamais en avance.
+  const plats = (e, net) => e.every((_, k) => {
+    if (k % 6) return true;
+    const v = e.slice(Math.max(0, Math.min(k, e.length - 12))).slice(0, 12).sort((a, b) => a - b); return Math.abs(mediane(v)) < net || Math.abs(v[v.length >> 2]) < net;
+  });
+  const plate = (l, d, net) => plats(l.map(([n, h]) => h - n * d.p - d.o), net);      // la droite d les suit-elle ?
+  // Un seul tempo, de sa première moitié à la seconde, à tant près ?
+  const egal = (l, pres) => ecartes(droite(l.slice(0, l.length >> 1)).p, droite(l.slice(l.length >> 1)).p) < pres;
+  // Le tempo, pour continuer sans la machine : mesuré sur trois mesures, ou une, si elle n'en a pas changé ; en une minute, l'écart tient en quelques millisecondes
+  function tempoSeul() {
+    for (const k of [288, 96]) { const l = passe.slice(-k), d = l.length === k && droite(l); if (d && egal(l, 0.004) && ecartes(d.p, cadence.p) < 0.01 && plate(l, d, 3 * d.bruit + 0.15)) return 2500 / d.p; }
+    return 2500 / cadence.p;
+  }
+  // À chaque mesure, en plein morceau : la machine est-elle passée à un autre, sans s'arrêter ? On regarde les trois dernières. Il faut que le tempo
+  // ait sauté net au début de la deuxième, à un pas près, comme quand le pattern change ; quand on tourne le bouton TEMPO, il glisse, avant ou
+  // après. Et que ce soit, là et maintenant, celui d'un même autre morceau (« Tigre », en 1+8, en change à chaque mesure). Jamais celui des
+  // patterns qu'on n'a pas réglés : on se réfugie parfois sur l'un d'eux en plein morceau.
+  const JAMAIS_REGLE = 125, pasRegle = (b = S.bpm) => Math.abs(b - JAMAIS_REGLE) < 0.5, ecartes = (a, b) => Math.abs(a / b - 1);
+  function enchaine(n) {
+    const [l1, l2, l3] = [[-288, -198], [-186, -96], [-90, 0]].map(([de, a]) => passe.filter(([k]) => k >= n + de && k <= n + a));
+    if (l3.length < 70) return -1;
+    const d3 = droite(l3), { p, bruit } = d3, net = 3 * bruit + 0.15; cadence.p0 = p;
+    if (l2.length < 70) return -1;
+    const d2 = droite(l2), bpm = 2500 / d2.p, { i, sur } = auTempo(bpm, S.morceau);
+    if (!sur || i === S.morceau || auTempo(2500 / p, i).i !== i || pasRegle(bpm) || pasRegle(2500 / p) || !plate(l2, d2, net)) return -1;
+    return (l1.length > 69 && sautVu(n, l1, l2, d2, net, bruit)) || (trouee && n - trouee.n < 300 && plate(l3, d3, net) && sautCache(n, d2, net)) ? i : -1;
+  }
+  // Le saut, vu : un seul tempo d'un bout à l'autre de chacune des deux mesures (quand le bouton glisse, il change en route), et là où leurs droites se
+  // croisent, un vrai coin, sans arrondi, au début de la deuxième.
+  function sautVu(n, l1, l2, d2, net, bruit) {
+    const d1 = droite(l1); if (ecartes(d1.p, d2.p) < 0.018 || !egal(l1, 0.008) || !egal(l2, 0.008)) return false;
+    const ou = (d1.o - d2.o) / (d2.p - d1.p), coin = passe.filter(([k]) => Math.abs(k - ou) < 2.6).map(([k, h]) => h - (k < ou ? d1.o + k * d1.p : d2.o + k * d2.p));
+    return Math.abs(ou - n + 192) <= 6.5 + bruit / Math.abs(d2.p - d1.p) && !(coin.length && Math.abs(mediane(coin)) > Math.max(net, 0.3 * Math.abs(d2.p - d1.p))) && plate(l1, d1, net);
+  }
+  // Le saut, caché par un trou (l'ordinateur s'est figé, le câble a bougé). De part et d'autre, on n'a reçu qu'un seul tempo, ou deux avec un seul
+  // coin, et le dernier est celui de maintenant, q : un bouton qu'on tourne passe par ceux du milieu.
+  function sautCache(n, neuve, net) {
+    const { vues, p: vieux, n: retour } = trouee, q = neuve.p, fin = vues.length ? vues[vues.length - 1][0] : 0, debut = fin - fin % 96;
+    const suit = (l, c) => {      // jusqu'au numéro c, un tempo quelconque ; ensuite, q
+      const tete = l.filter(([k]) => k <= c), p = tete.length > 11 ? droite(tete).p : vieux, e = l.map(([k, h]) => h - Math.min(k, c) * p - Math.max(0, k - c) * q), o = mediane(e);
+      return (tete.length < 48 || egal(tete, 0.005)) && plats(e.map(x => x - o), net);
+    };
+    const coin = l => (l.length < 6 ? 0 : [l[0][0] - 1, ...l.filter((_, k) => k % 3 === 0).map(x => x[0]), 1e9].find(c => suit(l, c)));      // le numéro où il change, juste avant le premier s'il est nouveau d'un bout à l'autre ; 0 : trop peu pour le dire
+    const avant = vues.filter(([k]) => k >= debut), apres = passe.filter(([k]) => k > retour - 6 && k < n - 186), c1 = coin(avant), c2 = coin(apres);
+    if (ecartes(vieux, q) < 0.018 || c1 === undefined || c2 === undefined) return false;
+    // la mesure commencée avant le trou (deja), ou l'une des suivantes : ce que l'ancien tempo dit de l'heure où elle commence
+    const deja = !c1 || c1 < debut, dedans = !c1 || c1 >= debut, heure = ancien(debut, deja);
+    if (heure && trouee.toutes) for (let b = deja ? debut : debut + 96; ; b += 96) { if (b > n - 192) return false; if (Math.abs(heure(b) - neuve.o - b * q) < 6.5 * Math.abs(q - vieux) + net) return true; }      // rien ne s'est perdu : les deux tempos se rejoignent au début d'une mesure, ou c'est le bouton
+    if (heure && trouee.devine && (!c2 || c2 < apres[0][0])) recompterSaut(neuve, deja ? debut : debut + 96, dedans, heure);
+    return true;
+  }
+  // Avant le trou, l'heure de chaque impulsion, à l'ancien tempo : celui de la mesure commencée, sauf si le nouveau y était déjà, ou de celle d'avant
+  function ancien(debut, deja) {
+    const l0 = trouee.vues.filter(([k]) => k > debut - 96 && k <= debut), l1 = trouee.vues.filter(([k]) => k >= debut); if (l0.length < 40) return null;
+    const a0 = droite(l0), a1 = !deja && l1.length > 23 ? droite(l1) : a0, a = !deja && ecartes(a0.p, a1.p) < 0.004 ? droite([...l0, ...l1]) : a1;
+    return b => (b === debut ? a0 : a).o + b * (b === debut ? a0 : a).p;
+  }
+  // Une impulsion de plus ou de moins dans notre compte, depuis le trou : d en trop
+  function decompter(d) { cadence.n -= d; trouee.n -= d; for (const x of passe) if (!trouee.vues.includes(x)) x[0] -= d; S.pos -= d / 6; }
+  // Le morceau a changé pendant qu'il manquait des impulsions, et on les avait comptées au tempo d'avant. Mais l'ancien tempo et le nouveau se rejoignent au
+  // début d'une mesure, avec un nombre entier d'impulsions de part et d'autre : la première possible, ou, si le trou les cache (dedans), l'une de celles qui y tiennent.
+  function recompterSaut(neuve, premiere, dedans, heure) {
+    const retour = passe.find(([k]) => k > trouee.n - 6)[1]; let mieux = 0.25, d = 0;
+    for (let b = premiere; b === premiere || (dedans && heure(b) < retour + neuve.p / 2); b += 96) {
+      const x = (heure(b) - neuve.o) / neuve.p - b, e = Math.abs(x - Math.round(x)); if (Math.abs(x) < 0.15) return;      // notre compte tombe juste : on n'y touche pas
+      if (e < mieux) { mieux = e; d = Math.round(x); }
+    }
+    if (d) decompter(d);
+  }
+  // Câble débranché, on devine combien d'impulsions ont manqué, d'après le tempo ; si la machine en a changé pendant ce temps-là (« Tigre », en 1+8),
+  // on s'est trompé. Mais un pattern ne change qu'au début d'une mesure : les sauts de tempo disent où elle commence, et l'on recompte. Il en faut deux, au
+  // même endroit de deux mesures : un seul, c'est peut-être un coup sec sur le bouton TEMPO.
+  function recompter() {
+    const l = passe.filter(([k]) => k > trouee.n).slice(-130), N = l.length, sommes = [[0, 0, 0, 0, 0]]; if (N < 80) return;
+    for (const [k, h] of l) { const x = k - l[0][0], y = h - l[0][1]; sommes.push([x, y, x * x, x * y, y * y].map((v, j) => v + sommes[sommes.length - 1][j])); }
+    const reste = (i, j) => { const [x, y, xx, xy, yy] = sommes[j].map((v, k) => v - sommes[i][k]), n = j - i; return yy - y * y / n - (xy - x * y / n) ** 2 / (xx - x * x / n); };      // l'écart à la meilleure droite, de i à j
+    let c = 0, mieux = 1 / 0; for (let i = 36; i <= N - 36; i++) { const e = reste(0, i) + reste(i, N); if (e < mieux) { mieux = e; c = i; } }      // les deux droites qui suivent le mieux ces impulsions
+    const l1 = l.slice(0, c), l2 = l.slice(c), a = droite(l1), b = droite(l2), bruit = Math.max(a.bruit, b.bruit, 0.1), flou = 1.4 * bruit / Math.abs(a.p - b.p), net = 3 * bruit + 0.15;
+    if (ecartes(a.p, b.p) < 0.009 || flou > 1.5 || !egal(l1, 0.008) || !egal(l2, 0.008) || !plate(l1, a, net) || !plate(l2, b, net)) return;
+    const ou = (a.o - b.o) / (b.p - a.p), reste96 = x => x - 96 * Math.round(x / 96), saut = { ou, ecart: reste96(ou), flou }, vu = trouee.saut;      // là où elles se croisent, à flou impulsions près
+    if (Math.abs(ou - l[c][0]) > 6 + flou) return;
+    if (Math.abs(saut.ecart) < 0.6 + flou) { trouee.compte = flou < 0.4; return; }      // au début d'une mesure : notre compte est bon
+    const autre = !vu || Math.abs(ou - vu.ou) > 48, sur = autre && vu && Math.abs(reste96(ou - vu.ou)) < 0.6 + flou + vu.flou, mieux2 = sur && vu.flou < flou ? vu : saut;
+    if (autre || flou < vu.flou) trouee.saut = saut;
+    if (sur) { const d = Math.round(mieux2.ecart); decompter(d); trouee.saut = { ou: ou - d, ecart: saut.ecart - d, flou }; }
+  }
+  let jugee = 0, jalon = null;      // la dernière mesure regardée ; après un vrai départ, le premier temps où l'on est sûr de l'heure : son numéro n, son heure t ; vu : on a vérifié le titre
+  function suivreMorceau() {
+    if (trouee && !trouee.compte && cadence.n % 24 === 0) recompter();
+    const n = cadence.n, nouvelle = Math.floor(n / 96) !== jugee; jugee = Math.floor(n / 96);
+    if (!jalon && !S.debut && n >= 24 && coups.length > 24) jalon = { n, t: cadence.t, vu: false };
+    if (!S.autoMorceau || !S.morceauConnu || S.detecter) return;
+    const b = parBanque(), i = b >= 0 ? b : nouvelle ? enchaine(96 * jugee) : -1;
+    if (nouvelle && i >= 0 && i !== S.morceau) return autreMorceau(i, 16 * (b >= 0 ? jugee : jugee - 2));
+    if (b < 0 && jalon && !jalon.vu && n >= jalon.n + 192) {      // au début de la troisième mesure, le titre se vérifie : mesuré sur huit temps, le tempo sépare deux morceaux voisins (125 et 126), même si l'horloge tremble
+      jalon.vu = true;
+      const bpm = 2500 * (n - jalon.n) / (cadence.t - jalon.t), j = M.findIndex(m => Math.abs(m.bpm - bpm) < 0.25), ecart = Math.abs(M[S.morceau].bpm - bpm);
+      if (j >= 0 && ecart > 0.6 && ecart < 2 && Math.abs(S.bpm - bpm) < 0.5) autreMorceau(j, 0);
+    }
+  }
+  // START sans STOP avant, en plein morceau (SHIFT + START) : la machine repart au début de son pattern. On se recale sur la mesure la plus
+  // proche, et rien d'autre ne bouge à l'écran ; si c'était un autre morceau, son tempo le dira.
+  function repartir(t) {
+    // repris : le tempo qu'elle avait à l'instant, et trois mesures plus tôt (un autre morceau venait peut-être de commencer). Si l'on cherchait encore lequel joue, on cherche toujours
+    if (!S.detecter) S.repris = [cadence.p, passe.length > 48 ? droite(passe.slice(0, 49)).p : cadence.p];
+    S.debut = Math.round(S.pos / 16); oublier(); Object.assign(cadence, { n: 96 * S.debut - 1, t, vu: t });
+    S.detecter = true; jugee = S.debut; jalon = null; dire('start');
+  }
+
+  let ordre = { st: 0, id: null, t: -1e9 }, enRoute = false, meneuse = null;      // le dernier START, STOP ou CONTINUE ; la machine joue-t-elle ? ; l'entrée d'où est venu le START
   function surMidi(ev) {
-    const [st, d1] = ev.data, t = performance.now();
+    const [st, d1, d2] = ev.data, t = performance.now(), qui = ev.target; let repris = false;
     if (st === 0xF8 || st === 0xFA || st === 0xFB || st === 0xFC) {
-      if (S.ignorerHorloge) return;
-      if (!sourceHorloge) sourceHorloge = ev.target.id;
-      else if (ev.target.id !== sourceHorloge) return;
+      if (avecTR6S && !estTR6S(qui)) return;
+      if (S.ignorerHorloge) { if (st === 0xF8) return; S.ignorerHorloge = false; }      // la barre d'espace l'avait fait taire : un START ou un STOP la rappelle
+      if (st !== 0xF8) {
+        if (st === ordre.st && qui.id !== ordre.id && t - ordre.t < 150) return;      // le même, arrivé aussi par une autre entrée
+        if (st === 0xFA && !enRoute) meneuse = qui.id;
+        repris = enRoute; enRoute = st !== 0xFC; ordre = { st, id: qui.id, t };
+        if (machineEnMarche()) S.pos = Math.max(S.pos, position(t));      // la page était peut-être cachée derrière une autre fenêtre, sans une image depuis longtemps : le morceau, lui, a bien joué
+      } else if (!sourceHorloge) sourceHorloge = qui.id;
+      else if (qui.id !== sourceHorloge) {
+        if (qui.id !== meneuse) return;
+        sourceHorloge = qui.id; cadence.n = -1; oublier();      // deux horloges : celle de la machine qu'on a lancée, depuis son premier temps
+      }
     }
     if (st === 0xF8) {                      // 24 impulsions par noire
       if (S.source !== 'midi') {
         // L'horloge arrive (machine allumée, câble rebranché, M après la barre d'espace) : la page la suit là où elle en est,
         // sans revenir à la mesure 1. Le morceau se reconnaît au START (ou dès que l'horloge arrive, s'il ne l'a pas encore été) ;
         // avant le premier START, dès que l'horloge arrive.
-        S.source = 'midi'; pulses = Math.max(0, Math.round(S.pos * 6)); S.marche = true;
-        impulsions.length = 0; S.detecter = S.detecter || !S.dejaStart;
+        Object.assign(cadence, { p: 2500 / S.bpm, t: S.marche ? avant : t }); cadence.n = S.pos * 6 - S.avance / cadence.p;
+        const p = cadence.p0 || cadence.p, vues = passe; perdre(); trouee = { vues, n: cadence.n, p, devine: true }; S.source = 'midi'; S.marche = true; S.perdue = 0; S.detecter = S.detecter || !S.dejaStart;
         if (!S.dejaStart) S.avantSet = true;   // l'horloge est là, mais le set n'a pas commencé : séquence de démarrage
-        dire('horloge : ' + (ev.target.name || 'MIDI'));
-        etatMidi(`Horloge reçue de ${ev.target.name || 'MIDI'}`, 'ok');
+        dire('horloge : ' + (qui.name || 'MIDI'));
+        etatMidi(`Horloge reçue de ${qui.name || 'MIDI'}`, 'ok');
       }
       if (!S.marche) return;
-      if (dernierPulse) {
-        const d = t - dernierPulse;
-        if (d < 200) { intervalle = intervalle ? intervalle * 0.85 + d * 0.15 : d; S.bpm = 60000 / (intervalle * 24); }
-      }
-      // le tempo, mesuré sur les quatre derniers temps : précis au dixième, assez pour séparer 125 et 126
-      impulsions.push(ev.timeStamp || t);
-      if (impulsions.length > 97) impulsions.shift();
-      if (impulsions.length >= 25) S.bpm = 60000 * (impulsions.length - 1) / (24 * (impulsions[impulsions.length - 1] - impulsions[0]));
-      dernierPulse = t;
-      if (!S.entracte) pulses++;            // machine arrêtée, la mesure attend : CONTINUE repart de là
-      if (S.detecter && impulsions.length >= 49) { S.detecter = false; reconnaitre(); }
-      if (++battue % 24 === 0) {            // à chaque temps : le tempo s'affiche, la diode bat
-        etatMidi(`Horloge reçue de ${ev.target.name || 'MIDI'} · ${Math.round(S.bpm)} bpm`, 'ok');
+      const n = cadence.n; compter(heure(ev, t)); cadence.vu = t;
+      if (S.entracte) cadence.n = n;                       // machine arrêtée, la mesure attend : CONTINUE repart de là
+      if (coups.length > 6 && !cadence.trou) S.bpm = 2500 / cadence.p;      // à moins d'un dixième près au bout de deux temps : assez pour séparer 125 et 126
+      if (S.detecter && coups.length >= 49) { S.detecter = false; reconnaitre(); }
+      else if (machineEnMarche() && !cadence.trou) suivreMorceau();
+      if ((machineEnMarche() ? cadence.n : ++battue) % 24 === 0) {            // à chaque temps : le tempo s'affiche, la diode bat
+        etatMidi(`Horloge reçue de ${qui.name || 'MIDI'} · ${Math.round(S.bpm)} bpm`, 'ok');
         elDiode.classList.add('battement'); setTimeout(() => elDiode.classList.remove('battement'), 90);
       }
     } else if (st === 0xFA) {               // START : un morceau commence, mesure 1
       const depart = preparerDepart(ecranVisible()), apresEntracte = S.entracte, premier = !S.dejaStart;
-      S.source = 'midi'; pulses = 0; S.avantNote = null; temps0(); S.dernierPas = -1; S.sceneDepuis = 0; S.marche = true; S.entracte = false; remiseAZero();
-      impulsions.length = 0; S.detecter = true; S.autoMorceau = true; S.forcage = null; rendreRotation();
-      dernierPulse = t;                     // la première impulsion a 1,5 s pour arriver (machine sans horloge à l'arrêt)
+      if (!depart && repris && machineEnMarche()) return repartir(t);
+      const court = oublierCourt();         // reparti dans les huit premières mesures : c'est le même départ
+      if (!premier && !apresEntracte && !court) { S.arretA = t + sommeil; if (!S.perdue) compterJoue(); }      // la machine s'était tue, sans STOP : le morceau d'avant finit ici
+      S.perdue = 0;
+      S.source = 'midi'; cadence.n = -1; oublier(); temps0(); S.dernierPas = -1; S.sceneDepuis = S.debut = 0; S.marche = true; S.entracte = false; remiseAZero();
+      S.detecter = true; S.repris = false; S.autoMorceau = true; S.forcage = null; rendreRotation(); entendus.fill(-9); coupsBD = 0; jugee = 0; jalon = null;
+      cadence.vu = t;                       // la première impulsion a 1,5 s pour arriver (machine sans horloge à l'arrêt)
       S.avantSet = false; S.dejaStart = true;
       if (premier) S.morceauConnu = false;                        // une horloge déjà là disait un tempo ; c'est maintenant qu'on saura
-      else S.pal = (S.pal + 1) % PALETTES.length;                 // une palette par morceau
-      S.scenesSansJeu = apresEntracte && S.auto ? 2 : 3;          // le premier jeu du morceau vient au bout d'une scène
+      S.avantNote = court ? { ...court, de: 0 } : placeDuSet(0, { attente: S.attente, suite: !!(depart && depart.enPlus), ecran: !depart ? null : depart.fin ? 'fin' : depart.enPlus && !repris ? 'carte' : null });
+      if (!premier) S.pal = (S.pal + 1) % PALETTES.length;        // une palette par morceau
+      S.scenesSansJeu = apresEntracte && S.auto ? 2 : S.scene === 'jeu' ? 0 : 3;          // le premier jeu du morceau vient au bout d'une scène (déjà à l'écran, il compte)
       S.autreJeu = 0;                       // et c'est le sien, même si l'on avait passé à l'autre
       if (S.auto && (apresEntracte || S.scene === 'mot')) S.scene = sceneSuivante('mot');      // une autre scène pour le nouveau morceau
       partir(depart && departNeuf(depart, 0, null));               // le chat bondit sur le point rouge, puis le titre du morceau
       elAide.classList.remove('vu');        // le concert commence : l'écran d'accueil s'efface s'il était resté ouvert
       dire('start');
     } else if (st === 0xFB) {               // CONTINUE : la mesure reprend où le STOP l'avait laissée
-      S.entracte = false; S.depart = null; S.marche = true; S.dernierPas = -1; dernierPulse = t; remiseAZero(); dire('continue');
+      S.entracte = false; S.depart = null; S.marche = true; S.dernierPas = -1; oublier(); cadence.t = cadence.vu = t; remiseAZero(); dire('continue');
     }
     else if (st === 0xFC) {                 // STOP : la façade et la carte en attendant le morceau suivant, ou la fin du concert
-      if (!S.entracte) { S.pauseDepuis = S.temps; S.pauses++; S.arretA = Date.now(); }
-      S.entracte = true; S.depart = null; S.detecter = false; rendreRotation();
-      if (S.forcage !== 'fin') S.forcage = null;   // la fin demandée à la main reste à l'écran
+      if (S.entracte || S.avantSet) return;      // déjà à l'arrêt : un STOP de plus ne change rien à l'écran
+      if (auGag()) S.pauseDepuis = S.gagDepuis; else { S.pauseDepuis = S.temps; S.pauses++; }      // la façade demandée juste avant le STOP : le même gag continue
+      const court = oublierCourt();
+      if (!court || court.de || !S.arretA) S.arretA = t + sommeil;
+      if (!S.perdue) compterJoue();
+      S.avantNote = null; S.perdue = 0;
+      S.entracte = S.marche = true; S.depart = null; S.detecter = false; rendreRotation();
+      S.forcage = S.forcage === 'fin' ? 'fin' : court ? court.ecran : null; S.avantFin = null;      // la fin demandée à la main reste à l'écran ; après un faux départ, la fin ou la carte des rappels revient
       dire(finAuto() ? 'stop : la fin du concert' : 'stop : la façade en attendant le morceau suivant');
     }
-    else if ((st & 0xF0) === 0xC0 && S.pcActif) {
-      const i = d1 % M.length;
-      S.morceauConnu = true; S.autoMorceau = false; noterPlace(i);
-      if (i !== S.morceau) choisirMorceau(i);
+    else if ((st & 0xF0) === 0xC0 && (estTR6S(qui) || !avecTR6S)) S.banque = d1 >> 4;
+    else if ((st === 0x99 || ((st & 0xF0) === 0x90 && estTR6S(qui))) && (d1 === 36 || d1 === 35) && d2 && machineEnMarche() && cadence.n >= 0) {      // une note : la grosse caisse (36, ou 35 pour son autre son)
+      const p = Math.max(0, Math.round((cadence.n + (heure(ev, t) - cadence.t) / cadence.p) / 6)), prevue = kicks()[p % 16] === 'x';
+      entendus[p % 16] = Math.floor(p / 16); coupsBD++;
+      if (!prevue) { S.kick = 1; S.anneaux.push({ t: 0 }); }      // un coup qu'on n'attendait pas : tout de suite
     }
   }
   // L'état du MIDI sur l'écran d'accueil : une diode et une phrase.
@@ -6941,9 +7332,11 @@
     accesMidi.inputs.forEach(e => { e.onmidimessage = surMidi; });
     // l'entrée qui donnait l'horloge a disparu (câble débranché entre deux morceaux) : la première qui en envoie une la remplace
     const source = sourceHorloge && accesMidi.inputs.get(sourceHorloge);
-    if (sourceHorloge && (!source || source.state === 'disconnected')) sourceHorloge = null;
+    if (sourceHorloge && (!source || source.state === 'disconnected')) { sourceHorloge = null; enRoute = false; }      // son prochain START sera un vrai départ
+    avecTR6S = machines().some(estTR6S);
+    if (source && avecTR6S && !estTR6S(source)) { sourceHorloge = null; perdre(); }      // la TR-6S vient d'arriver : c'est elle qui mène
     const noms = machines().map(e => e.name);
-    if (S.source !== 'midi') {
+    if (S.source !== 'midi' || !sourceHorloge) {
       if (noms.length) etatMidi(`En attente de l'horloge · ${noms.length > 1 ? 'entrées' : 'entrée'} : ${noms.join(', ')}`, 'attente');
       else etatMidi('Aucune entrée MIDI : branche la machine en USB, la page la verra toute seule.', 'attente');
     }
@@ -6965,20 +7358,22 @@
       dire('midi refusé');
     }
   }
-  function horlogeInterne() { S.source = 'interne'; S.bpm = M[S.morceau].bpm; S.marche = true; sourceHorloge = null; }
+  function horlogeInterne() { S.source = 'interne'; S.marche = true; sourceHorloge = null; }      // au dernier tempo de la machine, comme quand un câble lâche
 
   /* ---------- clavier ---------- */
   let frappes = [];
   addEventListener('keydown', ev => {
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
     const k = ev.key.toLowerCase();
+    // le bouton « démarrer » d'une télécommande de présentation : en plein écran, il rechargerait la page, et le set serait oublié (Ctrl + R la recharge toujours)
+    if (k === 'f5' && (document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches)) return ev.preventDefault();
     if (ev.target.closest && ev.target.closest('button, summary') && (k === 'enter' || k === ' ')) return;
     // les chiffres par leur place sur le clavier : sur un clavier français, ils marchent aussi sans Maj ;
     // le tempo, avec les deux touches à droite du 0 (+ et − sur un clavier anglais, = et ) sur un clavier français), ou + et − du pavé
     const chiffre = /^Digit[0-9]$/.test(ev.code || '') ? ev.code.slice(5) : (/^[0-9]$/.test(ev.key) ? ev.key : null);
     const plus = chiffre === null && (k === '+' || k === '=' || ev.code === 'Equal');
     const moins = chiffre === null && (k === '-' || k === '_' || ev.code === 'Minus');
-    if (ev.repeat && !plus && !moins) return;   // une touche tenue : seuls + et − se répètent (N tenu ferait clignoter l'écran)
+    if (ev.repeat && !plus && !moins && k !== 'v' && k !== 'r') return;   // une touche tenue : seuls les réglages se répètent (N tenu ferait clignoter l'écran)
     barreActivite();
     if (elAide.classList.contains('vu') && k !== 'h' && k !== '?') elAide.classList.remove('vu');
     if (chiffre !== null) {
@@ -6987,19 +7382,29 @@
       else if (chiffre === '0') montrerFacade();
       else if (chiffre === '9') basculerFin();
     }
-    else if (k === 'arrowright') avancer();
-    else if (k === 'arrowleft') reculer();
+    else if (k === 'arrowright' || k === 'pagedown') avancer();      // les flèches, ou une pédale, une télécommande de présentation
+    else if (k === 'arrowleft' || k === 'pageup') reculer();
     else if (k === 'a') basculerAuto();
     else if (k === 'g') { S.glitch = !S.glitch; S.rafale = -1; S.vhs = null; S.mosaique = -1; dire('glitchs ' + (S.glitch ? 'oui' : 'non')); }
     else if (k === 'e') { S.pops = !S.pops; S.elements = []; dire('soleils et étoiles ' + (S.pops ? 'oui' : 'non')); }
     else if (k === 'k') { S.chat = !S.chat; dire('chat ' + (S.chat ? 'oui' : 'non')); }
     else if (k === 'l') { S.piste = !S.piste; dire('titre du morceau ' + (S.piste ? 'oui' : 'non')); }
     else if (k === 's') { S.phrases = !S.phrases; S.phrase = null; dire('phrases ' + (S.phrases ? 'oui' : 'non')); }
-    else if (k === 'enter') { if (ecranVisible() === 'carte') jouerMorceau(prochain()); else { S.phrases = true; lancerPhrase(); } }
+    else if (k === 'enter') {
+      if (ecranVisible() !== 'carte') { S.phrases = true; lancerPhrase(); }
+      else if (machineEnMarche()) auMorceau();      // la machine joue : c'est elle qui dit quel morceau
+      else jouerMorceau(prochain());
+    }
     else if (k === ' ') {
       ev.preventDefault();
-      if (S.source === 'midi') { horlogeInterne(); S.ignorerHorloge = true; dire('horloge interne (M pour reprendre le MIDI)'); etatMidi('Horloge interne choisie : le bouton reprend le MIDI.', 'attente'); }
-      else { S.marche = !S.marche; dire(); }
+      if (S.source === 'midi') { horlogeInterne(); S.ignorerHorloge = true; dire('horloge interne (M, ou le prochain START ou STOP, pour reprendre le MIDI)'); etatMidi('Horloge interne choisie : le bouton reprend le MIDI, le prochain START ou STOP aussi.', 'attente'); }
+      else if (!accesMidi || !(S.entracte || S.avantSet || enPause(ecranVisible()))) { S.marche = !S.marche; dire(); }      // sur l'ordinateur du concert, un écran d'attente ne se fige pas
+    }
+    else if ((k === 't' || plus || moins) && S.source === 'midi') dire('le tempo vient de la machine');
+    else if (k === 'v' || k === 'r') {      // de combien l'image devance l'horloge : le vidéoprojecteur la montre un peu tard
+      S.avance = Math.max(-50, Math.min(200, S.avance + (k === 'v' ? 5 : -5)));
+      try { localStorage.setItem('projection-avance', S.avance); } catch (e) { /* pas de mémoire : le réglage tient jusqu'à la fermeture */ }
+      dire(`l'image devance l'horloge de ${S.avance} ms`);
     }
     else if (k === 't') {
       const t = performance.now();
@@ -7008,7 +7413,8 @@
         const d = (frappes[frappes.length - 1] - frappes[0]) / (frappes.length - 1);
         S.source = 'interne'; S.bpm = Math.max(40, Math.min(240, 60000 / d)); S.marche = true;
       }
-      S.pos = Math.round(S.pos / 4) * 4; S.dernierPas = -1;
+      const a = S.avance * S.bpm / 15000;      // l'image a de l'avance sur ce qu'on entend, là aussi
+      S.pos = Math.max(0, Math.round((S.pos - a) / 4)) * 4 + a; S.dernierPas = -1;
       dire('tap');
     }
     else if (plus) { S.bpm = Math.min(240, Math.round(S.bpm) + 1); dire(); }
@@ -7016,7 +7422,7 @@
     else if (k === 'm') brancherMidi();
     else if (k === 'p') { S.pcActif = !S.pcActif; dire('program change ' + (S.pcActif ? 'suivi' : 'ignoré')); }
     else if (k === 'c') { S.pal = (S.pal + 1) % PALETTES.length; dire('couleurs ' + PALETTES[S.pal].nom); }
-    else if (k === 'n' || k === 'b') { S.noir = !S.noir; dire(S.noir ? 'noir' : ''); }
+    else if (k === 'n' || k === 'b' || k === '.') { S.noir = !S.noir; dire(S.noir ? 'noir' : ''); }
     else if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
     else if (k === 'i') basculerBarre();
     else if (k === 'escape') { elAide.classList.remove('vu'); basculerBarre(false); }
@@ -7052,6 +7458,7 @@
     navigator.serviceWorker.register('sw.js', { scope: './projection.html' }).catch(() => {});
   }
 
+  try { const a = localStorage.getItem('projection-avance'); if (a !== null && Number.isFinite(+a)) S.avance = +a; } catch (e) { /* pas de mémoire */ }
   taille();
   choisirMorceau(S.morceau);
   if (q.get('couleurs')) S.pal = palDepart = Math.max(0, PALETTES.findIndex(p => p.nom === q.get('couleurs')));

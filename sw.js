@@ -13,6 +13,7 @@ const FICHIERS = [
   'projection.webmanifest',
   'assets/icone-192.png',
   'assets/icone-512.png',
+  'favicon.svg',
 ];
 
 self.addEventListener('install', ev => {
@@ -29,12 +30,16 @@ self.addEventListener('fetch', ev => {
   const cle = url.href;
   // une bonne réponse : ni erreur (404, panne du site), ni redirection (le portail d'un wifi de salle)
   const bonne = rep => rep.ok && !rep.redirected;
-  const reseau = fetch(req).then(rep => {
-    if (bonne(rep)) { const double = rep.clone(); caches.open(CACHE).then(c => c.put(cle, double)); }
+  const reseau = fetch(req, { cache: 'no-cache' });                     // demander au site, pas à la mémoire de Chrome (GitHub la laisse dix minutes sans vérifier)
+  // rangée dans la copie une fois arrivée tout entière : un wifi qui répond, puis cale au milieu de la page, ne compte pas comme une réponse
+  const entiere = reseau.then(async rep => {
+    if (!bonne(rep)) return null;
+    const double = rep.clone();
+    await (await caches.open(CACHE)).put(cle, double);
     return rep;
   });
-  ev.waitUntil(reseau.catch(() => {}));                                  // la copie se met à jour, même si on a répondu avec l'ancienne
+  ev.waitUntil(entiere.catch(() => {}));                                 // la copie se met à jour, même si on a répondu avec l'ancienne
   ev.respondWith(caches.match(cle).then(copie => copie
-    ? Promise.race([reseau.then(rep => (bonne(rep) ? rep : copie), () => copie), attendre(2500).then(() => copie)])
+    ? Promise.race([entiere.then(rep => rep || copie, () => copie), attendre(2500).then(() => copie)])
     : reseau));
 });
