@@ -133,7 +133,7 @@
       <details>
         <summary>Toutes les touches</summary>
         <table>
-          <tr><td>← →</td><td>→ : la carte des mondes (→ encore : retour au morceau, s'il joue) ; ← : en arrière, la façade, puis l'accueil, et le set repart du début. Sans machine branchée, → lance le morceau qui vient, puis le suivant, et ← le précédent. Une télécommande de présentation fait pareil</td></tr>
+          <tr><td>← →</td><td>→ : la carte des mondes (→ encore : retour au morceau, s'il joue) ; ← : en arrière, la façade, puis l'accueil, et le set repart du début. Sans machine branchée, → lance le morceau qui vient, puis le suivant ; ← remonte les morceaux un par un, puis la carte, puis l'accueil (de n'importe quel morceau, 0 puis ← y va tout droit). Une télécommande de présentation fait pareil</td></tr>
           <tr><td>1 2 3 4 5 6 7</td><td>scène : titre · pas (les notes de la basse, en tours) · trame (la pochette) · soleil · ondes · mot (le titre du morceau, debout) · jeu (celui du morceau : le looping dans « Encore », le roller dans « Amour », où 7 une deuxième fois passe au match, la jungle dans « Tigre », le surf dans « Vibrations », les moutons dans « Rêves », le flipper dans « Diable », la course dans « Stop ! » et ailleurs ; dans son morceau, il revient de lui-même)</td></tr>
           <tr><td>0</td><td>la façade (avant le premier morceau : l'accueil) ; 0 encore : la carte des mondes, puis la façade, tour à tour</td></tr>
           <tr><td>9</td><td>l'écran de fin</td></tr>
@@ -6320,9 +6320,9 @@
 
   // Les flèches du clavier. → : la suite. D'un écran d'attente, la carte des mondes ; de la carte, le morceau qui vient (si une machine
   // est branchée, c'est son START qui le lance, et Entrée au besoin). ← : en arrière. De la carte, l'écran d'avant ; d'une pause, la
-  // façade, puis l'accueil, et le set repart du début. Pendant un morceau, sans machine, le suivant et le précédent ; quand la machine
-  // joue, la carte et retour : une flèche tapée trop tôt, juste avant le STOP, ne change jamais de morceau (la barre le fait). Si elle s'est
-  // éteinte en plein morceau, ← vaut un STOP.
+  // façade, puis l'accueil, et le set repart du début. Pendant un morceau, sans machine, le suivant et le précédent ; du premier, ← mène à
+  // la carte, puis à l'accueil. Quand la machine joue, la carte et retour : une flèche tapée trop tôt, juste avant le STOP, ne change jamais
+  // de morceau (la barre le fait). Si elle s'est éteinte en plein morceau, ← vaut un STOP.
   const machineEnMarche = () => S.source === 'midi' && S.dejaStart && !S.entracte && !S.avantSet;
   const avecMachine = () => S.source === 'midi' || machineBranchee() || (S.dejaStart && S.autoMorceau);      // branchée, ou qui l'était au dernier START (éteinte, câble arraché)
   const morceauEnCours = () => avecMachine() && S.dejaStart && !S.entracte && !S.avantSet;      // parti au START, ou lancé à la main
@@ -6353,7 +6353,11 @@
       else if (S.perdue) { finirPerdue(); montrerPause('facade'); }      // la machine n'est plus là pour dire STOP
       else dire('pour changer de morceau : la barre, touche I');
     } else if (!enPause(v) && avecMachine()) { if (S.dejaStart) auMorceau(); else retourAccueil(); }      // une scène montrée en attendant : l'écran d'avant
-    else if (!enPause(v)) { if (S.morceauConnu) jouerMorceau(S.morceau - 1); else retourAccueil(); }      // rien n'a encore joué : l'accueil
+    else if (!enPause(v)) {      // sans machine : le morceau d'avant ; avant le premier, la carte, comme au début ; si rien n'a encore joué, l'accueil
+      const joue = S.morceauConnu;
+      if (joue && S.morceau !== premierMorceau) jouerMorceau(S.morceau - 1);
+      else { retourAccueil(); if (joue) montrerPause('carte'); }
+    }
     else if (v === 'accueil') dire('accueil');
     else if (v === 'carte' && S.forcage && (S.avantSet || finAuto())) auMorceau();      // l'accueil ou la fin, d'où l'on venait
     else if (S.forcage !== 'facade') montrerPause('facade');      // toujours deux fois avant l'accueil : une touche tapée par erreur ne perd pas le fil du set
