@@ -396,7 +396,8 @@
     vide: false,           // plus aucun coup ne s'entend
     caisse: true,          // on entend la grosse caisse ; false : coupée, son fader à zéro, ou plus d'une mesure sans elle
     son: 1,                // tout ce qu'on entend, en douceur : 1, elle joue ; 0, plus rien
-    lumiere: 1,            // le filtre du MASTER FX : 1, ouvert, ou on ne sait pas ; 0, fermé
+    lumiere: 1,            // le filtre du MASTER FX, vers les graves : 1, ouvert, ou on ne sait pas ; 0, fermé, il ne reste qu'eux
+    aigus: 0,              // le même, de l'autre côté : 0, ouvert ; 1, il ne reste que les aigus
     boucle: null,          // un step loop : depuis (le pas où il commence), n (combien de fois il s'est répété)
     coup: [0, 0, 0, 0, 0, 0],      // le dernier coup de chaque voix, 1 → 0
     fader: v => (!S.pcActif || o6.fader[v] === null ? null : o6.lisses[v]),      // de 0 à 1 ; null tant qu'il n'a pas bougé
@@ -409,24 +410,24 @@
   // attendue n'est pas venue, on ne la devine plus jusqu'à la prochaine ; dernier : le dernier pas où un coup s'est entendu.
   const o6 = {
     entendue: false, canal: 12, note: -1e9, choisi: null, suite: [], kit: null, fader: [null, null, null, null, null, null], lisses: [0, 0, 0, 0, 0, 0], bouge: [-1e9, -1e9, -1e9, -1e9, -1e9, -1e9],
-    molette: null, fraiche: false, effets: new Map(), arme: null, demi: { 0: null, 2: null }, tons: new Map(), temps: false, sourde: true, sansNotes: false, trous: [], incertain: 0, etrangers: 0,      // temps : on a reçu son CC 2 ; sourde : on n'a encore entendu d'elle ni note, ni CC 2
+    filtres: new Map(), demi: { 0: null, 2: null }, tons: new Map(), temps: false, sourde: true, sansNotes: false, trous: [], incertain: 0, etrangers: 0,      // temps : on a reçu son CC 2 ; sourde : on n'a encore entendu d'elle ni note, ni CC 2
   };
   function reposer6(de = 0) {      // un départ : on garde ce qu'on sait des patterns, pas où on en était
-    Object.assign(o6, { pas: -1, ouvert: false, accord: 0, tot: 0, avant: null, dernier: -1e9, dernierKick: -1e9, muets: 0, silence: 0, creux: false, repete: null, froid: null, pad: null, manque: [0, 0, 0, 0, 0, 0], absente: [false, false, false, false, false, false], doute: false, ratees: 0, perdue: false, attente: [], trous: [], incertain: 0, ecart: 0, prete: null, vrais: [[], [], [], [], [], []] });
+    Object.assign(o6, { pas: -1, ouvert: false, accord: 0, tot: 0, avant: null, dernier: -1e9, dernierKick: -1e9, lache: -1e9, muets: 0, silence: 0, creux: false, repete: null, froid: null, pad: null, manque: [0, 0, 0, 0, 0, 0], absente: [false, false, false, false, false, false], doute: false, ratees: 0, perdue: false, attente: [], trous: [], incertain: 0, ecart: 0, prete: null, remis: null, vrais: [[], [], [], [], [], []] });
     o6.suite = de ? [...o6.suite.filter(x => x[0] < de), [de, o6.choisi ?? pattern6A(de)]] : [[0, o6.choisi]];
     TR6.boucle = null; retardVue = 0; TR6.pattern = pattern6A(de); TR6.vide = TR6.parle && muette6(16 * de); TR6.caisse = !(TR6.parle && sansCaisse6(16 * de));
   }
-  const oublier6 = () => { TR6.parle = TR6.vide = o6.sansNotes = o6.temps = false; o6.sourde = TR6.caisse = true; S.banque = o6.choisi = TR6.pattern = TR6.boucle = o6.molette = null; o6.fraiche = false; o6.effets.clear(); o6.fader.fill(null); o6.incertain = 16; o6.etrangers = 0; };      // une autre entrée, ou un câble débranché : on ne sait plus où elle en est, ni où sont ses boutons (incertain : à son retour, une mesure pour vérifier que c'est toujours le même pattern)
+  const oublier6 = () => { TR6.parle = TR6.vide = o6.sansNotes = o6.temps = false; o6.sourde = TR6.caisse = true; S.banque = o6.choisi = TR6.pattern = TR6.boucle = o6.kit = o6.remis = null; o6.filtres.clear(); o6.fader.fill(null); o6.incertain = 16; o6.etrangers = 0; };      // une autre entrée, ou un câble débranché : on ne sait plus où elle en est, ni où sont ses boutons (incertain : à son retour, une mesure pour vérifier que c'est toujours le même pattern)
   const ecouteTR6 = () => TR6.parle && machineEnMarche();
   const volume6 = v => (o6.fader[v] === null ? 1 : o6.fader[v] < 3 ? 0 : (o6.fader[v] / 127) ** 0.7);      // ce qu'on entend de cette voix
   const combien = x => { let n = 0; for (; x; x &= x - 1) n++; return n; };
-  // Ce qu'on sait d'un pattern : pour chaque pas et chaque voix, ses six derniers passages (h : un bit chacun, 1 si elle a sonné ; n : combien), et la
-  // hauteur de la 808. fidele : combien de rendez-vous de suite chaque voix a tenus ; rates : si elle en a déjà manqué un ; foi : à quel point il joue
+  // Ce qu'on sait d'un pattern : pour chaque pas et chaque voix, ses six derniers passages (h : un bit chacun, 1 si elle a sonné ; n : combien ; tu : les
+  // derniers, appris pendant un silence), et la hauteur de la 808. fidele : combien de rendez-vous de suite chaque voix a tenus ; rates : si elle en a déjà manqué un ; foi : à quel point il joue
   // ce qu'on attend de lui, de 0 à 24.
   const memoire6 = new Map();
   function pattern6(p) {
     let m = memoire6.get(p);
-    if (!m) { m = Array.from({ length: 16 }, () => ({ n: [0, 0, 0, 0, 0, 0], h: [0, 0, 0, 0, 0, 0], demi: null })); m.fidele = [0, 0, 0, 0, 0, 0]; m.rates = [0, 0, 0, 0, 0, 0]; m.foi = 6; memoire6.set(p, m); }
+    if (!m) { m = Array.from({ length: 16 }, () => ({ n: [0, 0, 0, 0, 0, 0], h: [0, 0, 0, 0, 0, 0], tu: [0, 0, 0, 0, 0, 0], demi: null })); m.fidele = [0, 0, 0, 0, 0, 0]; m.rates = [0, 0, 0, 0, 0, 0]; m.silences = {}; m.roule = new Set(); m.foi = 6; memoire6.set(p, m); }
     return m;
   }
   const chance = (c, v) => { const n = Math.min(6, c.n[v]); return n ? combien(c.h[v] & ((1 << n) - 1)) / n : 0; };      // de 0, jamais, à 1, toujours
@@ -445,10 +446,11 @@
     for (let k = l.length - 2; k > 0; k--) if (l[k][1] === d[1]) return b === d[0] + l[k + 1][0] - l[k][0] && o6.pas < 16 * b && l[k - 1][1] === l[l.length - 2][1] ? l[k + 1][1] : d[1];      // la dernière fois, il venait du même, et il a duré autant
     return d[1];
   }
-  // La grosse caisse va-t-elle sonner à ce pas ? De 0 à 1 : à quel volume. Un coup qu'on n'attendait pas bat dès sa note (voir surNote6).
+  // La grosse caisse va-t-elle sonner à ce pas ? De 0 à 1 : à quel volume. Il faut qu'elle y soit presque toujours, et qu'elle y ait été la dernière
+  // fois. Un coup qu'on n'attendait pas bat dès sa note (voir surNote6).
   function kickPrevu(k) {
     if (TR6.boucle || o6.doute) return 0;
-    const m = memoire6.get(patternPrevu(k >> 4)); return m && chance(m[k & 15], 0) > 0.6 ? volume6(0) : 0;
+    const m = memoire6.get(patternPrevu(k >> 4)), c = m && m[k & 15]; return c && c.h[0] & 1 && chance(c, 0) > 0.6 ? volume6(0) : 0;
   }
   function battre6(force, k) {      // l'image bat ; dans un step loop, une fois par temps au plus, pour les yeux
     if (!force || !S.pcActif || (TR6.boucle && k - o6.dernierKick < 4)) return;
@@ -469,7 +471,7 @@
   // Un coup qu'on vient d'entendre dit le contraire de ce qu'on savait du pattern.
   function sansCaisse6(k) {
     const l = o6.vrais[0], d = l.length ? l[l.length - 1] : 16 * o6.suite[0][0] - 2, de = 16 * o6.suite[o6.suite.length - 1][0], m = memoire6.get(patternPrevu(k >> 4)); if (k - d < 2) return false;
-    return TR6.vide || !volume6(0) || o6.absente[0] || o6.perdue || (k - d > 18 && !TR6.boucle) || ((d < de || k - d > 4) && !!m && m.every(c => c.n[0] && !chance(c, 0)));
+    return TR6.vide || !volume6(0) || o6.absente[0] || o6.perdue || (k - Math.max(d, o6.lache) > 18 && !TR6.boucle) || ((d < de || k - d > 4) && !!m && m.every(c => c.n[0] && !chance(c, 0)));
   }
   // La hauteur de la 808 à cette position, de 0 (la plus grave qu'on ait entendue dans ce morceau) à 1 (la plus aiguë) ; elle glisse d'une note à
   // l'autre en deux pas. null : pas de 808, ou une seule note. Elle vaut aussi pour les mesures passées (une fumée, une trace).
@@ -515,7 +517,7 @@
     // le câble a bougé, et deux coups tombent là où ce pattern n'en a jamais : elle en a changé sans qu'on l'entende. On ne sait plus lequel, jusqu'à ce qu'elle le dise
     if (o.incertain) { o.incertain--; if (trop && ++o.etrangers > 1) { o.incertain = o.muets = o.silence = o.attente.length = o.trous.length = 0; o.creux = false; o.suite = [[o.suite[0][0], null]]; TR6.pattern = o.avant = null; return; } if (!o.incertain) o.choisi ??= p; }      // une mesure sans surprise : c'est bien le même
     // le silence
-    if (g) { boucherTrous6(); o.silence = o.muets = 0; o.creux = false; } else { o.silence++; if (sur) o.muets += attendu(p, s, 2).sur & ~eteintes ? 1 : 0.4; }      // un rendez-vous manqué ; moins sûr, si on ne l'a entendu qu'une fois
+    if (g) { boucherTrous6(p); o.silence = o.muets = 0; o.creux = false; } else { o.silence++; if (sur) o.muets += attendu(p, s, 2).sur & ~eteintes ? 1 : 0.4; }      // un rendez-vous manqué ; moins sûr, si on ne l'a entendu qu'une fois
     if (!g && !o.creux && (connaitVide(p) || o.muets > 1 || o.silence > 7)) { o.creux = true; TR6.boucle = null; o.attente = o.attente.filter(x => x.g || !attendu(x.p, x.s).sur || !o.trous.push(x)); o.manque.fill(0); }
     // la grosse caisse manque, et le reste continue comme d'habitude : elle est coupée
     if (g & 1) { o.ratees = 0; o.perdue = false; } else if (!TR6.boucle) { if (sur & 1) o.ratees++; if (o.ratees > 1 || (o.ratees && g && !ici.surprise)) o.perdue = true; }
@@ -537,45 +539,66 @@
     }
     // on apprend, trois pas plus tard, quand on sait que ce n'était pas un geste ; le même accord étranger, deux passages de suite : il a retouché son pattern
     if (coup && m[s].etranger !== g) { m[s].etranger = g; return; }
-    if (coup) { m[s].n.fill(0); m[s].h.fill(0); }
+    if (coup) for (const l of [m[s].n, m[s].h, m[s].tu]) l.fill(0);
     m[s].etranger = null; if (o.creux && sur) { if (o.trous.length < 32) o.trous.push({ k, p, s, g, sauf }); return; }
     o.attente.push({ k, p, s, g, sauf });
-    while (o.attente.length > 3) apprendre6(o.attente.shift());
+    while (o.attente.length > 3 && !(o.froid && o.attente[0].k >= o.froid.de)) apprendre6(o.attente.shift());      // le même accord qui se répète dans un pattern tout neuf : on attend de savoir (voir douter6)
   }
   function apprendre6(x) {
-    const c = pattern6(x.p)[x.s]; for (let v = 0; v < 6; v++) if (!(x.sauf >> v & 1)) { c.h[v] = (c.h[v] << 1 | (x.g >> v & 1)) & 63; c.n[v]++; }
+    const c = pattern6(x.p)[x.s]; for (let v = 0; v < 6; v++) if (!(x.sauf >> v & 1)) { c.h[v] = (c.h[v] << 1 | (x.g >> v & 1)) & 63; c.n[v]++; c.tu[v] = x.g ? 0 : c.tu[v] + 1; }
     if (!(x.g & 5)) c.demi = null; c.trous = 0;
   }
-  // Un silence finit. Tout coupé à la main, il n'apprend rien. Mais un trou de moins d'une mesure, au même endroit deux passages de suite, c'est le
-  // pattern : on y attendait des coups qu'il ne joue pas, entendus une fois ou deux, pendant un geste. S'ils ont sonné plus souvent, il en faut cinq :
-  // il l'a retouché.
-  function boucherTrous6() {
-    if (o6.silence < 14) for (const x of o6.trous) { const c = pattern6(x.p)[x.s]; c.trous = (c.trous || 0) + 1; if (c.trous > (Math.max(...c.n) < 3 ? 1 : 4)) apprendre6(x); }
-    o6.trous.length = 0;
+  // Un silence finit, dans le pattern p. Une mesure ou plus, ou à cheval sur deux patterns, c'est la main qui coupe : ce qu'on en avait retenu, dans des
+  // patterns qu'on ne connaissait pas encore, on l'oublie (sauf d'un 16, qu'on tient pour vide). À moins qu'on n'y ait jamais rien entendu, et que ce soit
+  // la troisième fois, au même endroit, aussi long, et devant le même pattern (silences : combien de fois, pour chacun) : alors c'est écrit comme ça. Un trou
+  // plus court, au même endroit deux passages de suite, c'est le pattern aussi : on y attendait des coups qu'il ne joue pas, entendus une fois ou deux,
+  // pendant un geste. S'ils ont sonné plus souvent, il en faut cinq : il l'a retouché.
+  function boucherTrous6(p) {
+    const o = o6, n = o.silence, d = Math.max(0, o.pas - n), b = o.pas >> 4, de = d >> 4, q = pattern6A(de), l = pattern6(q).silences, ou = [d & 15, n, p].join();      // d : le pas où il commence ; q : son pattern
+    const ecrit = n > 4 && n < 32 && !o.trous.length && (l[ou] = (l[ou] || 0) + 1) > 2, long = n > 13 && !ecrit, tus = [...new Set([q, ...o.suite.filter(x => x[0] > de && x[0] <= b).map(x => x[1])])];      // tus : les patterns qu'il a traversés
+    const coupes = o.incertain || ecrit ? [] : tus.filter(x => (long || (x !== p && n > 4)) && (x === p || (x & 15) !== 15));
+    if (!long) for (const x of o.trous) { const c = pattern6(x.p)[x.s]; c.trous = (c.trous || 0) + 1; if (c.trous > (Math.max(...c.n) < 3 ? 1 : 4)) apprendre6(x); }
+    if (coupes.length) o.attente = o.attente.filter(x => x.g || !coupes.includes(x.p));
+    for (const x of tus) for (const c of pattern6(x)) { if (coupes.includes(x)) c.tu.forEach((t, v) => { c.n[v] = Math.max(0, c.n[v] - t); c.h[v] = t > 5 ? 0 : c.h[v] >> t; }); c.tu.fill(0); }
+    o.trous.length = 0;
   }
   // Un step loop : le même accord à chaque pas, là où le pattern joue d'habitude autre chose. « n fois le même » ne suffit pas : bien des patterns le font
-  // d'eux-mêmes. Dans un pattern qu'on entend pour la première fois, il en faut cinq de suite, à deux voix au moins.
+  // d'eux-mêmes. Dans un pattern qu'on entend pour la première fois, il en faut cinq de suite, à deux voix ; neuf, si c'est une seule, qui roule parfois
+  // (les charlestons, eux, le font tout le temps). Et si les mêmes reviennent au même endroit au passage suivant, c'est le pattern (roule).
   function chercherBoucle6(x, av) {
     if (!S.pcActif) return;
     const o = o6, encore = x.g && av && av.g === x.g;
-    o.froid = encore && combien(x.g) > 1 && !x.connu ? { de: o.froid ? o.froid.de : av.k, n: o.froid ? o.froid.n + 1 : 2 } : null;
-    if (o.froid && o.froid.n > 4) return lancerBoucle6(x, o.froid.de);
+    if (encore && (combien(x.g) > 1 || x.g & 15) && (o.froid || !x.connu)) { if (o.froid) o.froid.n++; else o.froid = { de: av.k, n: 2, p: av.p, g: x.g }; } else douter6();
+    if (o.froid && o.froid.n > (combien(x.g) > 1 ? 4 : 8) && nouveau6(o.froid)) return lancerBoucle6(x, o.froid.de);
     if (!encore) { o.repete = null; return; }
     const r = o.repete || (o.repete = { de: av.k, n: av.surprise ? 1 : 0, manque: av.manque, trop: av.trop, foi: pattern6(x.p).foi + (av.surprise ? 3 : 0) });
     if (!r.n && !x.surprise) { o.repete = null; return; }
     if (x.surprise) { r.n++; r.manque |= x.manque; r.trop |= x.trop; }
-    if (r.n > 1 && r.foi > 5 && r.trop && (r.manque || combien(r.trop) > 1 || (r.n > 2 && r.trop & 3))) lancerBoucle6(x, r.de);      // rien de plus que d'habitude : ce sont des voix coupées ; une seule voix de plus, et rien qui manque : c'est une voix qui entre, sauf la grosse caisse ou la caisse claire, qui ne roulent jamais d'elles-mêmes
+    if (r.n > 1 && r.foi > 5 && r.trop && (r.manque || combien(r.trop) > 1 || (r.n > 2 && r.trop & 3)) && unDesPas6(x)) lancerBoucle6(x, r.de);      // rien de plus que d'habitude : ce sont des voix coupées ; une seule voix de plus, et rien qui manque : c'est une voix qui entre, sauf la grosse caisse ou la caisse claire, qui ne roulent jamais d'elles-mêmes
+  }
+  // Le même accord s'est répété, dans un pattern tout neuf, puis plus rien. À partir de quatre fois, on ne sait pas : un roulement, ou un step loop trop court
+  // pour qu'on l'ait vu ? On n'en retient rien. S'il revient au même endroit, c'est le pattern, et on l'apprend.
+  const nouveau6 = f => { const m = pattern6(f.p), ou = f.g << 4 | f.de & 15, oui = !m.roule.has(ou); m.roule.add(ou); return oui; };
+  function douter6() { const f = o6.froid; o6.froid = null; if (f && f.n > 3 && nouveau6(f)) o6.attente = o6.attente.filter(y => y.k < f.de); }
+  // Un step loop répète un des pas du pattern. Si on les connaît tous, et qu'aucun ne sonne comme ça (les voix coupées mises à part), c'est une voix qui revient.
+  function unDesPas6({ p, g }) {
+    return pattern6(p).some((c, s) => { if (c.n.some(n => !n)) return true; const a = attendu(p, s); return !(g & a.jamais) && o6.absente.every((x, v) => x || !(a.sur & ~g & 1 << v)); });
   }
   function lancerBoucle6(x, de) {
+    if (o6.froid) de = Math.min(de, o6.froid.de);
+    if (o6.repete) { const m = pattern6(x.p); m.foi = Math.max(m.foi, o6.repete.foi); }      // ses premiers pas ont passé pour des surprises : le pattern n'y est pour rien, on s'y fie comme avant
     o6.froid = o6.repete = null; o6.ratees = 0; o6.perdue = false; o6.manque.fill(0); o6.attente = o6.attente.filter(y => y.k < de);
-    TR6.boucle = { depuis: de, n: x.k - de, accord: x.g, p: x.p, pads: commeQui(x.p, x.g), autre: null, sauts: 0, base: 4 * Math.floor(S.pos / 4) };
+    TR6.boucle = { depuis: de, n: x.k - de, accord: x.g, p: x.p, pads: commeQui(x.p, x.g), autre: null, sauts: 0, base: 4 * Math.floor(S.pos / 4), debut: 4 * Math.floor(S.pos / 4) };      // base : le temps que l'image répète ; debut : depuis quand elle se creuse
   }
   function suivreBoucle6(x, av) {
-    const b = TR6.boucle, fin = () => { TR6.boucle = null; o6.manque.fill(0); };
-    if (x.p !== b.p) {      // elle garde le pas, pas l'accord : dans le pattern suivant, c'est celui du même pas
+    const b = TR6.boucle, fin = () => { TR6.boucle = null; o6.lache = x.k; o6.manque.fill(0); };
+    if (x.p !== b.p) {      // elle garde le pas, pas l'accord : dans le pattern suivant, c'est celui du même pas (sur son 1, on ne sait pas encore si c'est elle ou lui : le pas d'après le dira)
       const reste = b.pads.filter(s => { const a = attendu(x.p, s); return a.connu && !(a.sur & ~x.g) && !(x.g & a.jamais); });
       if (reste.length) b.pads = reste;
-      if (x.g === b.accord || (reste.length && x.surprise)) { b.p = x.p; b.accord = x.g; b.autre = null; b.n++; return; }
+      if (x.g === b.accord || reste.length) { b.p = x.p; b.accord = x.g; b.autre = null; b.n++; return; }
+      if (!x.connu && (combien(x.g) > 1 || x.g & 15) && (b.autre === null || b.autre === x.g)) {      // un pattern jamais entendu : on ne sait pas ce qu'il joue là. Deux fois le même accord, c'est encore elle
+        if (b.autre === x.g) Object.assign(b, { p: x.p, accord: x.g, pads: [], autre: null }); else b.autre = x.g; b.n++; return;
+      }
     }
     if (x.g === b.accord) { b.autre = null; b.sauts = 0; b.n++; return; }
     if (!x.surprise) return fin();
@@ -592,7 +615,7 @@
     o6.choisi = p; S.banque = p >> 4; if (!o6.sansNotes) TR6.parle = true;
     if (!machineEnMarche() || cadence.n < 0) { o6.suite = [[0, p]]; if (machineEnMarche()) TR6.pattern = p; return; }
     const b = Math.floor(cadence.n / 96) + (cadence.n % 96 < 12 ? 0 : 1), avant = pattern6A(b);
-    o6.suite = o6.suite.filter(x => x[0] < b).slice(-90); o6.suite.push([b, p]); o6.repete = o6.froid = null; o6.manque.fill(0);
+    o6.suite = o6.suite.filter(x => x[0] < b).slice(-90); o6.suite.push([b, p]); o6.repete = null; douter6(); o6.manque.fill(0);
     o6.prete = { b, p, avant };
     if (S.pos >= 16 * b) entrer6();
   }
@@ -602,14 +625,21 @@
     if (S.dernierPas === k && !(o6.pas === k && o6.accord & 1)) { const force = kickPrevu(k); if (force && o6.dernierKick !== k) battre6(force, k); else if (!force && o6.dernierKick === k) S.kick = 0; }
     if (p !== avant) surGeste({ type: 'pattern', numero: (p & 15) + 1, banque: (p >> 4) + 1, avant: avant === null ? null : (avant & 15) + 1, mesure: b });
   }
-  // Un bouton ou un fader. Le bouton du MASTER FX appartient au kit : tant qu'on ne l'a pas vu, on s'y fie si la molette a bougé depuis le dernier STOP.
+  // Un bouton ou un fader. Le MASTER FX appartient au kit : jusqu'à ce qu'on l'éteigne, la machine garde celui de chacun où on l'a laissé, et nous aussi.
+  // molette : de 0 à 127, 64 pour FLAT ; tant qu'elle n'a pas bougé, on n'en sait rien. marche : son bouton ; tant qu'on ne l'a pas vu, on s'y fie.
+  const filtreDuKit = () => { let f = o6.filtres.get(o6.kit); if (!f) o6.filtres.set(o6.kit, f = { molette: null, marche: true }); return f; };
   function surReglage6(c, v) {
     if (c in FADERS_TR6) { const f = FADERS_TR6[c]; if (o6.fader[f] === null) o6.lisses[f] = v / 127; o6.fader[f] = v; o6.bouge[f] = performance.now(); }
     else if (c in ACCORD_TR6) o6.demi[ACCORD_TR6[c]] = Math.round(v * 48 / 127 - 24);
-    else if (c === 19) { o6.molette = v; o6.fraiche = true; }
-    else if (c === 15) o6.effets.set(o6.kit, v > 63);
+    else if (c === 19) filtreDuKit().molette = v;
+    else if (c === 15) filtreDuKit().marche = v > 63;
   }
-  const filtre6 = () => { if (!S.pcActif) return 1; const actif = o6.effets.get(o6.kit); return o6.molette === null || o6.molette > 61 || !(actif ?? o6.fraiche) ? 1 : o6.molette / 62; };
+  // Le filtre : −1, il ne reste que les graves ; 1, que les aigus ; 0, grand ouvert, ou on ne sait pas. Autour de FLAT, rien ne bouge : la main n'y tombe
+  // jamais pile. C'est un geste comme les autres, qu'on joue quand on veut, sur un break ou pour finir : il change l'image (voir filtrerImage), jamais l'histoire.
+  function filtre6() {
+    const { molette: m, marche } = filtreDuKit(); if (!S.pcActif || S.entracte || m === null || !marche) return 0;
+    return m < 62 ? m / 62 - 1 : m > 66 ? (m - 66) / 61 : 0;
+  }
   // À chaque pas de l'image : le pattern qui entre, le silence, et la grosse caisse qu'on attend.
   function suivre6(k) {
     if (!ecouteTR6()) { if (!apresStop() && kicksEcrits()[k % 16] === 'x') { S.kick = 1; S.anneaux.push({ t: 0 }); } TR6.vide = false; TR6.caisse = true; TR6.boucle = null; return; }      // après un STOP, le geste du jeu finit sans la grosse caisse
@@ -623,13 +653,14 @@
   }
   // À chaque image : tout ce qui glisse. Le filtre et les faders se lissent, pour qu'un geste brusque ne fasse pas clignoter l'écran.
   let retardVue = 0;      // pendant un step loop, de combien l'image est en arrière, en pas
+  function rattraper6() { retardVue = 0; if (TR6.boucle) TR6.boucle.base = 4 * Math.floor(S.pos / 4); }      // l'image change : c'est d'ici qu'elle répète
   function lisser6(dt) {
-    const f = filtre6(), k = 1 - Math.exp(-dt / 0.1); TR6.lumiere += (f - TR6.lumiere) * k; if (Math.abs(f - TR6.lumiere) < 0.002) TR6.lumiere = f;
+    const f = filtre6(), k = 1 - Math.exp(-dt / 0.1), glisse = (x, but) => (Math.abs(but - x) < 0.002 ? but : x + (but - x) * k);
+    TR6.lumiere = glisse(TR6.lumiere, 1 + Math.min(0, f)); TR6.aigus = glisse(TR6.aigus, Math.max(0, f));
     for (let v = 0; v < 6; v++) { TR6.coup[v] = Math.max(0, TR6.coup[v] - dt * 5); if (o6.fader[v] !== null) o6.lisses[v] += (o6.fader[v] / 127 - o6.lisses[v]) * k; }
-    if (f < 0.85 && o6.arme !== 'ferme') { if (o6.arme !== null || f < 0.5) surGeste({ type: 'filtre', sens: 'ferme' }); o6.arme = 'ferme'; }
-    else if (f > 0.95 && o6.arme !== 'ouvre') { if (o6.arme !== null) surGeste({ type: 'filtre', sens: 'ouvre' }); o6.arme = 'ouvre'; }
     TR6.son += ((TR6.vide ? 0 : 1) - TR6.son) * (1 - Math.exp(-dt / (TR6.vide ? 0.35 : 0.06)));
     const b = TR6.boucle; if (b && !S.depart) { retardVue = 4 * Math.max(0, Math.floor((S.pos - b.base) / 4)); return; }
+    if (o6.remis) { const ev = o6.remis; o6.remis = null; if (ev.numero !== ev.avant || jeu().suit) surGeste(jeu().suit ? ev : { ...ev, mesure: undefined }); }      // la chaîne a changé de pattern pendant ce temps-là : le jeu l'apprend maintenant
     if (!retardVue) return;
     // il est fini : l'image rattrape la musique. Mais une histoire reprend là où elle bégayait, aux mesures entières près (sauf si elle suit les patterns)
     if (retardVue >= 16) { if (ecranVisible() === 'jeu' && !S.gel && !jeu().suit) S.sceneDepuis += Math.floor(retardVue / 16); retardVue %= 16; }
@@ -639,26 +670,28 @@
   // attendre là le geste suivant (quoi : le nom de cette attente, pour lui). ep : l'épisode à montrer, au lieu du sien, le temps de ce passage.
   // S'il n'est pas à l'écran, il y vient ; si son histoire saute, c'est par un glitch.
   //   depart : le morceau commence · pattern (numero, banque, avant, mesure) : un autre, sur son premier pas · vide : plus rien ne sonne ·
-  //   retour : le premier coup après un vide · filtre (sens : ouvre ou ferme) · arret : le STOP · et pour les jeux qui le demandent (caisse) :
-  //   sourdine, la grosse caisse se tait ; battement, elle revient
+  //   retour : le premier coup après un vide · et pour les jeux qui le demandent (caisse) : sourdine, la grosse caisse se tait ; battement,
+  //   elle revient. Le filtre et le step loop n'en sont pas : ils se jouent à tout moment, et ne changent que l'image.
+  //   Et pendant un step loop, l'histoire ne bouge pas : un pattern qui arrive attend qu'on le lâche (remis ; voir lisser6)
   function surGeste(ev) {
     if (!S.pcActif || !S.morceauConnu || !JEUX[morceauCle()]) return;
+    if (ev.type === 'pattern' && TR6.boucle && !S.depart) { o6.remis = { ...ev, avant: (o6.remis || ev).avant }; return; }
     const v = ecranVisible(), la = v === 'jeu', j = jeu(); if (!j.geste || !(la || (!S.forcage && (S.auto || S.scene === 'jeu') && (S.depart || SCENES.includes(v))))) return;
     if (!j.caisse && (ev.type === 'sourdine' || ev.type === 'battement')) return;
     const r = j.geste(ev, la); if (r === null || r === undefined) return;
-    const { m, gel = null, quoi = null, ep = null } = typeof r === 'number' ? { m: r } : r, x = pasJeu(S.pos), av = episode();
+    const { m, gel = null, quoi = null, ep = null, bord = false } = typeof r === 'number' ? { m: r } : r, x = pasJeu(S.pos), av = episode();
     if (S.scene !== 'jeu') { S.avantJeu = S.scene; S.scenesSansJeu = 0; changerScene('jeu'); if (ep !== null && ep !== episode()) S.passages--; }      // un épisode imposé ne compte pas : le sien viendra au passage suivant
     if (ep !== null) { S.episode = ep; if (la && ep !== av && S.glitch) S.rafale = S.pos + 1.5; }
-    S.gel = gel === null ? null : { pas: gel, m, quoi, de: S.pos };
-    if (S.depart) calerJeu(S.depart, m); else S.sceneDepuis = (ev.mesure ?? mesure()) - m;
-    if (retardVue) { retardVue = 0; if (TR6.boucle) TR6.boucle.base = 4 * Math.floor(S.pos / 4); }      // un step loop avait mis l'image en retard : elle repart d'ici
+    S.gel = gel === null ? null : { pas: gel, m, quoi, bord, de: S.pos };
+    const etait = S.sceneDepuis; if (S.depart) calerJeu(S.depart, m); else S.sceneDepuis = (ev.mesure ?? mesure()) - m;
+    if (retardVue && !(j.suit && S.sceneDepuis === etait)) rattraper6();
     if (la) sauter(x);
   }
   // La touche P : les gestes ne comptent plus, ou de nouveau. Ce qu'ils avaient mis en route s'arrête là, et une histoire qui attendait repart d'où
   // elle était.
   function lacherGestes() {
     if (S.gel) { if (!S.depart) S.sceneDepuis = mesure() - S.gel.m; S.gel = null; }
-    o6.prete = TR6.boucle = null; TR6.vide = MAREE.cale = LIGNE.nuit = false; TR6.caisse = true; LIGNE.elan = -1; QUAI.elan = AFFUT.elan = null; SOMMEIL.reveil = -1e9;
+    o6.prete = o6.remis = TR6.boucle = null; TR6.vide = MAREE.cale = false; TR6.caisse = true; LIGNE.elan = -1; QUAI.elan = AFFUT.elan = null; SOMMEIL.reveil = -1e9;
   }
   // Où en est l'histoire du jeu, en pas : elle avance avec la musique, sauf quand elle attend.
   const pasJeu = pasF => (S.gel ? (typeof S.gel.pas === 'function' ? S.gel.pas() : S.gel.pas) : Math.max(0, pasF - 16 * S.sceneDepuis));
@@ -845,7 +878,7 @@
   }
 
   function sceneOndes(P, pasF) {
-    const temps = pasF / 4, amp = H * 0.085 * (1 + 0.55 * S.kick), per = W / 4;
+    const temps = pasF / (S.bpm > 140 ? 8 : 4), amp = H * 0.085 * (1 + 0.55 * S.kick), per = W / 4;      // elles avancent d'une période par temps ; dans les morceaux rapides, tous les deux temps : plus vite, elles feraient clignoter la moitié de l'écran
     g.lineJoin = 'miter'; g.lineCap = 'butt';
     // dent de scie, vers la gauche
     g.lineWidth = H * 0.014; g.strokeStyle = P.c[1];
@@ -1913,8 +1946,8 @@
     sol3(V); collines3(V, a => 0.03 + 0.055 * Math.abs(Math.sin(a * 5 + 0.7)) + 0.03 * Math.abs(Math.sin(a * 13 + 1)), rgba(P.c[0], 0.75), Math.max(1.5, H * 0.003));
   }
   // Sur la ligne, il attend le fader de la grosse caisse : c'est lui qui compte, 3, 2, 1, dans un sens ou dans l'autre ; le pattern suivant le lance.
-  // elan : le passage parti comme ça ; chiffre, depuis : celui qu'on montre, et quand il est venu ; nuit : on le filme de nuit (voir PLANS_NUIT).
-  const LIGNE = { elan: -1, chiffre: 0, depuis: 0, nuit: false, tours: 0 }, compteLigne = () => Math.min(11.6, 12 * (TR6.fader(0) ?? 0));      // compteLigne : le pas de l'histoire où il se tient
+  // elan : le passage parti comme ça ; chiffre, depuis : celui qu'on montre, et quand il est venu.
+  const LIGNE = { elan: -1, chiffre: 0, depuis: 0, tours: 0 }, compteLigne = () => Math.min(11.6, 12 * (TR6.fader(0) ?? 0));      // compteLigne : le pas de l'histoire où il se tient
   function chiffreLigne(vie) {      // 0 : aucun ; une petite marge, pour qu'il ne tremble pas sous une main arrêtée entre deux
     const f = TR6.fader(0) ?? 0, n = v => (v < 0.03 ? 0 : 3 - Math.min(2, Math.floor(v * 3))), a = n(f - 0.012), z = n(f + 0.012), l = LIGNE;
     if ((a === z || (l.chiffre !== a && l.chiffre !== z)) && l.chiffre !== a) { l.chiffre = a; l.depuis = vie; }
@@ -1933,9 +1966,6 @@
   }
   // La nuit tombe avec le filtre : le paysage s'éteint, et ses yeux deviennent des phares (voir l'orage). Quand plus rien ne sonne, la lumière baisse aussi ;
   // sur la ligne, elle monte avec le fader.
-  const PLANS_NUIT = [      // de nuit, on tourne autour de lui en huit mesures : de dos, le soleil se couche ; de côté, on voit ses phares ; de face, il éblouit
-    [336, 0, ...DOS], [366, 0, ...DOS], [382, -1.1, 1.3, 4.6, 0.9, 0.9, 0.56, 0], [396, -1.6, 1, 5.6, 1, 1.1, 0.6, 0], [412, -2.75, 0.7, 4.4, 1, 1, 0.62, 0], [432, -3.4, 0.75, 4.2, 1, 1, 0.62, 0], [448, -5, 1.4, 4.4, 0.85, 0.85, 0.56, 0], [462, -2 * PI, ...DOS], [480, -2 * PI, ...DOS],
-  ];
   function nuitCourse(c) {
     const { V, P, e, nuit } = c, sombre = c.fini >= 0 ? 0 : c.attend ? 0.42 * (TR6.fader(0) === null ? 1 - TR6.son : 1 - lisse(entre01(c.u / 5))) : 0.5 * (1 - TR6.son), n = 1 - (1 - (c.fini >= 0 ? 0.62 - 0.26 * (c.eteint || 0) : 0.76) * nuit) * (1 - sombre); if (n < 0.004) return;
     const t = e && orageTete(V, { ...e, tete: { lacet: 0, tangage: 0, ...e.tete } }), allume = (c.eteint ? 1 - c.eteint : 1) * lisse(entre01((nuit - 0.35) / 0.3)), phares = t && t.q && allume > 0 ? orageFaisceaux(c, e, t).map(o => ({ ...o, force: o.force * allume })) : null;
@@ -1962,7 +1992,7 @@
     const ui = brut % longue, u = autre ? ui : brut, premiere = u < longue && fini < 0, allure = E.allure || (E.arrets ? v => allureCourse(v, E.arrets) : v => allureCourse(v));
     const [pos, vit] = allure(u), chatP = pos + C.avance, lw = Math.max(1.2, H * 0.0028), kp = (chatP + C0_COURSE) / (4 * C.parPas), arrivee = allure(longue - C.fete)[0] + C.avance;      // kp : combien de bornes il a passées
     // le chat zigzague d'un cœur à l'autre, un par temps ; la caméra le suit à moitié
-    const c = { P, E, R, u, b: u / 4, t, lw, pos, vit, chatP, arrivee, allure, zig: autre ? kp : u / 4, vie: pasF / 4, attend, fini, nuit: 1 - TR6.lumiere }; c.ecart = E.ecart ? E.ecart(c) : C.demi * 0.5 * vit * Math.cos(Math.PI * c.zig);
+    const c = { P, E, R, u, b: u / 4, t, lw, pos, vit, chatP, arrivee, allure, zig: autre ? kp : u / 4, vie: pasF / 4, attend, fini, nuit: fini < 0 ? 1 - TR6.lumiere : ARRET.nuit }; c.ecart = E.ecart ? E.ecart(c) : C.demi * 0.5 * vit * Math.cos(Math.PI * c.zig);
     const ecart = c.ecart, V = c.V = (E.camera && E.camera(c)) || cameraCourse(ui, chatP, ecart, E.plans, R, E.coupe), foyer = c.foyer = E.foyer ? E.foyer(c) : chatP;
     const brumeDe = z => entre01(1 - (z - 34 - V.d * 0.8) / 47);
     (E.ciel || cielCourse)(c);
@@ -2150,7 +2180,6 @@
     fin: false,      // la grande étiquette, on la dessine nous-mêmes : elle va se décrocher (voir dessus)
     sans: { coeurs: p => p === tortuePasse || p === tortueEn(TORTUE.passe + 3) || W < H * 1.6 && p > tortueArret },      // pas de cœur sur la tortue, ni devant son visage à lui quand il n'en revient pas ; ni, sur un écran étroit, qui voit de plus loin, devant le podium
     camera(c) {
-      if (LIGNE.nuit && c.b >= 84 && c.b < 116) return cameraCourse(c.u, c.chatP, c.ecart, PLANS_NUIT, c.R);
       const { b, R } = c, large = Math.max(1, 1.6 / (W / H)), toujours = () => { const V = cameraCourse(c.u, c.chatP, c.ecart, undefined, R), [, , , , f, cy] = mouvement(PLANS_COURSE, c.u); return [V.o, va(V.o, V.av, V.d), f, cy]; };      // celle de toujours : d'où elle regarde, quoi, et comment
       // au bord de la route, elle en gros. devant : de combien on le devance ; d'abord on ne bouge pas, puis on file à sa vitesse, sans à-coup, et on ne regarde plus que lui (seul), le
       // temps du « ? » ; enfin, on rejoint la caméra de toujours
@@ -4124,7 +4153,7 @@
   // La musique s'arrête, où qu'on en soit : une ligne droite, et la tortue qui traverse, à son pas, le panneau STOP sur le dos. Il freine des quatre
   // pattes (0), s'arrête, le nez dessus (1), l'arrière se soulève et retombe ; il s'assoit (2), lève les yeux, et il lit ; elle fait un clin d'œil (3,5) ;
   // beau joueur, il en rit (4,5). De nuit, ce sont ses phares qui l'éclairent : il les éteint avant de se tourner vers nous.
-  const ARRET = { b: 90, la: allureCourse(4 * 91, [[90, Infinity]])[0] + COURSE.avance, devant: 1.02 };      // b : le temps de la course où ça se passe ; la : où il s'arrête ; devant : où elle traverse
+  const ARRET = { b: 90, la: allureCourse(4 * 91, [[90, Infinity]])[0] + COURSE.avance, devant: 1.02, nuit: 0 };      // b : le temps de la course où ça se passe ; la : où il s'arrête ; devant : où elle traverse ; nuit : celle qu'il faisait, filtre fermé vers les graves
   const arretPt = (z, x, y) => surRoute(ARRET.la + z / COURSE.seg, x, y, standsRoute);
   const ARRET_VUE = [[0, 0.75, 5.1, 1.15, 0.45, 0, 0.98, 1.3], [1, 0.95, 4.7, 1.05, 0.55, 0, 0.98, 1.36], [6.5, 1, 4.3, 1, 0.62, 0, 1.04, 1.36]];      // [quand, la caméra (z, x, y), ce qu'elle regarde, la focale]
   const COURSE_STOP = {
@@ -6509,8 +6538,8 @@
     const u = pasJeu(pasF), ui = u % longue, tour = Math.floor(u / longue), B = ui / 4, tps = Math.floor(B), fb = B - tps, bord = !!S.gel, ba = pasF / 4;      // bord : ils attendent le premier coup ; ba : le temps qui passe pendant ce temps-là
     const lw = Math.max(1.5, H * 0.0035), m = M[S.morceau];
     elanRoller = bord ? B : QUAI.elan && QUAI.elan[0] === S.passages ? QUAI.elan[1] : null;
-    // la lumière : éteinte pendant l'attente ; au premier coup, elle part du milieu et gagne les bords ; plus rien ne sonne, ou le filtre se ferme : elle baisse, et ils patinent dans la pénombre
-    const depuis = elanRoller === null ? 1e9 : B - elanRoller, scene = TR6.son * (0.25 + 0.75 * TR6.lumiere), clair = bord ? 0 : entre01(depuis * 1.6) * scene, jour = (i, j) => (bord ? 0 : entre01(depuis * 9 - Math.hypot(i - 7.5, j - 4)) * scene);
+    // la lumière : éteinte pendant l'attente ; au premier coup, elle part du milieu et gagne les bords ; plus rien ne sonne : elle baisse, et ils patinent dans la pénombre
+    const depuis = elanRoller === null ? 1e9 : B - elanRoller, scene = TR6.son, clair = bord ? 0 : entre01(depuis * 1.6) * scene, jour = (i, j) => (bord ? 0 : entre01(depuis * 9 - Math.hypot(i - 7.5, j - 4)) * scene);
     const batt = bord ? 0 : TR6.parle ? S.kick : pic(fb);      // les dalles battent avec la vraie grosse caisse, si on l'entend
     // des glitchs quand ils se rentrent dedans, quand leurs regards se croisent, et au cœur
     const moments = [C.chute, C.amour, C.final], vus = moments.filter(e => B >= e).length;
@@ -7037,7 +7066,7 @@
   // Ce que « Tigre » attend de ses gestes. Sur le pattern vide de l'intro, le chat guette, assis dans la brume ; sur celui où la grosse caisse entre
   // (3-15), il s'échauffe ; au premier pattern de la chaîne, il fonce. Au creux, encore un pattern vide, tout se fige : la Bête et lui se regardent dans
   // les yeux, jusqu'à ce que la batterie revienne. Le filtre fermé, c'est la brume ; il l'ouvre, elle se lève à la vitesse de sa main.
-  const AFFUT = { elan: null, assis: 1, voile: 0, graine: -1, mot: '', quand: 0 };      // elan : le passage où il est parti d'une attente ; le reste se lisse d'une image à l'autre
+  const AFFUT = { elan: null, assis: 1, voile: 0, leve: false, graine: -1, mot: '', quand: 0 };      // elan : le passage où il est parti d'une attente ; leve : la main a touché au filtre, c'est elle qui fait la brume ; le reste se lisse d'une image à l'autre
   // La brume, k : de 0 à 1. Un banc est une tache douce, préparée une fois par couleur ; il dérive, et il monte quand elle se lève.
   const BANCS = new Map();
   function bancDeBrume(coul) {
@@ -7087,7 +7116,8 @@
     const vit = Math.max(0, Math.min(1.2, (S.bpm - 164) / 14)), penche = 0.09 * Math.min(1, vit), large = Math.max(1, 1.5 / (W / H));
     const sentier = (d, y = 0, cote = 0) => { const x = d * U; return [x, y, zJungle(x) + cote]; };
     const ou = AFFUT.elan === S.passages && histoire ? be => dist(be) * U - (be < 3 ? U * be * (1 - be / 3) ** 2 : 0) : null, xC = attend ? 0 : ou ? ou(b) : dC * U - (b < 3 ? 9 * (1 - lisse(b / 3)) : 0), pC = [xC, 0, zJungle(xC)];
-    AFFUT.assis += ((attend && TR6.vide ? 1 : 0) - AFFUT.assis) * (1 - Math.exp(-S.dt / 0.1)); const voile = attend && S.pcActif && o6.molette === null ? 0.75 : 0; AFFUT.voile = AFFUT.graine === S.graine ? AFFUT.voile + (voile - AFFUT.voile) * (1 - Math.exp(-S.dt / 0.5)) : voile; AFFUT.graine = S.graine;
+    AFFUT.assis += ((attend && TR6.vide ? 1 : 0) - AFFUT.assis) * (1 - Math.exp(-S.dt / 0.1)); const neuf = AFFUT.graine !== S.graine; AFFUT.graine = S.graine; AFFUT.leve = filtreDuKit().molette !== null || (AFFUT.leve && !neuf);
+    const voile = attend && S.pcActif && !AFFUT.leve ? 0.75 : 0; AFFUT.voile = neuf ? voile : AFFUT.voile + (voile - AFFUT.voile) * (1 - Math.exp(-S.dt / 0.5));
     const brume = Math.max(1 - TR6.lumiere, AFFUT.voile), silence = attend ? 0 : 1 - TR6.son;      // le filtre, dont on ne sait rien tant qu'il n'a pas bougé : au départ, on le suppose fermé
     let j = -1;                                          // la Bête du moment
     if (histoire) C.rencontres.forEach((E, k) => { if (b >= E - 8 && b < E + 2) j = k; });
@@ -9616,7 +9646,7 @@
     g.fillStyle = '#0b0b0d'; rond(xP - pad, yP - pad, larg + 2 * pad, ch + 2 * pad, pad * 0.8); g.fill();
     g.strokeStyle = rgba(P.trait, 0.4); g.stroke();
     const lt = [...texte].length * (cw + esp) - esp;
-    tableau(texte, xm - lt / 2, yP, cw, ch, esp, performance.now() - (B - depuis) * 60000 / Math.max(40, S.bpm), depuis, P);
+    tableau(texte, xm - lt / 2, yP, cw, ch, esp, performance.now() - (B - depuis) * 60000 / (depuisStop() < 0 ? Math.max(40, S.bpm) : 15 * S.apres.allure), depuis, P);      // au STOP, la dernière image ne va pas au tempo du morceau (voir finirMorceau)
 
     // le tableau de bord : les notes surfées ; le tempo, en BPM ; au-dessus, la boucle 1+8 des TB-03, une diode par mesure
     const bord = bordTempo(S.bpm, P), { hh, yh } = bord;
@@ -13167,7 +13197,7 @@
   // temps la flèche ou le point s'y pose ; cible : le morceau. Le chat plonge un temps après.
   function preparerDepart(v) {
     if (v === 'depart') return { ...S.depart, choix: null };      // il change en route : le chat rebondit
-    if (S.entracte && !S.forcage && apresStop()) { S.apres = null; S.pauseDepuis = Math.min(S.pauseDepuis, S.temps); v = ecranVisible(); }      // reparti pendant le noir
+    if (!S.forcage && couperFin()) { if (S.source === 'midi' && coups.length > 6 && !cadence.trou) S.bpm = 2500 / cadence.p; v = ecranVisible(); }      // reparti pendant la dernière image, ou le noir
     S.attente = silence() > longueAttente() ? 2 : +(silence() > 300000);
     if (!enPause(v)) return null;
     const etat = etatEcran(v), c = etat.chat, carte = v === 'carte', rappel = carte && !!etat.fleche;
@@ -13196,7 +13226,7 @@
     if (d.connu === null) d.connu = S.morceauConnu && !S.detecter;
     if (!d.vif) d.vif = ressenti();
     if (x < (d.connu ? PAS_TITRE : PAS_OUVERTURE) / d.vif) return;
-    S.depart = null;
+    S.depart = null; rattraper6();
     if (d.connu) { S.changement = performance.now(); if (S.glitch) S.rafale = S.pos + 2; }      // le petit titre, en haut à gauche, prend le relais
   }
   // À peine parti, un autre tempo que celui du morceau i ? Quelques impulsions ne disent pas encore quel morceau joue, mais elles disent
@@ -13281,10 +13311,10 @@
   const auDepart = ev => (ev.type === 'depart' && TR6.parle ? 0 : null);      // quand la TR-6S raconte ce qu'elle joue, le jeu vient juste après le titre
   const JEUX = {
     stop: {
-      nom: 'course', dessin: sceneCourse, mesures: COURSE.mesures, episodes: 5, filtre: true, reste: 6, partout: true,
-      geste(ev, la) {      // sur le 5, ou tous faders à zéro, il attend sur la ligne ; la grosse caisse compte ; le pattern suivant le lance
-        const n = ev.numero ?? TR6.numero, attente = { m: 0, gel: compteLigne, quoi: 'ligne', ep: 0 };
-        if (ev.type === 'depart') { Object.assign(LIGNE, { elan: -1, chiffre: 0, nuit: false, tours: 0 }); return TR6.parle ? (TR6.vide || n === 5 ? attente : 0) : null; }
+      nom: 'course', dessin: sceneCourse, mesures: COURSE.mesures, episodes: 5, filtre: true, silence: true, reste: 6,
+      geste(ev) {      // sur le 5, ou tous faders à zéro, il attend sur la ligne ; la grosse caisse compte ; le pattern suivant le lance
+        const n = ev.numero ?? TR6.numero, attente = { m: 0, gel: compteLigne, quoi: 'ligne', ep: 0, bord: true };
+        if (ev.type === 'depart') { Object.assign(LIGNE, { elan: -1, chiffre: 0, tours: 0 }); return TR6.parle ? (TR6.vide || n === 5 ? attente : 0) : null; }
         if (S.gel) {
           // Parti sur une chaîne muette, il la laisse passer tant que la grosse caisse monte : au-dessus de 60 %, ou posée plus bas depuis quatre
           // secondes. Et si ça joue sans elle, il n'attend pas plus de seize mesures.
@@ -13294,21 +13324,15 @@
           if (S.depart) return 0;
           LIGNE.elan = S.passages; return 1;
         }
-        if (S.depart) return ev.type === 'vide' ? attente : null;
-        if (ev.type !== 'filtre' || ev.sens !== 'ferme' || (la && !episode())) return null;      // la nuit tombe : on revient à la course, et il court jusqu'au STOP
-        LIGNE.nuit = true; return { m: 21, ep: 0 };
-      },
-      tenir(m) {
-        if (TR6.boucle || !m) return m;
-        const nuit = TR6.lumiere < 0.6 && !episode(), n = nuit && m > 28 ? 21 : m; LIGNE.nuit = nuit && n > 20 && n < 29; return n;
+        return S.depart && ev.type === 'vide' ? attente : null;
       },
     },
-    encore: { nom: 'looping', dessin: sceneLooping, mesures: LOOPING.mesures, episodes: 3, geste: auDepart },
+    encore: { nom: 'looping', dessin: sceneLooping, mesures: LOOPING.mesures, episodes: 3, geste: auDepart, reste: 10, image: [2, 56, 63.6] },      // il s'est posé ; il s'endort dans son avion
     amour: [
       {
-        nom: 'roller', dessin: sceneRoller, mesures: ROLLER.mesures, filtre: true,
+        nom: 'roller', dessin: sceneRoller, mesures: ROLLER.mesures, silence: true, reste: 9, image: [0, 112.6, 121],      // le grand cœur, et eux au milieu
         geste(ev) {      // parti sur un pattern vide, ils attendent au bord ; au premier coup, ils s'élancent
-          const attente = { m: 1, gel: 16 };
+          const attente = { m: 1, gel: 16, bord: true };
           if (ev.type === 'depart') { QUAI.elan = null; return TR6.vide ? attente : auDepart(ev); }
           if (ev.type === 'vide') return S.depart ? attente : null;      // on ne l'a compris que pendant le titre
           if (ev.type !== 'retour' || !S.gel) return null;
@@ -13316,39 +13340,35 @@
           QUAI.elan = [S.passages, 4 + S.pos % 16 / 4]; return 1;
         },
       },
-      { nom: 'match', dessin: sceneMatch, mesures: MATCH.mesures },
+      { nom: 'match', dessin: sceneMatch, mesures: MATCH.mesures, reste: 9, image: [0, 117.5, 126] },      // la balle devient un cœur
     ],
     tigre: {
-      nom: 'jungle', dessin: sceneJungle, mesures: JUNGLE.mesures, episodes: 5, filtre: true,
+      nom: 'jungle', dessin: sceneJungle, mesures: JUNGLE.mesures, episodes: 5, filtre: true, silence: true, reste: 9, image: [2, 119.6, 127.9],      // toute la bande, et un dernier GRAOU !
       geste(ev, la) {
-        const n = ev.numero ?? TR6.numero, attente = { m: 0, gel: 0, quoi: 'attente', ep: 0 }, etat = S.gel && S.gel.quoi;
+        const n = ev.numero ?? TR6.numero, attente = { m: 0, gel: 0, quoi: 'attente', ep: 0, bord: true }, etat = S.gel && S.gel.quoi;
         if (ev.type === 'depart') { AFFUT.elan = null; return TR6.parle ? (TR6.vide || n === 15 ? attente : 0) : null; }
-        if (S.depart) return ev.type === 'vide' ? attente : etat && ev.type !== 'filtre' && n < 15 ? 0 : null;      // pendant le titre
-        if (etat === 'attente') { if (ev.type === 'vide' || ev.type === 'filtre' || n > 14) return null; AFFUT.elan = S.passages; return 0; }      // il s'échauffe sur le 15 ; il part au suivant
+        if (S.depart) return ev.type === 'vide' ? attente : etat && n < 15 ? 0 : null;      // pendant le titre
+        if (etat === 'attente') { if (ev.type === 'vide' || n > 14) return null; AFFUT.elan = S.passages; return 0; }      // il s'échauffe sur le 15 ; il part au suivant
         // le creux : la prochaine rencontre, une fraction de temps avant qu'il rugisse
         const E = JUNGLE.rencontres.find(x => x > 4 * (etat ? S.gel.m : la && !episode() ? mesure() - S.sceneDepuis : 99)) || 96, creux = { m: E / 4, gel: 4 * E - 0.04, quoi: 'creux', ep: 0 };
         if (ev.type === 'pattern' && n === 16) return etat === 'creux' ? null : creux;
         if (ev.type === 'vide') return etat || !la ? null : n === 16 ? creux : { m: mesure() - S.sceneDepuis, gel: pasJeu(S.pos), quoi: 'coupe' };      // tout coupé à la main : tout se fige sur place
-        if (etat === 'creux') return ev.type !== 'filtre' && n < 15 ? S.gel.m : null;      // la batterie revient : il rugit, sur le 1
-        if (etat) return ev.type === 'retour' ? S.gel.m : null;
-        return ev.type === 'filtre' && ev.sens === 'ferme' && !la ? { m: 25, ep: 0 } : null;      // la brume revient : on y retourne
-      },
-      tenir(m) {      // dans la brume, l'histoire ne finit pas : ils courent jusqu'au STOP. Un autre épisode va d'abord au bout de la sienne
-        if (TR6.boucle || TR6.lumiere > 0.6 || !(m > 31 || (m === 28 && !episode()))) return m;
-        S.episode = 0; return 25;
+        if (etat === 'creux') return n < 15 ? S.gel.m : null;      // la batterie revient : il rugit, sur le 1
+        return etat && ev.type === 'retour' ? S.gel.m : null;
       },
     },
     // le surf se cale sur la boucle 1+8 des TB-03 : lancé en cours de boucle, il dure jusqu'au bout de sa quatrième boucle ; avec la TR-6S, qui joue
     // la même, on y entre au pattern où elle en est
     vibrations: {
-      nom: 'surf', dessin: sceneSurf, suit: true, get mesures() { return departSurf() - S.sceneDepuis + SURF.mesures; },
+      nom: 'surf', dessin: sceneSurf, suit: true, reste: 9, image: [0, 96.4, 99.8],      // sorti de la vague, face au soleil
+      get mesures() { return departSurf() - S.sceneDepuis + SURF.mesures; },
       geste: (ev, la) => (ev.type !== 'pattern' ? auDepart(ev) : la && ev.banque === 5 && ev.numero < 9 ? calerSurf(ev.mesure === S.graine ? 0 : ev.mesure - departSurf(), ev.numero - 1) : null),
       tenir(m) { if (m > 0 || mesure() > S.graine) return m; if (chaine5()) return calerSurf(m, TR6.numero - 1); MAREE.cale = false; return m; },
     },
     reves: {
-      nom: 'moutons', dessin: sceneMoutons, mesures: REVES.mesures, episodes: 4, caisse: true,
+      nom: 'moutons', dessin: sceneMoutons, mesures: REVES.mesures, episodes: 4, caisse: true, reste: 9, image: [0, 113, 121.5],      // il dort sur la Lune, et les moutons tournent autour
       geste(ev, la) {      // la grosse caisse se tait : ils s'endorment ; elle revient : ils se réveillent, et l'histoire reprend, à la même place dans la mesure
-        const attente = { m: 0, gel: 0, quoi: 'dodo' };
+        const attente = { m: 0, gel: 0, quoi: 'dodo', bord: true };
         if (ev.type === 'depart') { SOMMEIL.reveil = -1e9; return !TR6.parle ? null : TR6.caisse ? 0 : attente; }
         if (S.depart) return ev.type === 'sourdine' ? attente : ev.type === 'battement' && S.gel ? 0 : null;
         if (ev.type === 'sourdine') return la && !S.gel ? dodoReves() : null;
@@ -13361,7 +13381,7 @@
     diable: {
       nom: 'flipper', dessin: sceneFlipper, mesures: FLIPPER.mesures, noir: 8,      // au STOP, « le noir » : l'écran s'éteint d'un coup, quatre secondes
       geste(ev) {
-        const n = ev.type === 'pattern' ? (ev.banque === 7 && MANCHES[ev.numero] ? ev.numero : 0) : manche(), attente = { m: 0, gel: () => S.pos % 16, quoi: 'lanceur' }, ici = () => entrerManche(n ? MANCHES[n][0] : 0);
+        const n = ev.type === 'pattern' ? (ev.banque === 7 && MANCHES[ev.numero] ? ev.numero : 0) : manche(), attente = { m: 0, gel: () => S.pos % 16, quoi: 'lanceur', bord: true }, ici = () => entrerManche(n ? MANCHES[n][0] : 0);
         if (ev.type === 'depart') { Object.assign(partie, { n: 0, acquis: 0, vu: 0 }); return TR6.parle && TR6.vide ? attente : TR6.parle || n ? ici() : null; }
         if (S.depart && ev.type === 'vide') return attente;      // on ne l'a compris que pendant le titre
         if (S.gel) return ev.type !== 'retour' ? null : S.depart || n > 1 ? ici() : S.pos % 16 < 2 ? 1 : 0;      // le premier coup lance la bille, tout de suite s'il tombe sur le 1
@@ -13422,7 +13442,7 @@
   }
   const nombre7 = (texte, x, y, h) => [...texte].forEach((c, i) => chiffre7(c, x + i * h * 0.75, y, h));
   function dessinerPiste(P) {
-    if (!S.morceauConnu || (S.detecter && !S.repris) || estFacade(ecranVisible()) || ecranVisible() === 'mot') return;   // la façade reste nue ; « mot » affiche déjà le titre en grand
+    if (!S.morceauConnu || (S.detecter && !S.repris) || estFacade(ecranVisible()) || (ecranVisible() === 'mot' && TR6.lumiere > 0.5)) return;   // la façade reste nue ; « mot » affiche déjà le titre en grand, sauf quand le filtre en fait des taches
     const m = M[S.morceau], h = H * 0.045, x0 = W * 0.035, y0 = H * 0.03;
     for (let k = 0; k < m.num.length; k++) chiffre7(m.num[k], x0 + k * h * 0.75, y0, h);
     // le titre, sur un panneau à volets qui tournent quand le morceau change
@@ -13583,6 +13603,62 @@
   // Une copie de l'image, d'où l'on tire les bandes et les blocs qui glissent : recopier la toile sur elle-même oblige le navigateur
   // à la dupliquer tout entière à chaque fois, jusqu'à dix fois par image.
   function copier() { cctx.drawImage(cv, 0, 0); return copie; }
+
+  /* ---------- l'image filtrée comme le son ---------- */
+  // Vers les graves, les détails s'en vont : de grosses taches de lumière chaude, qui battent avec la grosse caisse. Vers les aigus, ce sont les
+  // masses : des traits, de plus en plus fins, qui tremblent avec les charlestons et la caisse claire. Ouvert, l'image revient telle quelle. Toutes les scènes y passent,
+  // sans rien en savoir. Pas de g.filter : sans carte graphique, un tel flou coûterait dix fois plus que des copies de plus en plus petites.
+  const ETAGES = [], TREMBLE = { a: 0, vu: 0 };
+  function etage(i, l, h) {
+    let t = ETAGES[i]; if (!t) { t = ETAGES[i] = toile(l, h); t.x = t.getContext('2d'); }
+    if (t.width !== l || t.height !== h) { t.width = l; t.height = h; }
+    return t;      // imageSmoothingQuality reste à « low » : pour diviser par deux tout rond, c'est aussi fin que « high », et sans carte graphique, deux fois plus rapide
+  }
+  // L'image floue : r fois de suite deux fois plus petite, puis remontée d'étage en étage. Le flou fait 2 puissance r pixels, pour un écran de 1 080 de haut.
+  // Dès le deuxième étage, chaque point prend aussi à ses quatre voisins : sans ça, un trait fin deviendrait un pointillé.
+  function flouter(r) {
+    r = Math.max(1, r + Math.log2(H / 1080)); const n = Math.ceil(r); let de = cv, l = W, h = H;
+    for (let i = 0; i < n; i++) {
+      l = Math.max(8, l >> 1); h = Math.max(5, h >> 1); const t = etage(i, l, h), x = t.x; x.globalCompositeOperation = 'copy'; x.globalAlpha = 1; x.drawImage(de, 0, 0, l, h);
+      if (i) { x.globalCompositeOperation = 'source-over'; [[-0.75, -0.75], [0.75, 0.75], [0.75, -0.75], [-0.75, 0.75]].forEach(([dx, dy], k) => { x.globalAlpha = 1 / (k + 2); x.drawImage(de, dx, dy, l, h); }); }
+      de = t;
+    }
+    for (let i = n - 2; i >= 0; i--) { const t = ETAGES[i]; t.x.globalCompositeOperation = 'source-over'; t.x.globalAlpha = i === n - 2 ? r - n + 1 : 1; t.x.drawImage(ETAGES[i + 1], 0, 0, t.width, t.height); }
+    return ETAGES[0];
+  }
+  // Toute une toile gain fois plus claire, d'une seule passe : l'esquive (color-dodge) divise par 1 − c.
+  function eclairer(x, gain) { const c = Math.round(255 * (1 - 1 / gain)); x.globalCompositeOperation = 'color-dodge'; x.fillStyle = `rgb(${c}, ${c}, ${c})`; x.fillRect(0, 0, x.canvas.width, x.canvas.height); }
+  function filtrerImage(saNuit) {      // saNuit : vers les graves, le jeu a la sienne (la nuit de « Stop ! », la brume de « Tigre »)
+    const bas = saNuit ? 0 : 1 - TR6.lumiere, haut = TR6.aigus;
+    if (bas > 0.01) {
+      const f = flouter(1 + 4.5 * bas ** 0.8), x = f.x, k = 1 + 0.07 * bas * S.kick;
+      eclairer(x, 1 + bas * (0.9 + 1.3 * S.kick)); x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${[40, 130, 150].map(v => Math.round(255 - v * bas))})`; x.fillRect(0, 0, f.width, f.height);
+      g.save(); g.globalAlpha = Math.min(1, bas * 3.5); g.drawImage(f, W / 2 * (1 - k), H * 0.6 * (1 - k), W * k, H * k); g.restore();
+    }
+    if (haut > 0.01) {
+      const c = Math.max(0.7 * TR6.coup[1], TR6.coup[3], TR6.coup[4], TR6.coup[5]), T = TREMBLE, d = H * 0.007 * haut * c, a = Math.min(1, haut * 3.5);
+      if (c > T.vu + 0.3) T.a += 2.4; T.vu = c;      // à chaque coup, d'un autre côté
+      const f = flouter(5.8 - 4 * haut ** 0.7), im = copier();      // ce qui dépasse du flou, là où il y a de la lumière : le bord intérieur de chaque forme
+      cctx.save(); cctx.globalCompositeOperation = 'difference'; cctx.drawImage(f, 0, 0, W, H); cctx.globalCompositeOperation = 'multiply'; cctx.drawImage(cv, 0, 0); eclairer(cctx, 1.5 + 4 * haut); cctx.restore();
+      g.save(); g.globalAlpha = a; if (a === 1) g.globalCompositeOperation = 'copy'; g.drawImage(im, d * Math.cos(T.a), d * Math.sin(T.a)); g.restore();
+    }
+  }
+  // Un step loop creuse l'image : bloquée sur le même temps, elle tombe dans elle-même, d'un cran à chaque temps qu'on ressent, et cinq cadres au
+  // plus s'emboîtent. Lâché, chaque cadre rejoint celui qui le porte : tout ressort. n : combien de cadres, en douceur ; q : d'un cadre au suivant.
+  const PUITS = { q: 0.72, n: 0 };
+  function creuser(P) {
+    const b = TR6.boucle, U = PUITS, q = U.q, cran = 4 / ressenti(), depuis = b ? Math.max(0, S.pos - b.debut) / cran : 0, but = b ? Math.min(5, 1 + Math.floor(depuis)) : 0;
+    U.n += (but - U.n) * (1 - Math.exp(-S.dt / (b ? 0.07 : 0.11))); if (U.n < 0.03) { U.n = 0; return; }
+    const tombe = 1 - (1 - (b ? 1 - (1 - Math.min(1, depuis % 1 * 2.2)) ** 3 : 1)) * Math.min(1, U.n), im = copier(), petite = etage(0, W >> 1, H >> 1), y0 = H * 0.53;      // tombe : où elle en est de ce cran, de 0 à 1 ; petite : pour les cadres du fond, qui grésilleraient si on les tirait de la grande
+    petite.x.globalCompositeOperation = 'copy'; petite.x.globalAlpha = 1; petite.x.drawImage(im, 0, 0, petite.width, petite.height);
+    g.save(); g.translate(W / 2, y0);
+    for (let i = 0; i <= Math.ceil(U.n); i++) {
+      const v = Math.min(1, U.n - i + 1), k = q ** (i - 1 + tombe) * (1 + (1 / q - 1) * (1 - v)), x = -W * k / 2, y = -y0 * k; if (v < 0.02) continue;
+      g.globalAlpha = 1; g.drawImage(k < 0.5 ? petite : im, x, y, W * k, H * k); if (!i) continue;
+      g.globalAlpha = v; g.strokeStyle = P.c[((i - Math.floor(depuis)) % P.c.length + P.c.length) % P.c.length]; g.lineWidth = Math.max(1, H * 0.003 * (0.4 + k)); g.strokeRect(x, y, W * k, H * k);
+    }
+    g.restore();
+  }
   function degrader(P) {
     if (!S.glitch) return;
     const rafale = S.pos < S.rafale && !S.depart, fort = ecranVisible() === 'titre';
@@ -13727,16 +13803,21 @@
     if (S.entracte) return apresStop() ? S.apres.ecran : finAuto() ? 'fin' : pause()[0] === 'carte' ? 'carte' : 'facade';
     return S.scene;
   }
-  // Au STOP, la façade vient aussitôt, ou la fin ; sauf si le jeu du morceau en dit plus long : noir, l'écran s'éteint d'un coup, pour tant de
-  // noires (à 120, quand rien ne joue) ; reste, le jeu finit son geste (partout : même s'il n'était pas à l'écran ; mais s'il attendait encore
-  // le départ, il n'a rien à finir). La pause ne commence qu'après.
+  // Au STOP, la façade vient aussitôt, ou la fin ; sauf si le jeu du morceau a quelque chose à dire, d'où qu'on vienne. noir : l'écran s'éteint d'un
+  // coup, pour tant de noires (à 120, quand rien ne joue). reste : il finit son geste, pendant tant de noires ; s'il attendait encore le départ, il n'a
+  // rien à finir. image : la dernière image, un passage d'une de ses histoires, [épisode, de tel temps, à tel temps], étalé sur ces noires-là. La pause ne commence qu'après.
   const apresStop = () => !!S.apres && S.temps < S.apres.fin;
   const depuisStop = () => (S.entracte && apresStop() && S.apres.ecran === 'jeu' ? (S.pos - S.arret) / 4 : -1);      // pendant ce geste : depuis combien de temps elle s'est arrêtée, au tempo du morceau ; sinon, −1
   function finirMorceau(v) {      // v : ce qu'on voyait au STOP
-    const j = JEUX[morceauCle()] && S.pcActif && S.morceauConnu ? jeu() : {}, la = v === 'jeu' || (j.partout && SCENES.includes(v)), n = j.noir || (la && !S.gel && j.reste) || 0;
-    S.arret = S.pos; S.apres = n ? { ecran: j.noir ? 'noir' : 'jeu', fin: S.temps + n } : null; if (n) { S.pauseDepuis += n; S.mosaique = -1; S.vhs = null; S.rafale = S.glitch ? S.pos + 1 : -1; }
-    if (v === 'jeu') surGeste({ type: 'arret' });
+    const j = JEUX[morceauCle()] && S.pcActif && S.morceauConnu ? jeu() : {}, n = j.noir || (SCENES.includes(v) && !(S.gel && S.gel.bord) && j.reste) || 0;
+    S.arret = S.pos; S.apres = n ? { ecran: j.noir ? 'noir' : 'jeu', fin: S.temps + n, allure: 0 } : null; if (!n) return;
+    S.pauseDepuis += n; S.mosaique = -1; S.vhs = S.phrase = null; S.elements = []; S.rafale = S.glitch ? S.pos + 1 : -1; ARRET.nuit = 1 - TR6.lumiere;
+    if (!j.image) return;
+    S.apres.avant = { sceneDepuis: S.sceneDepuis, graine: S.graine, episode: S.episode }; S.apres.cale = MAREE.cale;      // pour CONTINUE
+    const [ep, de, a] = j.image; S.episode = ep; S.sceneDepuis = S.pos / 16 - de / 4; S.graine = mesure(); MAREE.cale = true; S.apres.allure = 8 * (a - de) / n;      // allure : en pas par seconde
   }
+  // On n'attend pas qu'elle finisse : un START, ou un autre écran choisi à la main.
+  function couperFin() { if (!(S.entracte && apresStop())) return false; S.apres = null; S.pauseDepuis = Math.min(S.pauseDepuis, S.temps); return true; }
   // Le jeu du morceau revient de lui-même, après trois autres scènes ; un morceau sans jeu n'en a pas dans la rotation (touche 7).
   function sceneSuivante(sauf) {   // sauf : une scène à passer (le titre en grand, juste après le titre du départ)
     if (S.scene !== 'jeu' && JEUX[morceauCle()] && S.scenesSansJeu >= 3) {
@@ -13749,7 +13830,7 @@
     return SCENES[i];
   }
   function changerScene(nom) {
-    S.scene = nom; S.sceneDepuis = mesure(); S.episode = null;
+    S.scene = nom; S.sceneDepuis = mesure(); S.episode = null; rattraper6();
     if (nom === 'jeu') { S.passages++; S.phrase = null; S.elements = []; }      // l'épisode suivant ; un jeu commence l'écran net : ni phrase ni soleil restés de la scène d'avant
     S.gel = null;
     if (nom === 'jeu') { if (S.pos - 16 * S.sceneDepuis >= 2) S.sceneDepuis++; S.graine = S.sceneDepuis; if (S.pcActif && jeu().tenir) S.sceneDepuis -= jeu().tenir(0); }   // un jeu part sur une mesure entière : il attend la suivante
@@ -13760,7 +13841,7 @@
 
   // Ce qu'on choisit à la main, au clavier ou dans la barre.
   // La scène choisie reste à l'écran jusqu'au prochain START ou STOP, puis la rotation reprend (sauf si A l'a arrêtée).
-  function montrerScene(s) { if (S.auto) S.autoCoupe = true; S.auto = false; S.avantSet = false; S.depart = null; S.forcage = s; changerScene(s); }
+  function montrerScene(s) { couperFin(); if (S.auto) S.autoCoupe = true; S.auto = false; S.avantSet = false; S.depart = null; S.forcage = s; changerScene(s); }
   // La touche 7 : le jeu du morceau. S'il est déjà à l'écran : son épisode suivant, ou, s'il n'en a qu'un, l'autre jeu du morceau.
   function montrerJeu() { if (ecranVisible() === 'jeu' && episodes() < 2 && jeux().length > 1) S.autreJeu++; montrerScene('jeu'); }
   // Un départ commence.
@@ -13773,7 +13854,7 @@
   function montrerFacade() { const v = ecranVisible(); montrerPause(v === 'facade' || v === 'accueil' ? 'carte' : 'facade'); }
   function montrerPause(v) {
     if (v === 'facade') { if (enPause(ecranVisible())) S.gagDepuis = -1e9; else { S.gagDepuis = Math.floor(S.temps); S.pauses++; } }      // en plein morceau : un gag d'abord, comme au STOP
-    S.forcage = v; S.depart = null; S.marche = true; dire(v === 'carte' ? 'carte des mondes' : 'façade');
+    couperFin(); S.forcage = v; S.depart = null; S.marche = true; dire(v === 'carte' ? 'carte des mondes' : 'façade');
   }
   function basculerFin() {   // l'écran de fin quand on veut ; une deuxième fois, on revient à ce qu'il y avait avant
     S.depart = null; S.marche = true;
@@ -13781,11 +13862,11 @@
       if (S.stopJoue && !S.joues.has(dernierLie) && resteAlbum().length) S.stopJoue = false;      // demandée trop tôt, par erreur, puis → : le set continue
       S.forcage = S.forcage === 'fin' ? S.avantFin : null;
       if (ecranVisible() === 'fin') S.forcage = 'facade';
-    } else { S.avantFin = S.forcage; S.forcage = 'fin'; }
+    } else { couperFin(); S.avantFin = S.forcage; S.forcage = 'fin'; }
     dire(ecranVisible() === 'fin' ? 'écran de fin' : 'retour');
   }
   function basculerAuto() {
-    S.auto = !S.auto; S.autoCoupe = false; S.sceneDepuis = mesure();
+    S.auto = !S.auto; S.autoCoupe = false; if (!apresStop()) S.sceneDepuis = mesure();
     if (estFacade(S.scene)) S.scene = 'titre';
     dire(S.auto ? 'rotation des scènes' : 'rotation arrêtée');
   }
@@ -13911,7 +13992,7 @@
       const p = position(maintenant);
       if (p > S.pos || S.pos - p > 1) S.pos = p;      // un peu en arrière (moins d'un pas : la machine vient de ralentir) : on attend qu'elle nous rejoigne ; plus que ça, elle a sauté
     } else if (S.marche) {
-      S.pos += ecoule * S.bpm / 60 * 4;      // le vrai temps, même quand l'ordinateur peine : câble débranché, on reste avec la machine
+      S.pos += apresStop() && S.apres.allure ? dt * S.apres.allure : ecoule * S.bpm / 60 * 4;      // le vrai temps, même quand l'ordinateur peine : câble débranché, on reste avec la machine
     }
     avancerTemps(dt); suivreDepart();
     if (S.perdue && maintenant + sommeil - S.perdue > VINGT_MINUTES) finirPerdue();      // aucun morceau ne dure aussi longtemps
@@ -13963,11 +14044,15 @@
       if (S.pops && !nue && !peintSonCiel(v)) ciel(P);
       const reel = S.pos; if (retardVue && !nue) S.pos = Math.max(0, reel - retardVue);      // un step loop : la scène répète le même temps, sans rien en savoir
       try { (DESSIN[v] || sceneTitre)(P, S.pos); if (S.pops && !nue) dessinerElements(); } finally { S.pos = reel; }
-      const ombre = nue || (v === 'jeu' && jeu().filtre) ? 0 : 1 - (1 - 0.88 * (1 - TR6.lumiere) ** 1.3) * (1 - 0.5 * (1 - TR6.son));      // le filtre se ferme, ou plus rien ne sonne : la lumière baisse (filtre : le jeu s'en charge)
-      if (ombre > 0.004) { g.fillStyle = rgba('#000000', ombre); g.fillRect(0, 0, W, H); }
+      if (!nue) {      // tout ce que la scène montre passe par le filtre ; le nom du morceau, non : on le lit toujours
+        const j = v === 'jeu' ? jeu() : {}, ombre = j.silence ? 0 : 0.5 * (1 - TR6.son);      // plus rien ne sonne : la lumière baisse (silence : le jeu s'en charge)
+        if (S.phrases) dessinerPhrase();
+        filtrerImage(j.filtre);
+        if (ombre > 0.004) { g.fillStyle = rgba('#000000', ombre); g.fillRect(0, 0, W, H); }
+        if (S.piste) dessinerPiste(P);
+        creuser(P);
+      } else PUITS.n = 0;
       coeurs(P, v === 'fin');
-      if (S.piste) dessinerPiste(P);
-      if (S.phrases) dessinerPhrase();
       degrader(P);
     }
     majBarre(pasEntier);
@@ -14071,7 +14156,7 @@
   }
   // Ce que la barre dit de la TR-6S : son pattern, et le geste en cours.
   const nom6 = p => `${(p >> 4) + 1}-${String((p & 15) + 1).padStart(2, '0')}`;
-  const dire6 = () => (!o6.entendue ? '' : ` · tr-6s${TR6.pattern === null ? '' : ' ' + nom6(TR6.pattern)}${!S.pcActif ? ' (gestes ignorés)' : TR6.boucle ? ' · step loop' : machineEnMarche() && TR6.vide ? ' · silence' : ''}${TR6.lumiere < 0.97 ? ` · filtre ${Math.round(100 * TR6.lumiere)} %` : ''}`);
+  const dire6 = () => (!o6.entendue ? '' : ` · tr-6s${TR6.pattern === null ? '' : ' ' + nom6(TR6.pattern)}${!S.pcActif ? ' (gestes ignorés)' : TR6.boucle ? ' · step loop' : machineEnMarche() && TR6.vide ? ' · silence' : ''}${filtre6() ? ` · filtre, ${filtre6() < 0 ? 'graves' : 'aigus'} ${Math.round(100 * Math.abs(filtre6()))} %` : ''}`);
   function basculerBarre(vu = !elBarre.classList.contains('vu')) {
     elBarre.classList.toggle('vu', vu); signature = '';
     if (vu) { elEtat.classList.remove('vu'); barreActivite(); } else clearTimeout(replier);
@@ -14355,7 +14440,7 @@
       if (S.entracte && (ev.timeStamp || t) - cadence.recue > 1500) oublier6();      // à l'arrêt, elle bat toujours : un trou, c'est un câble débranché, ou la machine éteinte ; elle a pu changer de banque sans qu'on l'entende
       const n = cadence.n; compter(heure(ev, t)); cadence.vu = t; cadence.recue = ev.timeStamp || t;
       if (S.entracte) cadence.n = n;                       // machine arrêtée, la mesure attend : CONTINUE repart de là
-      if (coups.length > 6 && !cadence.trou) S.bpm = 2500 / cadence.p;      // à moins d'un dixième près au bout de deux temps : assez pour séparer 125 et 126
+      if (coups.length > 6 && !cadence.trou && depuisStop() < 0) S.bpm = 2500 / cadence.p;      // à moins d'un dixième près au bout de deux temps : assez pour séparer 125 et 126. La dernière image garde le tempo du morceau : on choisit peut-être déjà le suivant
       if (S.detecter && coups.length >= 49) { S.detecter = false; reconnaitre(); }
       else if (machineEnMarche() && !cadence.trou) suivreMorceau();
       if (machineEnMarche() && !cadence.trou && cadence.n >= 0) impulsion6(cadence.n);
@@ -14365,12 +14450,14 @@
       }
     } else if (st === 0xFA) surStart(t, repris);
     else if (st === 0xFB) {               // CONTINUE : la mesure reprend où le STOP l'avait laissée
-      S.entracte = false; S.depart = null; S.marche = true; S.dernierPas = -1; oublier(); cadence.t = cadence.vu = t; remiseAZero(); dire('continue');
+      const fin = S.apres; S.apres = null; S.entracte = false; S.depart = null; S.marche = true; S.dernierPas = -1; oublier(); cadence.t = cadence.vu = t; remiseAZero();
+      if (fin && fin.avant) { Object.assign(S, fin.avant); MAREE.cale = fin.cale; }      // l'histoire aussi
+      dire('continue');
     }
     else if (st === 0xFC) {                 // STOP : la façade et la carte en attendant le morceau suivant, ou la fin du concert
       if (S.entracte || S.avantSet) return;      // déjà à l'arrêt : un STOP de plus ne change rien à l'écran
       const vu = ecranVisible(), gag = auGag(); if (gag) S.pauseDepuis = S.gagDepuis; else { S.pauseDepuis = S.temps; S.pauses++; }      // la façade demandée juste avant le STOP : le même gag continue
-      TR6.boucle = null; TR6.vide = false; retardVue = 0; o6.fraiche = false; o6.arme = null;
+      TR6.boucle = o6.remis = null; TR6.vide = false; retardVue = 0;
       S.apres = null; if (!gag && (S.pos - (S.avantNote ? S.avantNote.de : 0)) * ressenti() >= 128) finirMorceau(vu); S.gel = null;      // un faux départ, non
       const court = oublierCourt();
       if (!court || court.de || !S.arretA) S.arretA = t + sommeil;

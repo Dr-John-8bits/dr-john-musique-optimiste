@@ -33,16 +33,19 @@ export class TR6S {
 const NOTES6 = [36, 38, 43, 39, 42, 46], VOIX6 = ['BD', 'SD', 'LT', 'HC', 'CH', 'OH'], FADERS6 = [24, 29, 48, 60, 63, 82];
 export const numero6 = nom => { const [b, n] = nom.split('-').map(Number); return 16 * (b - 1) + n - 1; };
 export class VraieTR6S extends TR6S {
-  constructor(page, { patterns = {}, kits = {}, ch = 12, ...o } = {}) { super(page, o); Object.assign(this, { patterns, kits, ch, nom: '1-01', chaine: null, coupees: new Set(), boucle: null, tirage: hasardDe(11) }); }
+  constructor(page, { patterns = {}, kits = {}, ch = 12, ...o } = {}) { super(page, o); Object.assign(this, { patterns, kits, ch, nom: '1-01', chaine: null, coupees: new Set(), boucle: null, filtres: new Map(), tirage: hasardDe(11) }); }
   envoyer(octets, t) { const f = octets[0] >= 0xF8, arrive = f ? (this.dernierArrive = Math.max(this.dernierArrive || 0, t + (octets[0] === 0xF8 ? Math.abs(this.gigue * this.gauss()) : 0))) : t; this.file.push({ octets, arrive, traite: arrive + (this.retard ? this.retard(arrive) : 0) }); }      // une fin de note, 12 ms plus tard, ne retarde pas les autres
   get jeu() { return this.patterns[this.nom] || {}; }
   dire(octets, t = this.page.T + 0.01) { this.envoyer(octets, t); }
-  annoncer(nom, t) { const k = this.kits[nom] ?? 0, change = k !== this.kit; this.kit = k; const kit = () => change && this.envoyer([0xC0, k], t); if (this.marche) kit(); this.envoyer([0xC0 | this.ch, numero6(nom)], t + 0.3); if (!this.marche) kit(); }
+  annoncer(nom, t) { const k = this.kits[nom] ?? 0, change = k !== this.kit; this.quitte = { kit: this.kit, t }; this.kit = k; const kit = () => change && this.envoyer([0xC0, k], t); if (this.marche) kit(); this.envoyer([0xC0 | this.ch, numero6(nom)], t + 0.3); if (!this.marche) kit(); }
   start(bpm) { this.annonce = -1; super.start(bpm); }
   stop() { super.stop(); if (this.suivant) { this.nom = this.suivant; this.suivant = null; this.bpm = this.jeu.bpm ?? this.bpm; } }      // il était déjà annoncé
   choisirPattern(nom) { if (this.marche) { this.chaine = [nom]; this.k = -1; return; } this.nom = nom; this.chaine = null; this.bpm = this.jeu.bpm ?? this.bpm; this.annoncer(nom, this.page.T + 0.01); }
   enchainer(noms) { this.chaine = noms; this.k = -1; if (!this.marche) { this.k = 0; this.nom = noms[0]; this.bpm = this.jeu.bpm ?? this.bpm; this.annoncer(this.nom, this.page.T + 0.01); } }
-  fader(v, x) { this.dire([0xB0 | this.ch, FADERS6[v], x]); } filtre(x) { this.dire([0xB0 | this.ch, 19, x]); } effet(on) { this.dire([0xB0 | this.ch, 15, on ? 127 : 0]); }
+  fader(v, x) { this.dire([0xB0 | this.ch, FADERS6[v], x]); } filtre(x) { this.leur.molette = x; this.dire([0xB0 | this.ch, 19, x]); } effet(on) { this.leur.marche = !!on; this.dire([0xB0 | this.ch, 15, on ? 127 : 0]); }
+  // le MASTER FX appartient au kit, et la machine le garde quand on en change (manuel, page 9) ; filtreEntendu : −1, que les graves ; 0, ouvert ; 1, que les aigus
+  get leur() { const k = this.quitte && this.page.T < this.quitte.t ? this.quitte.kit : this.kit; let f = this.filtres.get(k); if (!f) this.filtres.set(k, f = { molette: 64, marche: true }); return f; }
+  get filtreEntendu() { const { molette: x, marche } = this.leur; return !marche ? 0 : x < 62 ? x / 62 - 1 : x > 66 ? (x - 66) / 61 : 0; }
   couper(v, oui = true) { if (oui) this.coupees.add(v); else this.coupees.delete(v); } pad(s) { this.boucle = s; }
   avancerA(t) {
     while (this.vivante && this.prochain <= t) {

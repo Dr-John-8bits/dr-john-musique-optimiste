@@ -11,7 +11,7 @@ while (SEUL ? !concerts : Date.now() - t0 < DUREE) {
   const faute = (quoi, vu) => { if (!fautes.has(quoi)) fautes.set(quoi, { n: 0, ex: [] }); const f = fautes.get(quoi); f.n++; if (SEUL) console.log('  !!! ' + quoi + ' : ' + vu); if (f.ex.length < 2) f.ex.push({ vu: String(vu), t: (p.T / 1000).toFixed(1), depuis, journal: journal.slice(-9).join(' ; ') }); };
   const dire = x => { gestes++; journal.push(x); if (SEUL) console.log(`${(p.T / 1000).toFixed(1).padStart(7)}  ${m.marche ? 'mes ' + (m.n / 96).toFixed(2) + ' ' + m.nom : 'arrêt'}  ${x}   | ${p.ecran} ${p.titre} gel ${p.S.gel ? p.S.gel.quoi || 'oui' : 'non'} vide ${t6.vide} caisse ${t6.caisse} boucle ${t6.boucle ? t6.boucle.n : '-'} pos ${p.S.pos.toFixed(1)}`); };
   let sansPad = 0, mene = false, coupe = false; const ips = dessin ? 12 : 30, joue = (sec, voir = null, f = ips) => { secondes += sec; jouer(p, m, sec, { ips: f, voir: () => {      // à chaque image
-    if (!Number.isFinite(p.S.pos + p.S.temps + t6.son + t6.lumiere + p.S.kick)) faute('un nombre qui n\'en est pas un', [p.S.pos, p.S.temps, t6.son, t6.lumiere, p.S.kick]);
+    if (!Number.isFinite(p.S.pos + p.S.temps + t6.son + t6.lumiere + t6.aigus + p.S.kick)) faute('un nombre qui n\'en est pas un', [p.S.pos, p.S.temps, t6.son, t6.lumiere, t6.aigus, p.S.kick]);
     if (m.boucle !== null || !m.marche || !mene) sansPad = m.n; else if (t6.boucle && m.n - sansPad > 200) { faute('un step loop que personne ne joue', t6.boucle.n + ' fois, ' + m.nom + ', coupées ' + [...m.coupees].map(v => VOIX[v])); sansPad = 1e9; }
     if (voir) voir(p); } }); };
   const mesures = (n, voir, f) => { const fin = 96 * (Math.floor(Math.max(0, m.n - 1) / 96) + n) + 1; let k = 0; while (m.n < fin && k++ < 9e3) joue(1 / (f || ips), voir, f); };
@@ -29,7 +29,7 @@ while (SEUL ? !concerts : Date.now() - t0 < DUREE) {
       else if (x < 0.34) { const l = noms(b), q = Array.from({ length: 2 + Math.floor(h() * 7) }, () => un(l)); m.enchainer(q); dire('chaîne ' + q.join(' ')); }
       else if (x < 0.46) { const v = Math.floor(h() * 6), a = un([0, 0, 30, 70, 127]), d = h() * 3; dire(`fader ${VOIX[v]} ${faders[v]} → ${a} en ${d.toFixed(1)} s`); const de = faders[v]; glisse(y => fader(v, y), de, a, d); }
       else if (x < 0.5) { const a = un([0, 110]); for (let v = 0; v < 6; v++) fader(v, a); dire('tous les faders à ' + a); }
-      else if (x < 0.62) { const a = un([0, 0, 20, 64, 64]), d = h() * 4, de = molette; if (h() < 0.7) m.effet(true); dire(`filtre ${de} → ${a} en ${d.toFixed(1)} s`); glisse(y => m.filtre(molette = y), de, a, d); }
+      else if (x < 0.62) { const a = un([0, 0, 20, 64, 64, 90, 127]), d = h() * 4, de = molette; if (h() < 0.7) m.effet(true); dire(`filtre ${de} → ${a} en ${d.toFixed(1)} s`); glisse(y => m.filtre(molette = y), de, a, d); }
       else if (x < 0.74) { const v = Math.floor(h() * 6), oui = !m.coupees.has(v); m.couper(v, oui); dire((oui ? 'coupe ' : 'rend ') + VOIX[v]); }
       else if (x < 0.78) { for (let v = 0; v < 6; v++) m.couper(v); dire('coupe tout'); joue(h() * 4); m.coupees.clear(); dire('rend tout'); }
       else if (x < 0.9) { for (let r = 1 + Math.floor(h() * 3); r > 0; r--) { m.pad(Math.floor(h() * 16)); dire('step loop, pas ' + m.boucle); joue(0.1 + h() * 3); } m.pad(null); dire('step loop lâché'); }
@@ -40,11 +40,12 @@ while (SEUL ? !concerts : Date.now() - t0 < DUREE) {
       joue(h() * h() * 5);
     }
     // tout est remis en place : quatre mesures plus tard, l'image joue comme si de rien n'était
-    m.pad(null); m.coupees.clear(); for (let v = 0; v < 6; v++) fader(v, 110); m.filtre(molette = 64); m.choisirPattern(`${b}-01`); dire('tout remis en place'); mesures(5);
+    m.pad(null); m.coupees.clear(); for (let v = 0; v < 6; v++) fader(v, 110); m.choisirPattern(`${b}-01`); dire('tout remis en place'); mesures(5);
+    if (!coupe && Math.abs(t6.lumiere - 1 - Math.min(0, m.filtreEntendu)) + Math.abs(t6.aigus - Math.max(0, m.filtreEntendu)) > 0.02) faute('le filtre : l\'image n\'est pas comme la machine', `${m.nom}, kit ${m.kit} : ${m.filtreEntendu.toFixed(2)}, à l'écran ${t6.lumiere.toFixed(2)} et ${t6.aigus.toFixed(2)}`); m.effet(true); m.filtre(molette = 64); joue(1);
     if (p.titre !== T[b - 1]) faute('le titre, tout remis en place', p.titre + ' au lieu de ' + T[b - 1]);
     if (Math.abs(phase()) > 0.6) faute('sur le temps, tout remis en place', phase().toFixed(2));
     if ((t6.numero !== 1 || t6.banque !== b) && !(coupe && t6.pattern === null)) faute('le pattern, tout remis en place', t6.banque + '-' + t6.numero + ' au lieu de ' + m.nom);
-    const reste = Object.entries({ gel: p.ecran === 'jeu' && p.S.gel && (p.S.gel.quoi || 'oui'), vide: t6.vide, 'sans grosse caisse': !t6.caisse, 'step loop': !!t6.boucle, retard: p.ev('retardVue') > 0.01, sombre: t6.lumiere < 0.99, silence: t6.son < 0.97, 'une voix crue coupée': o.absente.some((x, v) => x && m.jeu[VOIX[v]]) }).filter(x => x[1]).map(([k, v]) => (v === true ? k : k + ' ' + v));
+    const reste = Object.entries({ gel: p.ecran === 'jeu' && p.S.gel && (p.S.gel.quoi || 'oui'), vide: t6.vide, 'sans grosse caisse': !t6.caisse, 'step loop': !!t6.boucle, retard: p.ev('retardVue') > 0.01, 'filtre fermé': t6.lumiere < 0.99 || t6.aigus > 0.01, silence: t6.son < 0.97, 'une voix crue coupée': o.absente.some((x, v) => x && m.jeu[VOIX[v]]) }).filter(x => x[1]).map(([k, v]) => (v === true ? k : k + ' ' + v));
     if (reste.length) faute('tout remis en place, il reste : ' + reste.join(', '), `${p.ecran}, ${m.nom}`);
     // la grosse caisse : l'image bat à chacun de ses coups, et pas ailleurs
     const vus = new Set(); let avant = p.S.kick, de = Math.floor(m.n / 6); mesures(3, q => { if (q.S.kick > avant + 0.05) vus.add(Math.floor(q.S.pos + 0.2) - Math.round((q.S.pos - m.vraie(q.T) / 6) / 16) * 16); avant = q.S.kick; }, 60);
@@ -52,7 +53,7 @@ while (SEUL ? !concerts : Date.now() - t0 < DUREE) {
     if (il.length || faux.length) faute('la grosse caisse, tout remis en place', `${m.nom} : sans battement ${il}, en trop ${faux}`);
     // et les scènes tournent
     if (h() < 0.4 && !force && p.S.auto) { const vues = new Set(); mesures(46, q => vues.add(q.ecran), dessin ? 6 : 8); if (vues.size < 2) faute('la même scène pendant 46 mesures', [...vues] + ' ' + m.nom); }
-    if (h() < 0.3) { glisse(y => m.filtre(molette = y), 64, 0, h() * 3); joue(h() * 6); dire('filtre fermé à la fin'); }
+    if (h() < 0.6) { const a = un([0, 127]); glisse(y => m.filtre(molette = y), 64, a, h() * 3); joue(h() * 6); dire('le filtre à ' + a + ' pour finir'); }
     m.stop(); mene = false; dire('STOP'); joue(0.3); if (!['facade', 'fin', 'carte'].includes(p.ecran) && !p.ev('apresStop()')) faute('après le STOP', p.ecran); if (h() < 0.6) { joue(6); if (!['facade', 'fin', 'carte'].includes(p.ecran)) faute('six secondes après le STOP', p.ecran); }
     m.filtre(molette = 64); joue(h() * 3);
   }
