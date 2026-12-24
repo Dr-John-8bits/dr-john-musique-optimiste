@@ -13753,7 +13753,7 @@
   try { const a = localStorage.getItem('projection-avance'); if (a !== null && Number.isFinite(+a)) S.avance = +a; } catch (e) { /* pas de mémoire */ }
   taille();
   choisirMorceau(S.morceau);
-  if (S.passages && q.get('episode')) S.passages = Math.max(1, parseInt(q.get('episode'), 10) || 1);
+  if (S.passages && q.get('episode')) { S.passages = Math.max(1, parseInt(q.get('episode'), 10) || 1); dire(); }
   if (q.get('couleurs')) S.pal = palDepart = Math.max(0, PALETTES.findIndex(p => p.nom === q.get('couleurs')));
   if (q.get('pos')) { S.pos = parseFloat(q.get('pos')) || 0; S.temps = S.pos / 4; S.marche = false; }
   if (!q.get('scene')) elAide.classList.add('vu');
