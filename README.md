@@ -16,8 +16,9 @@ Aucun son sur le site : la musique, c'est sur [Bandcamp](https://drjohnmusiqueop
 | `projection.html` | la page à envoyer au vidéoprojecteur pendant les concerts |
 | `projection.webmanifest`, `sw.js` | la projection installable comme une application, qui marche sans internet |
 | `data/morceaux.js` | les patterns des morceaux, utilisés par la projection seulement |
-| `assets/pochette-album.jpg` | la pochette de l'album (1200 × 1200) : sur le site, en image de partage et dans la projection |
-| `assets/icone-192.png`, `assets/icone-512.png` | les icônes de l'application de projection, tirées de la pochette |
+| `assets/pochette-maxi-01.jpg` | la pochette du single « Amour / Stop ! » (1200 × 1200) : sur le site, section `#disque` |
+| `assets/pochette-album.jpg` | le portrait de Dr. John, son visuel officiel d'artiste (1200 × 1200) : dans l'À propos, en image de partage et dans la projection. Ce n'est pas une pochette, malgré le nom du fichier |
+| `assets/icone-192.png`, `assets/icone-512.png` | les icônes de l'application de projection, tirées du portrait |
 | `assets/jost-700.woff2`, `assets/jost-OFL.txt` | Jost, police libre (licence OFL) dessinée sur le modèle de Futura : elle remplace Futura dans la projection et sur les autocollants du site, sur les ordinateurs qui ne l'ont pas (Ubuntu, Windows) |
 | `outils/extraire-patterns.py` | régénère `data/morceaux.js` depuis l'Atelier |
 | `outils/essais/` | éprouve la projection avec une fausse TR-6S, sans rien brancher |
@@ -51,8 +52,13 @@ Le fichier `.nojekyll` évite que GitHub transforme les fichiers.
 
 ## Les choses à mettre à jour
 
-- **Le jour de la sortie du single** : dans `index.html`, section `#disque`, la pochette et son « YOUPI ! » restent ; le lecteur Bandcamp vient à côté, sous le titre. Il est déjà écrit, en commentaire : y mettre l'identifiant du single (sur Bandcamp, « Partager / Intégrer » donne le code, avec `album=…` ou `track=…` ; celui qui y est, 1279858892, est celui de l'album), retirer les marques de commentaire, puis ajuster la hauteur (`.disque-texte .bandcamp` dans `css/site.css`) au nombre de pistes. Changer aussi la ligne « Single Amour / Stop ! prochainement disponible ». Tant que la sortie n'a pas de piste en ligne, Bandcamp affiche « Sorry, this track or album is not available », d'où le commentaire.
-- **La pochette** : `assets/pochette-album.jpg`. Pour la changer, remplacer ce fichier en gardant son nom. S'il venait à manquer, le site et la projection prendraient celle de Bandcamp.
+- **Le disque** : tout est dans `index.html`, section `#disque`. À chaque nouvelle sortie, il y a quatre choses à changer :
+  - **la pochette** : une image carrée de 1200 × 1200 dans `assets/` (aujourd'hui `pochette-maxi-01.jpg`), avec sa description dans `alt` ;
+  - **la ligne** au-dessus du titre, « Single Amour / Stop ! prochainement disponible » ;
+  - **le lecteur Bandcamp** : l'identifiant de la sortie, `album=…`, dans l'adresse de l'iframe (sur Bandcamp, « Partager / Intégrer » donne le code). La sortie doit d'abord être publique : avant, Bandcamp affiche « Sorry, this track or album is not available ». La hauteur (`.disque-texte .bandcamp` dans `css/site.css`) va avec deux titres : 210 pixels, et 246 sur les très petits téléphones, où Bandcamp ajoute une ligne en bas. Plus bas, une barre de défilement apparaît ;
+  - **les deux clips** : l'identifiant de chaque vidéo YouTube, dans l'adresse des deux iframes de `.clips`. Ils passent par `youtube-nocookie.com`, et ne se chargent que lorsqu'on arrive près d'eux. Une vidéo programmée en « première » s'affiche déjà ; si on la lance avant l'heure, elle dit quand elle commence.
+- **Pour la sortie d'« Amour / Stop ! »** : le lecteur Bandcamp est écrit, mais en commentaire. Y mettre l'identifiant du single (celui qui y est, 1279858892, est celui de l'album), retirer les marques de commentaire, et changer « prochainement disponible » en « disponible ».
+- **Le portrait de Dr. John** (le visuel officiel de l'artiste) : `assets/pochette-album.jpg`, dans l'À propos, dans la projection et en image de partage. Pour le changer, remplacer ce fichier en gardant son nom. S'il venait à manquer, la projection prendrait celui de Bandcamp.
 - **Les concerts** : une ligne `<tr data-date="AAAA-MM-JJ">` par date dans `index.html`. Les dates passées s'estompent toutes seules.
 - **À propos** : le texte se change dans `index.html`, section `#apropos`. Sous le titre, un bandeau de mots en capitales (« Solo · Machines · Pas à pas · Projection »), puis une phrase d'accroche en plus gros et le texte. Il parle de 2026 et 2027 : à relire une fois la fête commencée.
 - **La fiche technique** : on la modifie dans `index.html` (section `#fiche`), puis on régénère le PDF :
@@ -63,7 +69,7 @@ Le fichier `.nojekyll` évite que GitHub transforme les fichiers.
 
   Le script imprime `index.html?impression=fiche` avec Google Chrome en mode sans fenêtre : la page n'affiche alors que la fiche, en une page A4. Une seule source pour le site et le PDF.
 - **Le booking** : contact@drjohnmusiqueoptimiste.fr (la boîte Zimbra fournie avec le domaine). L'adresse est assemblée dans `js/site.js` (constante `COURRIEL`), pour ne pas la laisser en clair aux robots. Le PDF, lui, la porte en clair.
-- **L'image de partage** (`og:image`) pointe vers la pochette du site, avec l'adresse entière (https://drjohnmusiqueoptimiste.fr/…) : à changer si le nom de domaine change un jour.
+- **L'image de partage** (`og:image`) pointe vers le portrait de Dr. John, avec l'adresse entière (https://drjohnmusiqueoptimiste.fr/…) : à changer si le nom de domaine change un jour.
 
 Le site ne contient rien qui dépende des morceaux : le schéma des machines tourne seul, sur des motifs fixes. Un nouveau morceau ne demande aucune mise à jour du site. Les textes visibles s'adressent au public : pas de commentaire sur le site lui-même.
 

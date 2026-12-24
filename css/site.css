@@ -288,8 +288,11 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 .notice.apres { margin: 30px 0 0; }
 .notice a { text-underline-offset: 3px; }
 
-/* ---------- à propos : un bandeau de mots, puis le texte ---------- */
+/* ---------- à propos : un bandeau de mots, puis le texte et le portrait ---------- */
 .bandeau { margin: -14px 0 34px; font-size: 12px; }
+.apropos-cadre { display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 30vw, 350px); gap: 56px; align-items: start; }
+.portrait { order: 1; margin: 6px 0 0; }   /* à droite du texte ; au-dessus sur téléphone */
+.portrait img { display: block; width: 100%; height: auto; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
 .apropos { max-width: 36em; font-weight: 400; font-size: 17px; }
 .apropos p { margin: 0 0 1em; }
 .apropos p:last-child { margin-bottom: 0; }
@@ -306,13 +309,20 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 @keyframes clignote { 50% { opacity: .25; } }
 
 /* ---------- le disque ---------- */
-.disque { display: grid; grid-template-columns: minmax(220px, 350px) 1fr; gap: 56px; align-items: center; }
+.disque { display: grid; grid-template-columns: minmax(220px, 350px) minmax(340px, 1fr); gap: 56px; align-items: center; }
 .pochette { margin: 0; }
 .pochette img { display: block; width: 100%; height: auto; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
-.disque-texte .bandcamp { display: block; width: 100%; max-width: 480px; height: 220px; margin-top: 10px; border: 0; }   /* à côté de la pochette ; la hauteur dépend du nombre de pistes */
+.disque-texte .bandcamp { display: block; width: 100%; max-width: 480px; height: 210px; margin-top: 10px; border: 0; }   /* à côté de la pochette ; la hauteur va avec deux pistes */
+@media (max-width: 374px) { .disque-texte .bandcamp { height: 246px; } }   /* trop étroit, Bandcamp ajoute une ligne en bas */
 .statut { display: flex; align-items: center; margin: 0 0 18px; font-size: 11px; }
 .statut .temoin { margin-right: 12px; }
 .disque h2 { margin-bottom: 18px; }
+/* les clips : deux écrans creusés dans la façade, comme l'interrupteur */
+.clips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px; margin-top: 64px; }
+.clip { margin: 0; }
+.clip iframe { display: block; width: calc(100% - 10px); height: auto; aspect-ratio: 16 / 9; margin: 5px; border: 0; border-radius: 2px; background: var(--puits); box-shadow: 0 0 0 5px var(--puits), 0 6px 0 rgba(255, 255, 255, .35); }
+[data-onde="carre"] .clip iframe { box-shadow: 0 0 0 5px var(--puits), 0 6px 0 rgba(255, 255, 255, .12); }
+.clip figcaption { margin-top: 20px; font-size: 12px; }
 
 /* ---------- les concerts ---------- */
 .dates { width: 100%; border-collapse: collapse; }
@@ -492,7 +502,10 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 }
 @media (max-width: 720px) {
   .disque { grid-template-columns: 1fr; gap: 36px; }
-  .pochette { max-width: 360px; }
+  .clips { grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+  .pochette, .portrait { max-width: 360px; }
+  .apropos-cadre { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .portrait { order: 0; margin: 0; }
   .dates, .dates tbody, .dates tr, .dates td { display: block; }
   .dates tr { padding: 16px 0; border-top: var(--filet) solid var(--encre); }
   .dates tr:last-child { border-bottom: var(--filet) solid var(--encre); }
@@ -542,7 +555,7 @@ h2 { margin: 0 0 30px; font-weight: 500; font-size: clamp(26px, 3.6vw, 44px); le
 @page { size: A4; margin: 11mm 12mm; }
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body::before, .clavier-nav, .evitement, .ciel, .chat, .amoureux, .autocollant, .vhs, .coeur-vol, .schema .faisceau, .schema .pixels, .fiche-actions { display: none !important; }
+  body::before, .clavier-nav, .evitement, .ciel, .chat, .amoureux, .autocollant, .vhs, .coeur-vol, .schema .faisceau, .schema .pixels, .clips, .fiche-actions { display: none !important; }
   .schema-cadre { content-visibility: visible; }
 }
 
