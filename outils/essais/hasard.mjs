@@ -72,7 +72,11 @@ while (SEUL ? !concerts : Date.now() - t0 < DUREE) {
       continue;
     }
     const note = p.S.avantNote, court = note && (p.S.pos - note.de) * (m.bpm < 90 ? 2 : 1) < 140;      // un faux départ : on revient à ce qu'on voyait, la carte des rappels peut-être
-    m.stop(); joue(0.3); journal.push('STOP'); 
+    m.stop(); joue(0.3); journal.push('STOP');
+    if (p.ev('apresStop()')) {      // « Stop ! » freine, « Diable » fait le noir ; et parfois on repart avant la fin
+      if (!['Stop !', 'Diable'].includes(p.titre) || !(['jeu', 'noir'].includes(p.ecran) || (p.ecran === 'fin' && p.S.forcage === 'fin'))) faute('le geste du STOP', p.titre + ', ' + p.ecran);      // la fin demandée à la main reste là
+      if (h() < 0.3) continue; joue(dessin ? 5.5 : 4.2);      // à huit images par seconde, les pauses de la page durent un peu plus
+    }
     if (!['facade', 'fin', 'carte'].includes(p.ecran)) faute('après le STOP', p.ecran);
     if (p.ev('S.stopJoue') && p.ecran !== 'fin' && !(court && p.ecran === 'carte' && p.S.forcage === 'carte')) faute('la fin après le STOP', p.ecran);
     if (p.S.pal < 0 || p.S.pal > 2) faute('les couleurs', p.S.pal);

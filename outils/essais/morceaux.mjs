@@ -8,7 +8,7 @@ for (let i = LOT; i < M.length; i += SUR) {
   total++; jouer(p, m, 1); m.start(); mesures(8); if (p.titre !== titre && !jumeau) fautes.push(`à ${bpm}, la page met ${p.titre}`);
   mesures(130); const manque = p.ev('SCENES').filter(x => !vues.has(x)); if (manque.length > 3) fautes.push('des scènes jamais vues : ' + manque);
   const n = p.ev('episodes()'), joues = new Set(); if (n > 1) { while (p.ecran !== 'jeu') { p.touche('7', 'Digit7'); mesures(1.1); } jouer(p, m, (n + 1) * p.ev('jeu().mesures') * 240 / bpm, { ips: 9, voir: () => p.ecran === 'jeu' && joues.add(p.ev('episode()')) }); if (joues.size < n) fautes.push(`${joues.size} épisodes dessinés sur ${n}`); }
-  m.stop(); jouer(p, m, 2, { ips: 30 }); if (!['facade', 'fin'].includes(p.ecran)) fautes.push('après le STOP : ' + p.ecran);
+  m.stop(); jouer(p, m, 5, { ips: 30 }); if (!['facade', 'fin'].includes(p.ecran)) fautes.push('après le STOP : ' + p.ecran);
   fautes.push(...p.erreurs.slice(0, 2)); if (fautes.length) rates.push(`${titre} : ${fautes.join(' ; ')}`);
 }
 console.log(JSON.stringify({ bons: total - rates.length, total, rates }));
