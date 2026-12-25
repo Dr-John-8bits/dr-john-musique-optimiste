@@ -54,10 +54,9 @@ Le fichier `.nojekyll` évite que GitHub transforme les fichiers.
 
 - **Le disque** : tout est dans `index.html`, section `#disque`. À chaque nouvelle sortie, il y a quatre choses à changer :
   - **la pochette** : une image carrée de 1200 × 1200 dans `assets/` (aujourd'hui `pochette-maxi-01.jpg`), avec sa description dans `alt` ;
-  - **la ligne** au-dessus du titre, « Single Amour / Stop ! prochainement disponible » ;
+  - **la ligne** au-dessus du titre, « Single Amour / Stop ! disponible » ;
   - **le lecteur Bandcamp** : l'identifiant de la sortie, `album=…`, dans l'adresse de l'iframe (sur Bandcamp, « Partager / Intégrer » donne le code). La sortie doit d'abord être publique : avant, Bandcamp affiche « Sorry, this track or album is not available ». La hauteur (`.disque-texte .bandcamp` dans `css/site.css`) va avec deux titres : 210 pixels, et 246 sur les très petits téléphones, où Bandcamp ajoute une ligne en bas. Plus bas, une barre de défilement apparaît ;
   - **les deux clips** : l'identifiant de chaque vidéo YouTube, dans l'adresse des deux iframes de `.clips`. Ils passent par `youtube-nocookie.com`, et ne se chargent que lorsqu'on arrive près d'eux. Une vidéo programmée en « première » s'affiche déjà ; si on la lance avant l'heure, elle dit quand elle commence.
-- **Pour la sortie d'« Amour / Stop ! »** : le lecteur Bandcamp est écrit, mais en commentaire. Y mettre l'identifiant du single (celui qui y est, 1279858892, est celui de l'album), retirer les marques de commentaire, et changer « prochainement disponible » en « disponible ».
 - **Le portrait de Dr. John** (le visuel officiel de l'artiste) : `assets/pochette-album.jpg`, dans l'À propos, dans la projection et en image de partage. Pour le changer, remplacer ce fichier en gardant son nom. S'il venait à manquer, la projection prendrait celui de Bandcamp.
 - **Les concerts** : une ligne `<tr data-date="AAAA-MM-JJ">` par date dans `index.html`. Les dates passées s'estompent toutes seules.
 - **À propos** : le texte se change dans `index.html`, section `#apropos`. Sous le titre, un bandeau de mots en capitales (« Solo · Machines · Pas à pas · Projection »), puis une phrase d'accroche en plus gros et le texte. Il parle de 2026 et 2027 : à relire une fois la fête commencée.
